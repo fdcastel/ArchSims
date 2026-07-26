@@ -1,0 +1,44 @@
+# P6-07 — CI for the F# core.
+#
+# AGENTS.md's "Before you finish" gate is both suites, so CI covers both.
+# The F# core is the semantic reference the TypeScript port is checked
+# against; if it changes, the port's parity claims need re-checking.
+name: fsharp
+
+on:
+  pull_request:
+    paths:
+      - 'fs/**'
+      - '*.sln'
+      - '.github/workflows/fsharp.yml'
+  push:
+    branches: [master, web]
+    paths:
+      - 'fs/**'
+      - '*.sln'
+      - '.github/workflows/fsharp.yml'
+
+concurrency:
+  group: fsharp-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.fsproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Test
+        run: dotnet test --nologo

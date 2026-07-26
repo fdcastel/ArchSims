@@ -108,16 +108,24 @@ test.describe('Cesar I/O panels', () => {
     );
   });
 
-  test('STACK panel is mounted on Cesar (hidden until R6 is written)', async ({ page }) => {
-    // .stack is conditionally rendered; hidden while SP === 0 && !r6EverWritten.
-    // On load it's hidden, so we assert absence on both Cesar (at load) and
-    // Neander (never has one). The visibility-after-push path is covered
-    // once a sample that touches R6 is added to the registry.
-    await page.goto('/neander');
-    await expect(page.locator('.stack')).toHaveCount(0);
+  test('STACK panel is hidden until R6 is written', async ({ page }) => {
+    // `.stack` is conditionally rendered; hidden while SP === 0 && !r6EverWritten.
+    //
+    // This previously asserted `count() >= 0` on Cesar, which can never fail,
+    // and read both pages without waiting for hydration — so the only thing it
+    // could do was flake under parallel load (seen once in a full-suite run).
+    // Wait for the island to be interactive, then assert the real property.
+    for (const m of ['neander', 'cesar'] as const) {
+      await page.goto(`/${m}`, { waitUntil: 'networkidle' });
+      // Hydration is done once a register tile has rendered.
+      await expect(page.locator('.reg-tile').first()).toBeVisible();
+      await expect(
+        page.locator('.stack'),
+        `${m} hides the stack panel on a fresh load (SP === 0)`,
+      ).toHaveCount(0);
+    }
 
-    await page.goto('/cesar');
-    // Cesar may or may not show it depending on sample state — accept both.
-    expect(await page.locator('.stack').count()).toBeGreaterThanOrEqual(0);
+    // The visible-after-push path needs a sample that touches R6; none in the
+    // registry does yet, so it stays uncovered rather than faked.
   });
 });

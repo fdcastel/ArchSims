@@ -34,5 +34,13 @@ Other authoritative docs: [doc/Neander.md](doc/Neander.md), [doc/Ahmes.md](doc/A
 
 1. `dotnet test` passes.
 2. `pnpm -C web test` passes (once `web/` exists).
-3. Plan file updated in this commit.
-4. Commit message follows Conventional Commits.
+3. `pnpm -C web test:e2e` passes — the Playwright suite. Several shipped bugs
+   (a clipped register readout, an instruction decoder that rendered nothing)
+   were invisible to the unit suite because the DOM was never exercised.
+4. `pnpm -C web check` passes (`astro check` + `tsc --noEmit`).
+5. Plan file updated in this commit.
+6. Commit message follows Conventional Commits.
+
+CI runs all of the above on every PR — [.github/workflows/web.yml](.github/workflows/web.yml)
+and [.github/workflows/fsharp.yml](.github/workflows/fsharp.yml). Green locally
+before you push; CI is the backstop, not the first run.

@@ -1,0 +1,92 @@
+# P6-03 / P7-81 — CI for the web port.
+#
+# Gates every PR on the same checks AGENTS.md asks for locally: type-check,
+# Vitest (core + component projects), a static build, and the Playwright E2E
+# suite. Three of the bugs fixed in Phase 8 had shipped unnoticed precisely
+# because nothing ran these automatically.
+name: web
+
+on:
+  pull_request:
+    paths:
+      - 'web/**'
+      - '.github/workflows/web.yml'
+  push:
+    branches: [master, web]
+    paths:
+      - 'web/**'
+      - '.github/workflows/web.yml'
+
+# A new push to the same branch supersedes an in-flight run.
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: web
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # pnpm must exist before setup-node so `cache: pnpm` can find its store.
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Type-check
+        run: pnpm check
+
+      - name: Unit tests (core + components)
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      # The Verification checklist requires a purely static bundle — no
+      # Pages Functions, no worker entrypoint.
+      - name: Assert static output
+        run: |
+          for artefact in dist/_worker.js dist/_routes.json functions; do
+            if [ -e "$artefact" ]; then
+              echo "::error::$artefact present — build is no longer purely static"
+              exit 1
+            fi
+          done
+          echo "dist/ is static-only"
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('web/pnpm-lock.yaml') }}
+
+      - name: Install Chromium
+        # --with-deps pulls the system libraries; needed even on a cache hit
+        # when the OS image changes, so only the browser download is skipped.
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: E2E tests
+        run: pnpm test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: web/playwright-report/
+          retention-days: 7
