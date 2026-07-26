@@ -65,8 +65,17 @@
     const cx = mx + nx * off;
     const cy = my + ny * off;
     pathD = `M ${src.x} ${src.y} Q ${cx} ${cy} ${dst.x} ${dst.y}`;
-    labelX = cx;
-    labelY = cy;
+    // P8-10: the label used to sit on the Bézier control point, which lands over
+    // memory cells and hides the byte values the arrow is meant to explain.
+    // The overlay spans the whole memory card, so park the pill in the header
+    // band above the first grid cell — visible, and occluding nothing.
+    const cb = container.getBoundingClientRect();
+    const firstCell = container.querySelector<HTMLElement>('[data-addr]');
+    const gridTop = firstCell
+      ? firstCell.getBoundingClientRect().top - cb.top
+      : 0;
+    labelX = Math.min(Math.max(cx, 26), Math.max(26, cb.width - 26));
+    labelY = Math.max(10, gridTop - 11);
     visible = true;
   }
 
