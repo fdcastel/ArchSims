@@ -1,0 +1,41 @@
+// P6-02 — Cloudflare Workers Static Assets packaging.
+//
+// This file describes HOW the site is packaged, never WHERE it ships. It names
+// no domain, no account and no credentials: deployment is the deployer's
+// business, and this repository is the open-source version.
+//
+// ArchSims is fully static: Astro's `output: 'static'` emits plain HTML/CSS/JS
+// into dist/ and the Workers asset server delivers it directly. There is
+// deliberately no `main` — no worker entrypoint, no Functions; see P6-01 in
+// doc/WEB_UI_PLAN.md. The `@astrojs/cloudflare` adapter is for SSR and would
+// produce exactly that entrypoint, which web.yml's static-output assertion
+// rejects. It also costs money: asset requests are free and unlimited only
+// while no script handles them.
+//
+// `not_found_handling` serves dist/404.html with a real HTTP 404 for unknown
+// paths. Without it they return the landing page with 200 — a real bug found
+// during P6-01. Guard: tests-e2e/routing.spec.ts.
+//
+// `html_handling` is left at its default, `auto-trailing-slash`: /neander 307s
+// to /neander/, which is why Layout.astro normalises canonical URLs to the
+// slashed form.
+//
+// `workers_dev: false` suppresses the archsims.<subdomain>.workers.dev host, so
+// the site answers on one hostname only. Flip it to true if you want that URL
+// as a quick smoke-test target for your own deployment.
+//
+// SITE_URL is a BUILD-time variable and is deliberately not set here — the
+// deployer exports it, and unset it falls back to a harmless placeholder in
+// astro.config.mjs. See "Deploying your own copy" in the README.
+//
+// Local preview:  pnpm build && npx wrangler@4 dev
+// Deploy:         pnpm build && npx wrangler@4 deploy
+{
+  "name": "archsims",
+  "compatibility_date": "2026-04-01",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

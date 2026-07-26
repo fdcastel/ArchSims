@@ -2,11 +2,15 @@ import { expect, test } from '@playwright/test';
 
 // P6-01 regression guard.
 //
-// Astro emits no dist/404.html unless a 404 page exists, and Cloudflare Pages
-// then falls back to serving index.html with HTTP 200 for any unknown path —
-// verified against `wrangler pages dev` before src/pages/404.astro was added.
+// Astro emits no dist/404.html unless a 404 page exists, and a static host then
+// falls back to serving index.html with HTTP 200 for any unknown path —
+// verified against a local wrangler run before src/pages/404.astro was added.
 // A typo'd deep link silently rendering the landing page is a bad miss for a
 // site whose whole purpose is deep links to four machine panels.
+//
+// The host half of the guard is `not_found_handling` in wrangler.jsonc. Note it
+// applies to *unmatched* paths only: /404 is a real file and serves with 200, so
+// do not assert a 404 status on it.
 
 test('unknown routes return a real 404, not the landing page', async ({ page }) => {
   const res = await page.goto('/no-such-page');

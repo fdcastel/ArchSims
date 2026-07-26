@@ -16,8 +16,9 @@ const {
 
 // Absolute URLs: social scrapers ignore relative paths, and the canonical link
 // needs to name one host. `Astro.site` comes from SITE_URL (see astro.config.mjs).
-// The trailing-slash normalisation matters because Cloudflare Pages 308s bare
-// paths to their slashed form — without it the canonical URL would name a URL
+// The trailing-slash normalisation matters because static hosts serving
+// directory-style output redirect bare paths to their slashed form (Cloudflare
+// Workers 307s, Pages 308s) — without it the canonical URL would name a URL
 // that immediately redirects.
 const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site);
 const ogImage = new URL(image, Astro.site);

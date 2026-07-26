@@ -94,10 +94,6 @@ pnpm -C web og              # regenerate the Open Graph share cards
 
 The dev server auto-opens the landing page with machine cards; each card links to its front panel (`/neander`, `/ahmes`, `/ramses`, `/cesar`) and its manual (`/manuals/<name>`). Every panel exposes a Service drawer (right-edge button) with palette, base, density, sample-loader, and `.mem` image save/load controls.
 
-### Deploying
-
-The canonical deployment lives at [archsims.dalcastel.com](https://archsims.dalcastel.com) on Cloudflare Pages — see [doc/DEPLOY.md](doc/DEPLOY.md) for the account-side configuration.
-
 ### Deploying your own copy
 
 The site is fully static — `pnpm -C web build` emits `web/dist/`, which drops straight onto any static host. No adapter, no server, no database.
@@ -109,6 +105,8 @@ SITE_URL=https://example.com pnpm -C web build
 ```
 
 It deliberately has no production default, so a fork never advertises somebody else's domain in its share cards. Unset, it falls back to a harmless placeholder.
+
+[web/wrangler.jsonc](web/wrangler.jsonc) packages `web/dist/` as a [Cloudflare Workers static-assets](https://developers.cloudflare.com/workers/static-assets/) bundle if you want to host it there — `pnpm -C web build && npx wrangler@4 deploy` from `web/`. It names no domain and carries no credentials; point it at your own account and attach whatever hostname you like. Any other static host works just as well.
 
 Share cards are generated from the real front panels rather than drawn by hand, so if you restyle the chassis just re-run `pnpm -C web og` and the images follow.
 

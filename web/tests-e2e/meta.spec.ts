@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
 // missing tags, relative image URLs (scrapers ignore them), a canonical that
 // disagrees with the page, and images that 404.
 //
-// Note the absolute URLs here name SITE_URL's default (archsims.pages.dev),
+// Note the absolute URLs here name SITE_URL's default (archsims.example),
 // because CI builds without SITE_URL set. The assertions check *absoluteness*
 // and the path, never the host — the production host is deploy config.
 
@@ -48,7 +48,7 @@ for (const p of pages) {
     // about which URL this page *is*.
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical, 'canonical matches og:url').toBe(url);
-    expect(canonical, 'canonical ends with a trailing slash (Pages 308s bare paths)')
+    expect(canonical, 'canonical ends with a trailing slash (hosts redirect bare paths)')
       .toMatch(/\/$/);
   });
 
