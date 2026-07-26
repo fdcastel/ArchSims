@@ -70,10 +70,13 @@
     // The overlay spans the whole memory card, so park the pill in the header
     // band above the first grid cell — visible, and occluding nothing.
     const cb = container.getBoundingClientRect();
-    const firstCell = container.querySelector<HTMLElement>('[data-addr]');
-    const gridTop = firstCell
-      ? firstCell.getBoundingClientRect().top - cb.top
-      : 0;
+    // Anchor above `.mem-grid`, not above the first cell — the grid's own
+    // column-index row sits between them, and parking the pill there covered
+    // the column labels instead of the bytes.
+    const grid =
+      container.querySelector<HTMLElement>('.mem-grid') ??
+      container.querySelector<HTMLElement>('[data-addr]');
+    const gridTop = grid ? grid.getBoundingClientRect().top - cb.top : 0;
     labelX = Math.min(Math.max(cx, 26), Math.max(26, cb.width - 26));
     labelY = Math.max(10, gridTop - 11);
     visible = true;

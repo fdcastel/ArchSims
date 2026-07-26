@@ -38,13 +38,15 @@ for (const m of ['ramses', 'cesar'] as const) {
       if (!pill) return [];
       const p = pill.getBoundingClientRect();
       const hits: string[] = [];
-      document.querySelectorAll('[data-addr]').forEach((el) => {
+      // Byte cells *and* the grid's own labels — the first attempt at this fix
+      // cleared the cells but parked the pill on the column-index row instead.
+      document.querySelectorAll('[data-addr], .mhead, .mrow-label').forEach((el) => {
         const r = el.getBoundingClientRect();
         const ox = Math.min(p.right, r.right) - Math.max(p.left, r.left);
         const oy = Math.min(p.bottom, r.bottom) - Math.max(p.top, r.top);
         if (ox > 1 && oy > 1) {
           hits.push(
-            `addr ${el.getAttribute('data-addr')} covered by ${Math.round(ox * oy)}px²`,
+            `${el.getAttribute("data-addr") ?? el.className} covered by ${Math.round(ox * oy)}px²`,
           );
         }
       });
