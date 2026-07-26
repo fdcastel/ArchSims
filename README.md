@@ -94,6 +94,10 @@ pnpm -C web og              # regenerate the Open Graph share cards
 
 The dev server auto-opens the landing page with machine cards; each card links to its front panel (`/neander`, `/ahmes`, `/ramses`, `/cesar`) and its manual (`/manuals/<name>`). Every panel exposes a Service drawer (right-edge button) with palette, base, density, sample-loader, and `.mem` image save/load controls.
 
+### Deploying
+
+The canonical deployment lives at [archsims.dalcastel.com](https://archsims.dalcastel.com) on Cloudflare Pages — see [doc/DEPLOY.md](doc/DEPLOY.md) for the account-side configuration.
+
 ### Deploying your own copy
 
 The site is fully static — `pnpm -C web build` emits `web/dist/`, which drops straight onto any static host. No adapter, no server, no database.
