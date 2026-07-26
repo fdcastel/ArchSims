@@ -65,7 +65,7 @@
         disabled={halted}
       />
     {/if}
-    <PanelButton label="RESET" sub="PC \u2190 00" variant="amber" onClick={onReset} />
+    <PanelButton label="RESET" sub="PC ← 00" variant="amber" onClick={onReset} />
   </div>
 
   <div class="ctrl-speed">
