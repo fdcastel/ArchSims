@@ -136,7 +136,11 @@
 
 <div class="sd-backdrop" class:sd-open={open} onclick={close} onkeydown={(e) => e.key === 'Escape' && close()} role="button" tabindex="-1" aria-label="Close service panel"></div>
 
-<aside class="service-drawer" class:sd-open={open} aria-hidden={!open}>
+<!-- P7-80: `aria-hidden` hides the closed drawer from assistive tech but leaves
+     its 19 controls in the tab order, so keyboard users tabbed into an
+     invisible panel (measured: the 14th Tab stop on /neander was `sd-close`).
+     `inert` removes them from focus and the a11y tree together. -->
+<aside class="service-drawer" class:sd-open={open} aria-hidden={!open} inert={!open}>
   <div class="sd-head">
     <div class="sd-head-left">
       <span class="sd-head-icon" aria-hidden="true">⌁</span>

@@ -172,3 +172,29 @@ button {
     display: none;
   }
 }
+
+/* --- Focus ring (P6-04) --------------------------------------------------
+ * The panels are skeuomorphic, so every control had its outline suppressed by
+ * the component styles and keyboard users had no focus indicator anywhere.
+ * `:focus-visible` restores one only for keyboard interaction, so pointer
+ * users still see the untouched chassis aesthetic.
+ *
+ * Two rings: an accent outline plus a dark offset halo, so the indicator holds
+ * contrast against both the dark chassis and the light `paper` palette. */
+:where(a, button, input, select, textarea, summary, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.chassis-paper
+  :where(a, button, input, select, textarea, summary, [role='button'], [tabindex]):focus-visible {
+  outline-color: var(--accent);
+}
+
+/* Memory cells and disassembly rows are tabindex="-1" (focusable only
+ * programmatically) — give them the same treatment when script focuses them. */
+:where(.mcell, .disasm-row, .src-row):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
