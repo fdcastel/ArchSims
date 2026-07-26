@@ -68,6 +68,10 @@ jobs:
           done
           echo "dist/ is static-only"
 
+      # P6-05 — fails the build if a page outgrows its transfer budget.
+      - name: Performance budget
+        run: pnpm perf
+
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         id: playwright-cache

@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "perf": "node tools/perf-budget.mjs",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
