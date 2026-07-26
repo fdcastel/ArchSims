@@ -34,3 +34,25 @@ for (const vp of viewports) {
     }
   });
 }
+
+// P8-06 — the "one-screen rule". doc/Neander.md:177 states it outright
+// ("scrolling defeats the teaching purpose of Neander") and doc/Ramses.md:240
+// repeats it for Ramses. Ahmes and Cesar carry no such requirement, and Cesar's
+// memory-mapped I/O panels make it impractical.
+//
+// Neander complies today at 1440x900; this pins it so a future panel addition
+// can't quietly break it. Ramses is at 1003px and needs the deferred layout
+// rework to comply — tracked on P8-06, not asserted here.
+test('neander fits on one screen at 1440x900 (one-screen rule)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/neander', { waitUntil: 'networkidle' });
+
+  const { scrollH, innerH } = await page.evaluate(() => ({
+    scrollH: document.documentElement.scrollHeight,
+    innerH: window.innerHeight,
+  }));
+  expect(
+    scrollH,
+    `Neander must not scroll vertically: content ${scrollH}px in a ${innerH}px viewport`,
+  ).toBeLessThanOrEqual(innerH + 1);
+});
