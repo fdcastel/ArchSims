@@ -25,3 +25,6 @@ web/.wrangler
 web/test-results
 web/playwright-report
 web/blob-report
+
+# Claude Code machine-local settings (permissions allowlist etc.)
+.claude/settings.local.json
