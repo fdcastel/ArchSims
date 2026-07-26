@@ -443,7 +443,8 @@
     gap: 14px;
     align-items: start;
   }
-  @media (max-width: 1024px) {
+  /* P8-13 — see NeanderPanel: measured clean from 1120px, +40px margin. */
+  @media (max-width: 1160px) {
     .panel-grid {
       grid-template-columns: 1fr;
     }

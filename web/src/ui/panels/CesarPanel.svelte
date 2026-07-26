@@ -704,7 +704,10 @@
   .tiles-cesar :global(.reg-sub-key) {
     font-size: 8px;
   }
-  @media (max-width: 1024px) {
+  /* P8-13 — see NeanderPanel. Cesar is the widest case: 22rem right column
+     plus the display/keyboard panels under the memory grid, so it is only
+     clean from 1200px. +40px margin. */
+  @media (max-width: 1240px) {
     .panel-grid {
       grid-template-columns: 1fr;
     }

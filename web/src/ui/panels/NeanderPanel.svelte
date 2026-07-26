@@ -416,7 +416,11 @@
     gap: 14px;
     align-items: start;
   }
-  @media (max-width: 1024px) {
+  /* P8-13: was 1024px, but the 3-column layout only stops overflowing at
+     1120px on this panel (measured by sweeping widths, not derived). 1160
+     leaves ~40px of margin for platform scrollbar width — Windows steals
+     ~15px of viewport, macOS overlay scrollbars steal none. */
+  @media (max-width: 1160px) {
     .panel-grid {
       grid-template-columns: 1fr;
     }

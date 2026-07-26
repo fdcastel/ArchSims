@@ -513,7 +513,10 @@
     gap: 14px;
     align-items: start;
   }
-  @media (max-width: 1024px) {
+  /* P8-13 — see NeanderPanel. Ramses needs more than the 8-bit siblings: its
+     right column is 20rem (disassembly + source view), so the 3-column layout
+     is only clean from 1150px. +50px margin. */
+  @media (max-width: 1200px) {
     .panel-grid {
       grid-template-columns: 1fr;
     }
