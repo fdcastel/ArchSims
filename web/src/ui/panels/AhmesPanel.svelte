@@ -276,7 +276,7 @@
     other: '—',
   };
 
-  const disasm = $derived<DisasmItem[]>(() => {
+  const disasm = $derived.by<DisasmItem[]>(() => {
     const items: DisasmItem[] = [];
     const bytes = cpu.memory.data;
     let addr = 0;
@@ -408,7 +408,7 @@
 
     <section class="col col-right">
       <Disassembly
-        items={disasm()}
+        items={disasm}
         pc={regs.programCounter}
         irAddr={irStart}
         addrDigits={2}

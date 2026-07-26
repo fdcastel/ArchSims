@@ -31,7 +31,7 @@
   const bps = $derived(breakpoints ?? new Set<number>());
 
   // Build line-number → lowest-address lookup (reverse of addrToLine).
-  const lineToAddr = $derived(() => {
+  const lineToAddr = $derived.by(() => {
     const m = new Map<number, number>();
     for (const [addr, ln] of addrToLine) {
       const prev = m.get(ln);
@@ -44,13 +44,13 @@
   const irLine = $derived(irAddr >= 0 ? (addrToLine.get(irAddr) ?? -1) : -1);
 
   function isBreakpointLine(line1: number): boolean {
-    const addr = lineToAddr().get(line1);
+    const addr = lineToAddr.get(line1);
     if (addr === undefined) return false;
     return bps.has(addr);
   }
 
   function handleClick(line1: number): void {
-    const addr = lineToAddr().get(line1);
+    const addr = lineToAddr.get(line1);
     if (addr === undefined) return;
     onToggleBreakpoint?.(addr);
   }
@@ -71,7 +71,7 @@
       {@const isPC = line1 === pcLine}
       {@const isIR = line1 === irLine}
       {@const isBP = isBreakpointLine(line1)}
-      {@const hasAddr = lineToAddr().has(line1)}
+      {@const hasAddr = lineToAddr.has(line1)}
       <div
         class="src-row"
         class:src-pc={isPC}

@@ -264,7 +264,7 @@
     return cpu.memory.data[(irStart + 1) & 0xff] ?? 0;
   });
 
-  const operands = $derived<OperandRow[]>(() => {
+  const operands = $derived.by<OperandRow[]>(() => {
     const rows: OperandRow[] = [
       { key: 'OPCODE', value: fmtHex2(irOp), hint: fmtBin8(irOp) },
     ];
@@ -290,7 +290,7 @@
     { label: 'HLT', sub: 'halt', on: regs.flags.halted, color: 'red' },
   ]);
 
-  const disasm = $derived<DisasmItem[]>(() => {
+  const disasm = $derived.by<DisasmItem[]>(() => {
     const items: DisasmItem[] = [];
     const bytes = cpu.memory.data;
     let addr = 0;
@@ -406,7 +406,7 @@
       <IRDecoder
         addr={irStart}
         {groups}
-        operands={operands()}
+        operands={operands}
         accent={accentAll}
         minRows={3}
       />
@@ -467,7 +467,7 @@
 
     <section class="col col-right">
       <Disassembly
-        items={disasm()}
+        items={disasm}
         pc={regs.programCounter}
         irAddr={irStart}
         addrDigits={2}

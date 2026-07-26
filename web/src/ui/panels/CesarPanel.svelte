@@ -341,7 +341,7 @@
     return groupsArr;
   });
 
-  const operands = $derived<OperandRow[]>(() => {
+  const operands = $derived.by<OperandRow[]>(() => {
     const rows: OperandRow[] = [
       { key: 'OPCODE', value: fmtHex2(firstOp), hint: fmtBin8(firstOp) },
     ];
@@ -372,7 +372,7 @@
   ]);
 
   // Disassembly: walk bytes starting at page boundary to keep list size bounded.
-  const disasm = $derived<DisasmItem[]>(() => {
+  const disasm = $derived.by<DisasmItem[]>(() => {
     const items: DisasmItem[] = [];
     const bytes = cpu.memory.data;
     // Walk a window of 96 bytes around the PC so the PC caret is always visible.
@@ -523,7 +523,7 @@
         addr={irStart}
         addrDigits={4}
         {groups}
-        operands={operands()}
+        operands={operands}
         accent={accentAll}
         minRows={4}
       />
@@ -612,7 +612,7 @@
 
     <section class="col col-right">
       <Disassembly
-        items={disasm()}
+        items={disasm}
         pc={pc}
         irAddr={irStart}
         addrDigits={4}
