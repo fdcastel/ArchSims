@@ -1,0 +1,14 @@
+# P6-02 — Cloudflare Pages project config.
+#
+# ArchSims is a fully static site: Astro's `output: 'static'` emits plain
+# HTML/CSS/JS into dist/ and Pages serves it directly. There is deliberately
+# no adapter and no Pages Functions — see P6-01 in doc/WEB_UI_PLAN.md. The
+# `@astrojs/cloudflare` adapter is for SSR; adding it here would produce a
+# worker entrypoint, which web.yml's static-output assertion rejects.
+#
+# Local preview:  pnpm build && pnpm dlx wrangler pages dev dist
+# Deploy:         pnpm build && pnpm dlx wrangler pages deploy dist
+
+name = "archsims"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist"

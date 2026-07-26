@@ -1,0 +1,100 @@
+---
+// P6-01 — without this page Astro emits no dist/404.html, and Cloudflare Pages
+// falls back to serving index.html with HTTP 200 for any unknown path. A typo'd
+// deep link would silently render the landing page instead of reporting a miss.
+import Layout from '../layouts/Layout.astro';
+
+const machines = [
+  { slug: 'neander', name: 'NEANDER' },
+  { slug: 'ahmes', name: 'AHMES' },
+  { slug: 'ramses', name: 'RAMSES' },
+  { slug: 'cesar', name: 'CESAR' },
+];
+---
+
+<Layout
+  title="404 · ArchSims"
+  description="No such page — ArchSims simulators for the Weber didactic CPUs."
+>
+  <div class="chassis chassis-amber">
+    <main class="nf">
+      <div class="nf-code">404</div>
+      <h1 class="nf-title">NO SUCH ADDRESS</h1>
+      <p class="nf-sub">
+        The path you requested is not mapped. Pick a machine below, or return to
+        the front panel index.
+      </p>
+
+      <nav class="nf-chain" aria-label="Machines">
+        {
+          machines.map((m) => (
+            <a class="nf-link" href={`/${m.slug}`}>
+              {m.name}
+            </a>
+          ))
+        }
+      </nav>
+
+      <a class="nf-home" href="/">← INDEX</a>
+    </main>
+  </div>
+</Layout>
+
+<style>
+  .nf {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 12vh 1.5rem 6rem;
+    text-align: center;
+  }
+  .nf-code {
+    font-size: clamp(4rem, 18vw, 9rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    color: var(--phosphor);
+    text-shadow:
+      0 0 18px var(--phosphor-glow),
+      0 0 4px var(--phosphor-glow);
+  }
+  .nf-title {
+    margin: 0.75rem 0 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.34em;
+    color: var(--silk-etch);
+  }
+  .nf-sub {
+    margin: 1rem auto 2rem;
+    max-width: 32rem;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--silk-dim);
+  }
+  .nf-chain {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+  .nf-link,
+  .nf-home {
+    font-size: 0.75rem;
+    letter-spacing: 0.24em;
+    color: var(--silk);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+    transition: border-color 160ms ease;
+  }
+  .nf-link:hover,
+  .nf-link:focus-visible,
+  .nf-home:hover,
+  .nf-home:focus-visible {
+    border-bottom-color: var(--accent);
+  }
+  .nf-home {
+    color: var(--silk-dim);
+  }
+</style>
