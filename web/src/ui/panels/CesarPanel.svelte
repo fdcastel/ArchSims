@@ -285,7 +285,11 @@
       instruction === CesarInstruction.Or,
   );
 
-  const groups = $derived<BitGroup[]>(() => {
+  // P8-09: must be `$derived.by`. `$derived(() => ...)` takes an *expression*,
+  // so it stored the arrow function itself; `{groups}` then handed a function to
+  // IRDecoder and `{#each groups}` iterated nothing — Cesar's bit decomposition
+  // never rendered, leaving the blank band under the panel header.
+  const groups = $derived.by<BitGroup[]>(() => {
     const groupsArr: BitGroup[] = [
       {
         label: 'I I I I',
