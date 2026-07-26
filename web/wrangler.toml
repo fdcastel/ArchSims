@@ -8,6 +8,30 @@
 #
 # Local preview:  pnpm build && pnpm dlx wrangler pages dev dist
 # Deploy:         pnpm build && pnpm dlx wrangler pages deploy dist
+#
+# --- Deployment configuration (P6-06) --------------------------------------
+#
+# SITE_URL must be set as a build environment variable in the Cloudflare Pages
+# project. It is what canonical links and og:image URLs are built from; social
+# scrapers ignore relative image paths, so an unset SITE_URL produces share
+# cards pointing at the wrong host.
+#
+#     SITE_URL = https://archsims.dalcastel.com
+#
+# It is not hardcoded in astro.config.mjs on purpose: this repo is the
+# open-source version, and a fork deploying with that domain baked in would
+# advertise someone else's site in its cards. Forks just set their own.
+#
+# Canonical domain: https://archsims.dalcastel.com
+# archsims.dalcastel.com.br serves the same content and must 301 to the .com,
+# so there is exactly one canonical URL for share cards and search indexing.
+# That redirect is NOT expressible here — Pages `_redirects` matches on path,
+# not host. Configure it in the Cloudflare dashboard on the .com.br zone as a
+# Redirect Rule:
+#
+#     When incoming requests match:  hostname equals archsims.dalcastel.com.br
+#     Then:  Static redirect -> https://archsims.dalcastel.com  (301,
+#            preserve path and query string)
 
 name = "archsims"
 compatibility_date = "2026-01-01"

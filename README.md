@@ -83,12 +83,36 @@ From the repository root:
 ```
 pnpm -C web install        # install dependencies (first run only)
 pnpm -C web test            # run the Vitest parity suite
+pnpm -C web test:e2e        # run the Playwright browser suite
+pnpm -C web check           # astro check + tsc --noEmit
 pnpm -C web dev             # start the dev server at http://localhost:4321
 pnpm -C web build           # produce a static site in web/dist/
 pnpm -C web preview         # serve the built site locally
+pnpm -C web perf            # assert the per-page transfer budget
+pnpm -C web og              # regenerate the Open Graph share cards
 ```
 
 The dev server auto-opens the landing page with machine cards; each card links to its front panel (`/neander`, `/ahmes`, `/ramses`, `/cesar`) and its manual (`/manuals/<name>`). Every panel exposes a Service drawer (right-edge button) with palette, base, density, sample-loader, and `.mem` image save/load controls.
+
+### Deploying your own copy
+
+The site is fully static — `pnpm -C web build` emits `web/dist/`, which drops straight onto any static host. No adapter, no server, no database.
+
+Set **`SITE_URL`** to your own origin when you build. It is what canonical links and Open Graph share-card URLs are built from, and social scrapers ignore relative image paths:
+
+```
+SITE_URL=https://example.com pnpm -C web build
+```
+
+It deliberately has no production default, so a fork never advertises somebody else's domain in its share cards. Unset, it falls back to a harmless placeholder.
+
+Share cards are generated from the real front panels rather than drawn by hand, so if you restyle the chassis just re-run `pnpm -C web og` and the images follow.
+
+## License
+
+[MIT](LICENSE) — free to fork, modify, and use in your own courses.
+
+The simulated architectures themselves are the work of professors Raul Fernando Weber and Taisy Silva Weber at UFRGS; this is an independent clean-room implementation of their published specifications, not a derivative of any original source.
 
 ## Special thanks
 

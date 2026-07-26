@@ -3,6 +3,10 @@ import Layout from '../layouts/Layout.astro';
 import NeanderPanel from '../ui/panels/NeanderPanel.svelte';
 ---
 
-<Layout title="NEANDER · Front Panel">
+<Layout
+  title="NEANDER · Front Panel"
+  description="NEANDER — an 8-bit accumulator machine with 256 bytes of memory and 11 instructions. Step through a program on an interactive front panel."
+  image="/og/neander.png"
+>
   <NeanderPanel client:load />
 </Layout>

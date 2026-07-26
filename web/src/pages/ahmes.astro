@@ -3,6 +3,10 @@ import Layout from '../layouts/Layout.astro';
 import AhmesPanel from '../ui/panels/AhmesPanel.svelte';
 ---
 
-<Layout title="AHMES · Front Panel">
+<Layout
+  title="AHMES · Front Panel"
+  description="AHMES — NEANDER extended with subtraction, shifts and rotates, plus carry, overflow and borrow flags. Watch bits move through the accumulator."
+  image="/og/ahmes.png"
+>
   <AhmesPanel client:load />
 </Layout>

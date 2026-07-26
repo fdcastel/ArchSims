@@ -3,6 +3,10 @@ import Layout from '../layouts/Layout.astro';
 import RamsesPanel from '../ui/panels/RamsesPanel.svelte';
 ---
 
-<Layout title="RAMSES · Front Panel">
+<Layout
+  title="RAMSES · Front Panel"
+  description="RAMSES — three registers and four addressing modes, with live instruction-register decoding and animated addressing-mode arrows."
+  image="/og/ramses.png"
+>
   <RamsesPanel client:load />
 </Layout>

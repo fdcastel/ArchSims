@@ -3,6 +3,10 @@ import Layout from '../layouts/Layout.astro';
 import CesarPanel from '../ui/panels/CesarPanel.svelte';
 ---
 
-<Layout title="CESAR · Front Panel">
+<Layout
+  title="CESAR · Front Panel"
+  description="CESAR — a 16-bit machine with eight registers, eight addressing modes, 64 KiB of memory and memory-mapped display and keyboard."
+  image="/og/cesar.png"
+>
   <CesarPanel client:load />
 </Layout>
