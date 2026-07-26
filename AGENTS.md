@@ -13,6 +13,9 @@ Other authoritative docs: [doc/Neander.md](doc/Neander.md), [doc/Ahmes.md](doc/A
 - **Small commits.** One logical change per commit. A CPU port, a component, a test port — each is its own commit. If the diff no longer fits on one screen, split it.
 - **Conventional Commits.** `type(scope): subject` — types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`, `ci`. Scopes match top-level dirs: `core`, `assemblers`, `ui`, `web`, `doc`, `fs`. Example: `feat(core): port Neander CPU to TypeScript`.
 - Commit the plan update in the same commit as the work it describes.
+- **Linear history — no merge commits.** Never `git merge --no-ff`. Integrate a
+  branch by fast-forward, or rebase it onto the target first so the merge is a
+  fast-forward. `git log --merges` must stay empty.
 
 ## Testing is non-negotiable
 
