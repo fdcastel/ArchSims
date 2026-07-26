@@ -69,8 +69,13 @@
     padding: 10px 12px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     transition: border-color 160ms ease;
+    /* `min-width: 0` lets the tile shrink inside its grid track (P7-05).
+       P8-05 removed the accompanying `overflow: hidden`: it stopped the tiles
+       overlapping the memory grid by clipping the readouts instead, which
+       silently rendered wrong values (Cesar 0x1000 → "100"). The column is now
+       wide enough for the content, and register-fit.spec.ts fails loudly if a
+       tile ever overflows again — better a red test than a clipped digit. */
     min-width: 0;
-    overflow: hidden;
   }
   .reg-tile.reg-active {
     border-color: var(--accent);

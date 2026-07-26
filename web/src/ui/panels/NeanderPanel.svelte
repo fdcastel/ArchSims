@@ -409,7 +409,10 @@
 <style>
   .panel-grid {
     display: grid;
-    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr) minmax(0, 18rem);
+    /* P8-05: 22rem left 169px of content per tile; the DEC+BIN sub-row needs
+       173px, so the readouts were clipped. The design POC gives the register
+       column minmax(420px, 1fr). */
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr) minmax(0, 18rem);
     gap: 14px;
     align-items: start;
   }

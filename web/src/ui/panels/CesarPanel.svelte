@@ -673,9 +673,32 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 10px;
   }
+  /* P8-05: two columns, matching `.cesar .reg-grid` in the design POC
+     (tmp/design-refs/cesar/assets/cesar-styles.css). Four columns left ~64px of
+     content per tile — a 4-digit hex readout needs ~124px, so the values were
+     being clipped. */
   .tiles-cesar {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  /* POC's Cesar-specific readout sizing: 16-bit words carry twice the digits of
+     the 8-bit machines, so the XL segment steps down 42px → 26px and the tile
+     chrome tightens. Needs :global() to cross into Segmented/RegisterTile. */
+  .tiles-cesar :global(.seg-xl) {
+    font-size: 26px;
+    letter-spacing: 0.1em;
+  }
+  .tiles-cesar :global(.reg-tile) {
+    padding: 8px 10px;
+  }
+  .tiles-cesar :global(.reg-head) {
+    margin-bottom: 2px;
+  }
+  .tiles-cesar :global(.reg-value) {
+    padding: 2px 0 4px;
+  }
+  .tiles-cesar :global(.reg-sub-key) {
+    font-size: 8px;
   }
   @media (max-width: 1024px) {
     .panel-grid {
