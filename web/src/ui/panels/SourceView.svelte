@@ -82,6 +82,7 @@
         onkeydown={(e) => handleKey(e, line1)}
         role={hasAddr ? 'button' : undefined}
         tabindex={hasAddr ? -1 : undefined}
+        title={line}
       >
         <span class="src-gutter">
           {#if isBP}
@@ -146,10 +147,17 @@
     text-align: right;
     letter-spacing: 0.06em;
   }
+  /* P8-11: `white-space: pre` with no overflow handling let long lines run past
+     the track and get chopped mid-word by the list's clip ("; self-modi"),
+     with nothing to signal that text was missing. Truncate with an ellipsis
+     instead; the row's `title` carries the full line for hover. */
   .src-text {
     white-space: pre;
     color: var(--silk);
     letter-spacing: 0.04em;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .src-pc {
     background: rgba(244, 167, 40, 0.08);

@@ -101,4 +101,34 @@ test.describe('Disassembly panel', () => {
       await expect(page.locator('.disasm-row.disasm-pc'), `${m} has PC marker`).toHaveCount(1);
     }
   });
+
+  // P8-08 regression guard (BUG-14). Rows carrying a label — ":Start MOV
+  // (R7)+, R0" — overflowed the text track and wrapped onto a second line,
+  // so row heights varied down the list and the PC caret stopped aligning to
+  // a fixed grid. Every row must occupy exactly one line.
+  for (const m of ['neander', 'ahmes', 'ramses', 'cesar'] as const) {
+    test(`${m} disassembly rows are a uniform height`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto('/' + m);
+      await loadDefaultSample(page);
+
+      const heights = await page.$$eval('.disasm-row', (rows) =>
+        rows.map((el) => ({
+          h: Math.round(el.getBoundingClientRect().height),
+          text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 44),
+        })),
+      );
+      expect(heights.length, `${m} has disassembly rows`).toBeGreaterThan(0);
+
+      const distinct = [...new Set(heights.map((r) => r.h))];
+      expect(
+        distinct.length,
+        `rows wrapped to differing heights:\n` +
+          heights
+            .filter((r) => r.h !== heights[0].h)
+            .map((r) => `  ${r.h}px — "${r.text}"`)
+            .join('\n'),
+      ).toBe(1);
+    });
+  }
 });
