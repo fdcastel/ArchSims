@@ -102,8 +102,16 @@
     /* P8-08: pin the line box. The ▶ caret and ● breakpoint glyphs are taller
        than the digits, so PC/breakpoint rows grew a couple of pixels and the
        list lost its uniform rhythm. An explicit line-height makes every row
-       identical regardless of which glyphs it happens to contain. */
+       identical regardless of which glyphs it happens to contain.
+
+       The explicit height is belt-and-braces, and it is not theoretical: with
+       line-height alone, CI on Ubuntu still produced 24px and 25px rows, because
+       FreeType and DirectWrite round glyph metrics differently and baseline
+       alignment inside .disasm-text stacked max-ascent + max-descent past the
+       line box. Fixing the height makes the rhythm platform-independent
+       (box-sizing is border-box globally, so this includes padding + border). */
     line-height: 16px;
+    height: 24px;
     border: 1px solid transparent;
     border-radius: 3px;
     cursor: pointer;
@@ -146,7 +154,10 @@
      part you need to read. The row's `title` carries the untruncated text. */
   .disasm-text {
     display: flex;
-    align-items: baseline;
+    /* `baseline` let the 600-weight label and the mnemonic stack their ascents
+       and descents, which exceeded the row's line box on Linux. They share a
+       font size, so centring is visually identical and metric-stable. */
+    align-items: center;
     gap: 8px;
     color: var(--silk);
     min-width: 0;

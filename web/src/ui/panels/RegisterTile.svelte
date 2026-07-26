@@ -104,19 +104,26 @@
   .reg-value {
     padding: 4px 0 6px;
   }
+  /* P8-13 follow-up: `DEC nnn  BIN nnnnnnnn` measured 163px inside a 161px tile
+     on CI (Ubuntu) while fitting on Windows — FreeType and DirectWrite round
+     glyph advances differently, and ~11 characters of letter-spacing is enough
+     for the difference to accumulate past a 2px margin. Rather than loosen the
+     guard, the row now carries ~9px of real slack: tighter gaps and less
+     tracking on the DEC/BIN keys. Visually indistinguishable, and it also means
+     a user whose webfont request fails sees a fallback fit rather than spill. */
   .reg-sub-row {
     display: flex;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
   }
   .reg-sub {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: 4px;
   }
   .reg-sub-key {
     font-size: 9px;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.12em;
     color: var(--silk-dim);
   }
 
