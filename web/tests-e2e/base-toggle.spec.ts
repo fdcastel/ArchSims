@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { openDrawer, openMachine } from './helpers';
 
 // Regression guard — toggling Memory base HEX → DEC → HEX must
 // return the rendered body text to its initial HEX state (with the drawer
@@ -6,17 +7,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 const machines = ['neander', 'ahmes', 'ramses', 'cesar'] as const;
 
-async function openServicePanel(page: Page): Promise<void> {
-  await page
-    .getByRole('button', { name: /SERVICE PANEL/ })
-    .first()
-    .click();
-}
-
 for (const m of machines) {
   test(`${m} base toggle HEX→DEC→HEX is idempotent`, async ({ page }) => {
-    await page.goto(`/${m}`);
-    await openServicePanel(page);
+    await openMachine(page, m);
+    await openDrawer(page);
 
     const initial = await page.locator('body').innerText();
 
