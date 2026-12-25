@@ -3,6 +3,7 @@
   import Etch from '../primitives/Etch.svelte';
   import { handleArrowKeys } from './arrow-keys';
   import CopyLink from './CopyLink.svelte';
+  import { keepInView } from './keep-in-view';
   import type { Machine } from './machine.svelte';
   import ProgramEditor from './ProgramEditor.svelte';
 
@@ -90,6 +91,7 @@
           aria-pressed={hasAddr ? isBP : undefined}
           tabindex={hasAddr ? (line1 === tabStop ? 0 : -1) : undefined}
           title={line}
+          {@attach isPC && keepInView}
         >
           <span class="src-gutter">
             {#if isBP}

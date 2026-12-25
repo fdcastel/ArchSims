@@ -3,6 +3,7 @@
   import { handleArrowKeys } from './arrow-keys';
   import { fmtHex2, fmtHex4 } from './format';
   import { explainJump } from './jump-conditions';
+  import { keepInView } from './keep-in-view';
   import type { DisasmItem } from './types';
 
   interface Props {
@@ -58,6 +59,7 @@
         aria-pressed={isBP}
         tabindex={item.addr === tabStop ? 0 : -1}
         title={tooltip(item)}
+        {@attach isPC && keepInView}
       >
         <span class="disasm-gutter">
           {#if isBP}

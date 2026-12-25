@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { machines, openMachine, step } from './helpers';
+import { loadSample, machines, openMachine, step } from './helpers';
 
 // What every panel shows after some steps of the first sample of each machine.
 
@@ -185,3 +185,30 @@ test('the instruction register of Cesar shows both operands of a MOV', async ({ 
     'TGT R 0 = 8000',
   ]);
 });
+
+for (const [machine, sample, lists, steps] of [
+  ['neander', 'neander-list', ['.disasm'], 40],
+  ['ramses', 'ramses-subroutine', ['.disasm', '.src'], 40],
+  ['cesar', 'cesar-factorial', ['.disasm', '.src'], 60],
+] as const) {
+  test(`${machine}: the lists follow the program, and the page stays`, async ({ page }) => {
+    await openMachine(page, machine);
+    await loadSample(page, sample);
+    await step(page).click();
+    const scrolled = await page.evaluate(() => window.scrollY);
+    for (let i = 1; i < steps; i++) {
+      await step(page).click();
+      const outside = await page.evaluate(
+        (names) =>
+          names.filter((name) => {
+            const row = document.querySelector(`${name}-pc`)!.getBoundingClientRect();
+            const list = document.querySelector(`${name}-list`)!.getBoundingClientRect();
+            return row.top < list.top || row.bottom > list.bottom;
+          }),
+        lists,
+      );
+      expect(outside, `after ${i + 1} steps`).toEqual([]);
+    }
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+  });
+}
