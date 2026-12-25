@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { haltLamp, loadSample, openMachine } from './helpers';
 
-// P8-02 regression guard — verify the RUN / BREAK / HALT state machine on the
+// Regression guard — verify the RUN / BREAK / HALT state machine on the
 // Controls panel is consistent across machines. The button must be:
 //   - "RUN" enabled         when idle (not running, not halted)
 //   - "BREAK" (sub PAUSE)   while the run-loop is active

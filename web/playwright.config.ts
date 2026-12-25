@@ -6,7 +6,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   // 'list' locally; CI additionally writes an HTML report that the workflow
-  // uploads as an artifact when the run fails (P6-03).
+  // uploads as an artifact when the run fails.
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: 'http://127.0.0.1:4321',

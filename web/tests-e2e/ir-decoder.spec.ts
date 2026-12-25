@@ -1,8 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// P9-05 — IRDecoder panel: renders the current instruction's bit groups,
-// the address, and the decoded operand row. Height-stability assertion is
-// skipped pending P7-04 fix.
+// IRDecoder panel: renders the current instruction's bit groups,
+// the address, and the decoded operand row.
 
 async function loadDefaultSample(page: Page): Promise<void> {
   await page
@@ -38,12 +37,12 @@ test.describe('IR Decoder panel', () => {
     expect(await bits.count(), 'Neander IR has ≥ 8 bit cells').toBeGreaterThanOrEqual(8);
   });
 
-  // P8-09 regression guard (BUG-15). The assertion above only ever ran on
+  // Regression guard. The assertion above only ever ran on
   // Neander, which is how Cesar shipped with an IR decoder that rendered no bit
   // cells at all: `const groups = $derived<BitGroup[]>(() => ...)` stores the
   // *function*, and `{groups}` passed it to the component uncalled, so
   // `{#each groups}` iterated nothing. The bit-decomposition is a stated
-  // pedagogical requirement for every machine (P3-03), so assert it on each.
+  // pedagogical requirement for every machine, so assert it on each.
   for (const m of ['neander', 'ahmes', 'ramses', 'cesar'] as const) {
     test(`${m} IR decoder renders its bit groups`, async ({ page }) => {
       await page.goto('/' + m);
@@ -97,9 +96,7 @@ test.describe('IR Decoder panel', () => {
     expect(labels.length, 'Ramses IR has multiple bit groups').toBeGreaterThan(1);
   });
 
-  test("IR decoder reserves a minimum height so Controls don't jump (regression: BUG-4, P7-04)", async ({
-    page,
-  }) => {
+  test("IR decoder reserves a minimum height so Controls don't jump", async ({ page }) => {
     await page.goto('/cesar');
     await loadDefaultSample(page);
 

@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-// P8-11 regression guard (BUG-17).
-//
 // SourceView rendered lines with `white-space: pre` and no overflow handling,
 // so a long line was chopped mid-word by the list's clip — "; self-modi" — with
 // nothing to indicate text was missing and no way to read the rest.

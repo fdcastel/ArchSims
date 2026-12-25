@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-// P8-04 regression guard (BUG-10).
-//
 // `sub="PC ← 00"` in Controls.svelte put a JS-style escape inside a plain
 // HTML attribute, so every panel's RESET button rendered the literal text
 // "PC ← 00". Nothing in the suite noticed, because every other assertion

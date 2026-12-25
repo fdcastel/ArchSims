@@ -42,7 +42,7 @@ This repository contains two complete implementations: the original F# core plus
   - Vitest parity suite mirroring the F# NUnit tests ([web/tests/](web/tests))
   - Static-site output (Astro) — no server, no backend
 
-Roadmap and task status for the web port live in [doc/WEB_UI_PLAN.md](doc/WEB_UI_PLAN.md).
+Open work is in the [GitHub issues](https://github.com/fdcastel/ArchSims/issues).
 
 ## Running the F# simulators
 
@@ -84,7 +84,7 @@ From the repository root:
 pnpm -C web install        # install dependencies (first run only)
 pnpm -C web test            # run the Vitest parity suite
 pnpm -C web test:e2e        # run the Playwright browser suite
-pnpm -C web check           # astro check + tsc --noEmit
+pnpm -C web check           # type-check Astro, Svelte and TypeScript
 pnpm -C web dev             # start the dev server at http://localhost:4321
 pnpm -C web build           # produce a static site in web/dist/
 pnpm -C web preview         # serve the built site locally

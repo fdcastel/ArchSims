@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-// P6-01 regression guard.
-//
 // Astro emits no dist/404.html unless a 404 page exists, and a static host then
 // falls back to serving index.html with HTTP 200 for any unknown path —
 // verified against a local wrangler run before src/pages/404.astro was added.

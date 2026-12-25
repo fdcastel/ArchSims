@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 // The package is `"type": "module"`, so there is no __dirname here.
 const here = dirname(fileURLToPath(import.meta.url));
 
-// P6-06 — Open Graph card generation.
+// Open Graph card generation.
 //
 // Runs as a Playwright project (not a test) purely to reuse `webServer`: it
 // builds the site, serves it, captures, and tears down. Invoke via `pnpm og`.
@@ -14,7 +14,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 //   - 1440/756 is the exact same 1.905:1 aspect ratio, so cards render
 //     identically — scrapers scale the image, they don't crop it.
 //   - At a 1200px CSS viewport, Cesar and Ramses fall below their single-column
-//     breakpoints (1240 / 1200, see P8-13), so a 1200-wide capture would show
+//     breakpoints (1240 / 1200), so a 1200-wide capture would show
 //     the stacked mobile layout instead of the 3-column panel the card is
 //     meant to advertise.
 export default defineConfig({

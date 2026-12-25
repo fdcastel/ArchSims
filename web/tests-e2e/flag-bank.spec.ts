@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { loadSample, openMachine, runToHalt } from './helpers';
 
-// P9-04 — FlagBank wiring: each lamp reflects its CPU flag, across machines.
+// FlagBank wiring: each lamp reflects its CPU flag, across machines.
 // The `.lamp-on` class is the source-of-truth for "lit"; absent = dim.
 
 async function loadAndRunToHalt(page: Page): Promise<void> {

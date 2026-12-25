@@ -60,12 +60,9 @@
     padding: 10px 12px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     transition: border-color 160ms ease;
-    /* `min-width: 0` lets the tile shrink inside its grid track (P7-05).
-       P8-05 removed the accompanying `overflow: hidden`: it stopped the tiles
-       overlapping the memory grid by clipping the readouts instead, which
-       silently rendered wrong values (Cesar 0x1000 → "100"). The column is now
-       wide enough for the content, and register-fit.spec.ts fails loudly if a
-       tile ever overflows again — better a red test than a clipped digit. */
+    /* `min-width: 0` lets the tile shrink inside its grid track. Don't add
+       `overflow: hidden`: it clips the readouts, so they show wrong values
+       (Cesar 0x1000 as "100"). register-fit.spec.ts guards this. */
     min-width: 0;
   }
   .reg-tile.reg-active {
@@ -95,7 +92,7 @@
   .reg-value {
     padding: 4px 0 6px;
   }
-  /* P8-13 follow-up: `DEC nnn  BIN nnnnnnnn` measured 163px inside a 161px tile
+  /* `DEC nnn  BIN nnnnnnnn` measured 163px inside a 161px tile
      on CI (Ubuntu) while fitting on Windows — FreeType and DirectWrite round
      glyph advances differently, and ~11 characters of letter-spacing is enough
      for the difference to accumulate past a 2px margin. Rather than loosen the

@@ -296,10 +296,8 @@
 </MachinePanel>
 
 <style>
-  /* P8-05: two columns, matching `.cesar .reg-grid` in the design POC
-     (tmp/design-refs/cesar/assets/cesar-styles.css). Four columns left ~64px of
-     content per tile — a 4-digit hex readout needs ~124px, so the values were
-     being clipped. */
+  /* Two columns: four leave about 64px per tile, and a 4-digit hex readout
+     needs about 124px. */
   .tiles-cesar {
     gap: 8px;
   }

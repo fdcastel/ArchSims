@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// P6-06 — share-card metadata.
+// Share-card metadata.
 //
 // Open Graph is invisible until someone pastes a link into Slack or Discord, so
 // it rots silently. These assert the properties that actually break cards:

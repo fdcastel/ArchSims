@@ -126,7 +126,7 @@
     text-align: right;
     letter-spacing: 0.06em;
   }
-  /* P8-11: `white-space: pre` with no overflow handling let long lines run past
+  /* `white-space: pre` with no overflow handling let long lines run past
      the track and get chopped mid-word by the list's clip ("; self-modi"),
      with nothing to signal that text was missing. Truncate with an ellipsis
      instead; the row's `title` carries the full line for hover. */

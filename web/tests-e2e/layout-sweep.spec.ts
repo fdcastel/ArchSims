@@ -1,7 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// P8-13 regression guard (BUG-18).
-//
 // The 3-column layout needs a minimum width before the 16-column memory grid
 // fits its middle track. Below that it overflowed and painted over the right
 // column. Nothing caught it because the suite *samples* widths — 375/768/1440

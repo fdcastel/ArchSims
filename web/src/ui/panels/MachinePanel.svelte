@@ -140,12 +140,12 @@
 <style>
   .panel-grid {
     display: grid;
-    /* P8-05: 22rem clipped the DEC+BIN row of the register tiles. */
+    /* 22rem clipped the DEC+BIN row of the register tiles. */
     grid-template-columns: minmax(0, 24rem) minmax(0, 1fr) minmax(0, var(--right-column));
     gap: 14px;
     align-items: start;
   }
-  /* P8-13: three columns overflow below 1200px on Cesar, the widest machine
+  /* Three columns overflow below 1200px on Cesar, the widest machine
      (measured by sweeping widths). 40px of margin covers scrollbar width. */
   @media (max-width: 1240px) {
     .panel-grid {

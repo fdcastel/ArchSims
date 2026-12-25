@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// P8-03 regression guard — toggling Memory base HEX → DEC → BIN → HEX must
+// Regression guard — toggling Memory base HEX → DEC → BIN → HEX must
 // return the rendered body text to its initial HEX state (with the drawer
 // open in both snapshots so the drawer's own DOM is identical).
 

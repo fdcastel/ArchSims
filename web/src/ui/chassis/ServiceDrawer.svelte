@@ -23,7 +23,7 @@
     open = false;
   };
 
-  // P7-07 / BUG-7: Escape must close the drawer from anywhere, not just
+  // Escape must close the drawer from anywhere, not just
   // when the backdrop happens to have focus. Attach a window-level keydown
   // listener while open and tear it down on close.
   $effect(() => {
@@ -96,7 +96,7 @@
   aria-label="Close service panel"
 ></div>
 
-<!-- P7-80: `aria-hidden` hides the closed drawer from assistive tech but leaves
+<!-- `aria-hidden` hides the closed drawer from assistive tech but leaves
      its 19 controls in the tab order, so keyboard users tabbed into an
      invisible panel (measured: the 14th Tab stop on /neander was `sd-close`).
      `inert` removes them from focus and the a11y tree together. -->

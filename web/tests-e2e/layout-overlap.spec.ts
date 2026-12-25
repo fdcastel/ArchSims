@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-// P7-05 regression guard — register tiles and the memory grid must not
-// overlap at desktop viewports. BUG-5 symptom: on Cesar the 16-bit BIN
+// Regression guard — register tiles and the memory grid must not
+// overlap at desktop viewports. The symptom: on Cesar the 16-bit BIN
 // column blew past its grid track, pushing the tile over the middle
 // column's memory grid. Fix landed in RegisterTile + per-panel grid
 // track sizing (minmax(0, 1fr)).

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// P9-01 — Service Drawer tweaks. Verifies each tweak fires the right side
+// Service Drawer tweaks. Verifies each tweak fires the right side
 // effect in the DOM and persists in localStorage. Runs on Neander since the
 // drawer markup is identical across machines; Cesar-specific concerns
 // (samples list) live in samples.spec.ts.
@@ -131,7 +131,7 @@ test.describe('Service Drawer — tweaks wiring', () => {
     await expect(drawer).not.toHaveClass(/sd-open/);
   });
 
-  test('Escape key closes the drawer (regression: BUG-7, P7-07)', async ({ page }) => {
+  test('Escape key closes the drawer', async ({ page }) => {
     await page.goto('/neander');
     const drawer = page.locator('aside.service-drawer');
     await openDrawer(page);

@@ -1,8 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// P8-05 regression guard (BUG-11).
-//
-// P7-05 fixed register/memory overlap by putting `overflow: hidden` on
+// An earlier fix stopped register/memory overlap by putting `overflow: hidden` on
 // `.reg-tile`. That stopped the overlap but started silently clipping the
 // readouts: Cesar's R0 = 0x1000 rendered as "100", and Neander's AC BIN column
 // lost its last digit. A register panel showing a wrong value is worse than one

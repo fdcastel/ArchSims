@@ -1,8 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { loadMemFile, loadSample, openDrawer, closeDrawer, openMachine, step } from './helpers';
 
-// P8-10 regression guard (BUG-16).
-//
 // The addressing-mode arrow's label pill was positioned on the Bézier control
 // point, which lands in the middle of the memory grid — so the pill covered the
 // byte values the arrow exists to explain. The arrow itself may cross cells (it

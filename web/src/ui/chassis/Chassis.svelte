@@ -38,7 +38,7 @@
         <span class="logo-diamond logo-diamond-2"></span>
       </div>
       <div class="chassis-titles">
-        <!-- P6-04: was a <div>, so machine pages had no headings at all and
+        <!-- Was a <div>, so machine pages had no headings at all and
              screen-reader users had nothing to navigate by. -->
         <h1 class="chassis-title">{title}</h1>
         <div class="chassis-sub">{sub}</div>
@@ -132,7 +132,7 @@
     letter-spacing: 0.35em;
     font-size: 22px;
     color: var(--silk);
-    /* It's an <h1> now (P6-04) — drop the UA margin so the header chrome sits
+    /* Drop the UA margin so the header chrome sits
        exactly where it did when this was a <div>. */
     margin: 0;
     line-height: 1.2;

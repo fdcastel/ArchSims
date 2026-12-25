@@ -9,7 +9,7 @@ import {
   runToHalt,
 } from './helpers';
 
-// P9-08 — Every sample in SAMPLES_BY_MACHINE loads, runs to HALT, and the
+// Every sample in SAMPLES_BY_MACHINE loads, runs to HALT, and the
 // panels surface the end-state. Detailed end-state assertions (specific
 // accumulator / register values) live in Vitest core tests; here we assert
 // the UI sees the sample, runs it, and reflects the halt.

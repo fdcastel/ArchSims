@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// P9-02 — Register tiles render values correctly and react to CPU state.
+// Register tiles render values correctly and react to CPU state.
 // 8-bit tiles show HEX (prominent) + DEC + BIN; 16-bit tiles show HEX + DEC
 // + signed decimal (BIN would overflow the narrow Cesar register column —
-// see P7-05 / BUG-5). The Memory-base tweak only affects the memory grid.
+// see register-fit.spec.ts). The Memory-base tweak only affects the memory grid.
 
 async function loadDefaultSample(page: Page): Promise<void> {
   await page

@@ -1,4 +1,4 @@
-# P6-07 — CI for the F# core.
+# CI for the F# core.
 #
 # AGENTS.md's "Before you finish" gate is both suites, so CI covers both.
 # The F# core is the semantic reference the TypeScript port is checked

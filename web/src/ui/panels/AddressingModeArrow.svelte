@@ -58,7 +58,7 @@
     const cx = mx + nx * off;
     const cy = my + ny * off;
     pathD = `M ${src.x} ${src.y} Q ${cx} ${cy} ${dst.x} ${dst.y}`;
-    // P8-10: the label used to sit on the Bézier control point, which lands over
+    // The label used to sit on the Bézier control point, which lands over
     // memory cells and hides the byte values the arrow is meant to explain.
     // The overlay spans the whole memory card, so park the pill in the header
     // band above the first grid cell — visible, and occluding nothing.

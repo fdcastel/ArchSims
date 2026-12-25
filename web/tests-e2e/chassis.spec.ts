@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// P9-09 — Chassis-level concerns: PWR / RUN / HLT status lamps, title/sub
+// Chassis-level concerns: PWR / RUN / HLT status lamps, title/sub
 // labels, serial badge, machine-chain footer with clickable siblings.
 
 async function loadDefaultSample(page: Page): Promise<void> {

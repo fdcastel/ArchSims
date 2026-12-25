@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { loadSample, openMachine, runToHalt } from './helpers';
 
-// P7-02 beachhead — one smoke spec per machine. Exercises the core front-panel
+// One smoke spec per machine. Exercises the core front-panel
 // interactions (STEP, RESET, RUN → HALT) so regressions in the Svelte chassis
 // are caught before they ship. Real browser, real CPU, no mocks.
 

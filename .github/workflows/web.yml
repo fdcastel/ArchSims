@@ -1,9 +1,7 @@
-# P6-03 / P7-81 — CI for the web port.
+# CI for the web port.
 #
-# Gates every PR on the same checks AGENTS.md asks for locally: type-check,
-# Vitest (core + component projects), a static build, and the Playwright E2E
-# suite. Three of the bugs fixed in Phase 8 had shipped unnoticed precisely
-# because nothing ran these automatically.
+# Runs the checks AGENTS.md asks for, plus a static build and the performance
+# budget.
 name: web
 
 on:
@@ -73,7 +71,7 @@ jobs:
           done
           echo "dist/ is static-only"
 
-      # P6-05 — fails the build if a page outgrows its transfer budget.
+      # Fails the build if a page outgrows its transfer budget.
       - name: Performance budget
         run: pnpm perf
 

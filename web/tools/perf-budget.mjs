@@ -1,4 +1,4 @@
-// P6-05 — performance budget, enforced rather than measured once.
+// Performance budget, enforced rather than measured once.
 //
 // Walks each built page in dist/, resolves every JS/CSS asset it pulls in
 // (script src, stylesheet href, and modulepreload — Astro emits shared Svelte

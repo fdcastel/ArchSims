@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// P7-80 / P6-04 — accessibility smoke.
+// Accessibility smoke.
 //
 // Written against defects measured on the running UI, not a generic checklist:
 //   - the closed Service Drawer left 19 controls in the tab order, so the 14th

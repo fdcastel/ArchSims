@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 // `"type": "module"` — no __dirname in scope.
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-// P6-06 — capture share cards from the *real* chassis.
+// Capture share cards from the *real* chassis.
 //
 // Deliberately generated rather than hand-drawn: a fork that restyles the panel
 // (or changes palette) gets correct cards by re-running `pnpm og`, and the

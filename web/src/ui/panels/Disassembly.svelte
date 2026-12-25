@@ -97,7 +97,7 @@
     align-items: center;
     gap: 8px;
     padding: 3px 6px;
-    /* P8-08: pin the line box. The ▶ caret and ● breakpoint glyphs are taller
+    /* Pin the line box. The ▶ caret and ● breakpoint glyphs are taller
        than the digits, so PC/breakpoint rows grew a couple of pixels and the
        list lost its uniform rhythm. An explicit line-height makes every row
        identical regardless of which glyphs it happens to contain.
@@ -146,7 +146,7 @@
     color: var(--silk-dim);
     font-size: 10px;
   }
-  /* P8-08: a labelled row (":Start MOV (R7)+, R0") used to overflow this track
+  /* A labelled row (":Start MOV (R7)+, R0") used to overflow this track
      and wrap onto a second line, so row heights varied down the list. Keep
      every row on one line and let the label shrink first — the mnemonic is the
      part you need to read. The row's `title` carries the untruncated text. */

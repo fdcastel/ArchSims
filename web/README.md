@@ -1,6 +1,6 @@
 # ArchSims web
 
-TypeScript port of the F# core + browser front-panel UIs. See [doc/WEB_UI_PLAN.md](../doc/WEB_UI_PLAN.md) for the full plan.
+TypeScript port of the F# core + browser front-panel UIs.
 
 ## Setup
 
@@ -14,6 +14,7 @@ pnpm install
 - `pnpm test:watch` — Vitest watch mode
 - `pnpm dev` — Astro dev server
 - `pnpm build` — static build to `dist/`
-- `pnpm check` — Astro + TypeScript type check
+- `pnpm test:e2e` — Playwright browser tests
+- `pnpm check` — Astro, Svelte and TypeScript type check
 - `pnpm lint` — ESLint
-- `pnpm format` — Prettier write
+- `pnpm format` — Prettier write (`format:check` only checks)

@@ -1,6 +1,5 @@
 /* =========================================================
    ArchSims — chassis design tokens
-   Ported from tmp/design-refs/ramses/assets/styles.css
    Palettes: amber (dark warm) · green (dark CRT)
    ========================================================= */
 
@@ -109,7 +108,7 @@ button {
   }
 }
 
-/* --- Focus ring (P6-04) --------------------------------------------------
+/* --- Focus ring --------------------------------------------------
  * The panels are skeuomorphic, so every control had its outline suppressed by
  * the component styles and keyboard users had no focus indicator anywhere.
  * `:focus-visible` restores one only for keyboard interaction, so pointer

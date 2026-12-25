@@ -96,7 +96,7 @@ Instructions are grouped by the high nibble of the first opcode byte. Within a g
 - **No-operand** (`NOP`, `RTS`, `HLT`): one byte. `RTS` embeds a register number in its low three bits (the link register, which holds the return address).
 - **Flag ops** (`CCC`, `SCC`): one byte; the low four bits are a flag mask.
 - **Branches**: two bytes. Byte 0 = opcode, byte 1 = 8-bit signed displacement relative to the address *after* the branch.
-- **`SOB`**: two bytes. Low three bits of byte 0 select the register; byte 1 = 8-bit **positive** displacement (always subtracts, i.e. branches backward).
+- **`SOB`**: two bytes. Low three bits of byte 0 select the register; byte 1 = 8-bit **positive** displacement (always subtracts, i.e. branches backward). The assembler refuses a label that is ahead of the `SOB`, or more than 255 bytes behind it.
 - **One-operand** (`JMP`, `CLR` group): two bytes plus 0..2 extra bytes of immediate/absolute data, depending on the target's addressing mode. Layout:
 
     ```
@@ -171,6 +171,8 @@ The idiom is `JSR R7, :Sub` paired with `RTS R7` — the link register doubles a
 | `SBC`    | `dst ← dst − C`                           | `C=0` iff borrow (C was 1 and dst was 0), the opposite of `SUB`/`DEC`; `V` on signed overflow |
 
 This table describes what the code does today. Whether `V` for `ASR`/`ASL` and `C` for `SBC` are right is an open question: see [issue #1](https://github.com/fdcastel/ArchSims/issues/1).
+
+When the published Cesar material does not settle a question like these, the PDP-11 is the best guide, because Weber based Cesar on it. That is a strong hint, not a rule: `INC` and `DEC` leave `C` alone on the PDP-11, but update it on Cesar. (Recorded 2026-12-25; the comparison with the PDP-11/40 handbook is in [issue #1](https://github.com/fdcastel/ArchSims/issues/1#issuecomment-8062253211).)
 
 Note: `CLR` and `TST` are carefully special-cased — `CLR` does not read the operand first, `TST` does not write the result back. UIs should reflect that: `CLR` reads 0 memory words for the operand, `TST` reads but doesn't mark the cell as "written".
 

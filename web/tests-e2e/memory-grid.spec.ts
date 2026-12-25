@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// P9-06 — MemoryGrid wiring: PC / IR / READ / WRITE / BP class markers on
+// MemoryGrid wiring: PC / IR / READ / WRITE / BP class markers on
 // cells, hex rendering per the Base tweak, row-label formatting. Cell
 // classes: mcell-pc, mcell-ir, mcell-read, mcell-write, mcell-bp, mcell-mmio.
 
