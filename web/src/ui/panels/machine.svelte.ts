@@ -1,8 +1,10 @@
 import { SvelteSet } from 'svelte/reactivity';
+import type { AssembledProgram } from '../../assemblers/ramses';
 import { createDebugger, debuggerStep } from '../../core/debugger';
 import { memoryResetCounters, memoryWriteByte, type Memory } from '../../core/memory';
 import { SAMPLES_BY_MACHINE, defaultSampleFor, type Sample } from '../../samples';
 import { createTweaksStore, type Machine as MachineName } from '../../stores/tweaks';
+import { createEditor } from './editor.svelte';
 import type { DisasmItem } from './types';
 
 const STEPS_PER_FRAME = 2000;
@@ -21,6 +23,8 @@ export interface MachineSpec<C extends Cpu> {
   resetRegisters(registers: C['registers']): void;
   programCounter(registers: C['registers']): number;
   disassemble(bytes: ArrayLike<number>): { text: string; size: number };
+  /** Only the machines that have an assembler get a program editor. */
+  assemble?(source: string): AssembledProgram;
 }
 
 export interface ExecutedInstruction {
@@ -152,6 +156,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
   }
 
   function load(bytes: ArrayLike<number>, sample: Sample | null = null): void {
+    editor?.close();
     memory.data.fill(0);
     memory.data.set(bytes);
     program = sample;
@@ -159,6 +164,25 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
   }
 
   const loadSample = (sample: Sample): void => load(sample.bytes, sample);
+
+  function loadSource(sourceText: string): void {
+    const { bytes, addrToLine, labels } = spec.assemble!(sourceText);
+    breakpoints.clear(); // The addresses may have changed.
+    load(bytes, {
+      id: 'mine',
+      name: 'My program',
+      description: '',
+      machine: name,
+      sourceText,
+      bytes,
+      addrToLine,
+      labels,
+    });
+  }
+
+  const editor = spec.assemble
+    ? createEditor({ source: () => program?.sourceText, open: loadSource, pause })
+    : null;
 
   /** Writes a byte the way a device would, such as the Cesar keyboard. */
   function poke(address: number, value: number): void {
@@ -196,6 +220,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     samples: SAMPLES_BY_MACHINE[name],
     tweaks: createTweaksStore(name),
     breakpoints: breakpoints as ReadonlySet<number>,
+    editor,
     get view() {
       return view;
     },

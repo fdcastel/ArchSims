@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { assembleProgram } from '../../assemblers/ramses';
   import {
     createRamsesCpu,
     ramsesDisassembleInstruction,
@@ -25,6 +26,7 @@
     resetRegisters: ramsesRegistersReset,
     programCounter: (r) => r.programCounter,
     disassemble: ramsesDisassembleInstruction,
+    assemble: assembleProgram,
   });
 
   const REGISTER_NAMES: Record<number, string> = {
@@ -112,7 +114,7 @@
   sub="8-BIT · THREE REGS · 4 ADDRESSING MODES"
   serial="SN-0117 / AP-1985"
   rightColumn="20rem"
-  listHeight="280px"
+  listHeight="270px"
   {flags}
   {groups}
   {operands}

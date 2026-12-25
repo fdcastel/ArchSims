@@ -1,10 +1,14 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import Etch from '../primitives/Etch.svelte';
   import { handleArrowKeys } from './arrow-keys';
   import type { Machine } from './machine.svelte';
+  import ProgramEditor from './ProgramEditor.svelte';
 
   let { machine }: { machine: Machine } = $props();
 
+  const editor = $derived(machine.editor);
+  const editing = $derived(editor !== null && editor.text !== null);
   const source = $derived(machine.program?.sourceText);
   const addrToLine = $derived(machine.program?.addrToLine ?? new Map<number, number>());
 
@@ -40,11 +44,26 @@
   const tabStop = $derived(
     lineToAddr.has(lastFocused) ? lastFocused : Math.min(...lineToAddr.keys()),
   );
+
+  let programEditor: ProgramEditor | null = $state(null);
+  let editButton: HTMLButtonElement | null = $state(null);
+  let newButton: HTMLButtonElement | null = $state(null);
+
+  // The button that has the focus goes away when the editor opens or closes.
+  async function open(start: () => void): Promise<void> {
+    start();
+    await tick();
+    programEditor?.focus();
+  }
+  const focusButton = (): void => (editButton ?? newButton)?.focus();
 </script>
 
-{#if source}
-  <div class="src">
-    <Etch>SOURCE · {machine.program?.name.toUpperCase()}</Etch>
+<div class="src">
+  {#if editor && editing}
+    <Etch>SOURCE · EDITING</Etch>
+    <ProgramEditor bind:this={programEditor} {editor} onClose={focusButton} />
+  {:else}
+    <Etch>{['SOURCE', machine.program?.name.toUpperCase()].filter(Boolean).join(' · ')}</Etch>
     <div class="src-list" data-arrow-keys>
       {#each lines as line, i (i)}
         {const line1 = $derived(i + 1)}
@@ -76,10 +95,34 @@
           <span class="src-ln">{line1.toString().padStart(3, ' ')}</span>
           <span class="src-text">{line.length === 0 ? ' ' : line}</span>
         </div>
+      {:else}
+        <p class="src-none">The program in memory has no source text.</p>
       {/each}
     </div>
-  </div>
-{/if}
+    {#if editor}
+      <div class="src-buttons">
+        {#if source !== undefined}
+          <button
+            type="button"
+            class="src-btn"
+            bind:this={editButton}
+            onclick={() => open(editor.edit)}
+          >
+            EDIT
+          </button>
+        {/if}
+        <button
+          type="button"
+          class="src-btn"
+          bind:this={newButton}
+          onclick={() => open(editor.startNew)}
+        >
+          NEW
+        </button>
+      </div>
+    {/if}
+  {/if}
+</div>
 
 <style>
   .src {
@@ -94,6 +137,35 @@
     font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
     font-size: 11px;
     margin-top: 6px;
+  }
+  .src-none {
+    margin: 0;
+    padding: 2px 6px;
+    color: var(--silk-dim);
+  }
+  .src :global(.src-buttons) {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .src :global(.src-btn) {
+    background: linear-gradient(180deg, #2a2520, #161311);
+    color: var(--silk);
+    border: 1px solid var(--chassis-edge);
+    border-radius: 3px;
+    padding: 4px 10px;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .src :global(.src-btn:hover) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .src :global(.src-btn-go) {
+    background: linear-gradient(180deg, #225c3a, #0f2d1c);
+    color: #c5ffd9;
   }
   .src-row {
     display: grid;

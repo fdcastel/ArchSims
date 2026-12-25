@@ -72,7 +72,8 @@ test('LOAD .MEM replaces the sample everywhere', async ({ page }) => {
   await closeDrawer(page);
   await expect(page.locator('.disasm-row').first()).toContainText('LDR A 16');
   await expect(page.locator('.disasm-label')).toHaveCount(0);
-  await expect(page.locator('.src')).toHaveCount(0);
+  await expect(page.locator('.src .etch')).toHaveText('SOURCE');
+  await expect(page.locator('.src-row')).toHaveCount(0);
   await expect(page.locator('.disasm .etch')).toHaveText('DISASSEMBLY');
 });
 

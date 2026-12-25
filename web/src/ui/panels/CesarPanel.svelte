@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { assembleProgram } from '../../assemblers/cesar';
   import {
     CesarAddressMode,
     CesarAddressModeMask,
@@ -28,6 +29,7 @@
     resetRegisters: cesarRegistersReset,
     programCounter: (registers) => registers.r[7] ?? 0,
     disassemble: cesarDisassembleInstruction,
+    assemble: assembleProgram,
   });
 
   const view = $derived(machine.view);
