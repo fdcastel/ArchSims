@@ -431,7 +431,17 @@ type CesarTests() =
             cpu.Registers.Flags.Carry <- true
             testClrGroupOperation Instruction.Ror value (value >>> 1 ||| 0x8000us) [FlagsOverflow (value &&& 1us = 0us); FlagsCarry (value &&& 1us <> 0us)]
 
-            // ToDo: ROL, ASR, ASL
+            // The overflow flag of ASR and ASL is questioned in
+            // https://github.com/fdcastel/ArchSims/issues/1. These pin what it does today.
+            let lsb, msb = value &&& 1us <> 0us, value > 0x7FFFus
+
+            cpu.Registers.Flags.Carry <- false
+            testClrGroupOperation Instruction.Rol value (value <<< 1) [FlagsOverflow (msb <> (value &&& 0x4000us <> 0us)); FlagsCarry msb]
+            cpu.Registers.Flags.Carry <- true
+            testClrGroupOperation Instruction.Rol value (value <<< 1 ||| 1us) [FlagsOverflow (msb <> (value &&& 0x4000us <> 0us)); FlagsCarry msb]
+
+            testClrGroupOperation Instruction.Asr value (value >>> 1 ||| (value &&& 0x8000us)) [FlagsOverflow (lsb = msb); FlagsCarry lsb]
+            testClrGroupOperation Instruction.Asl value (value <<< 1) [FlagsOverflow (msb = (value &&& 0x4000us <> 0us)); FlagsCarry msb]
 
             cpu.Registers.Flags.Carry <- false
             testClrGroupOperation Instruction.Adc value value []
@@ -457,9 +467,12 @@ type CesarTests() =
 
     [<Test>]
     member this.``Cesar: CMP compares two operands``() =
-        testMovGroupOperation Instruction.Sub 12us 23us (23us - 12us) [FlagsNegative false; FlagsZero false; FlagsCarry false]
+        // CMP subtracts the target from the source, the opposite of SUB.
+        testMovGroupOperation Instruction.Cmp 12us 23us 23us [FlagsNegative true; FlagsZero false; FlagsCarry true]
         Reset cpu
-        testMovGroupOperation Instruction.Sub 23us 12us (uint16(65536 + 12 - 23)) [FlagsNegative true; FlagsZero false; FlagsCarry true]
+        testMovGroupOperation Instruction.Cmp 23us 12us 12us [FlagsNegative false; FlagsZero false; FlagsCarry false]
+        Reset cpu
+        testMovGroupOperation Instruction.Cmp 23us 23us 23us [FlagsNegative false; FlagsZero true; FlagsCarry false]
 
     [<Test>]
     member this.``Cesar: AND works as expected``() =

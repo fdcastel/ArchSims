@@ -666,7 +666,28 @@ describe('cesar', () => {
         carry: (value & 1) !== 0,
       });
 
-      // ToDo: ROL, ASR, ASL
+      // The overflow flag of ASR and ASL is questioned in
+      // https://github.com/fdcastel/ArchSims/issues/1. These pin what it does today.
+      const lsb = (value & 1) !== 0;
+      const msb = (value & 0x8000) !== 0;
+      const nextBit = (value & 0x4000) !== 0;
+
+      for (const carryIn of [false, true]) {
+        cpu.registers.flags.carry = carryIn;
+        const rotated = ((value << 1) | Number(carryIn)) & 0xffff;
+        testClrGroupOperation(cpu, CesarInstruction.Rol, value, rotated, {
+          overflow: msb !== nextBit,
+          carry: msb,
+        });
+      }
+      testClrGroupOperation(cpu, CesarInstruction.Asr, value, (value >>> 1) | (value & 0x8000), {
+        overflow: lsb === msb,
+        carry: lsb,
+      });
+      testClrGroupOperation(cpu, CesarInstruction.Asl, value, (value << 1) & 0xffff, {
+        overflow: msb === nextBit,
+        carry: msb,
+      });
 
       cpu.registers.flags.carry = false;
       testClrGroupOperation(cpu, CesarInstruction.Adc, value, value, {});
@@ -715,17 +736,15 @@ describe('cesar', () => {
   });
 
   it('CMP compares two operands', () => {
-    testMovGroupOperation(cpu, CesarInstruction.Sub, 12, 23, 23 - 12, {
-      negative: false,
-      zero: false,
-      carry: false,
-    });
-    cesarReset(cpu);
-    testMovGroupOperation(cpu, CesarInstruction.Sub, 23, 12, (65536 + 12 - 23) & 0xffff, {
-      negative: true,
-      zero: false,
-      carry: true,
-    });
+    // CMP subtracts the target from the source, the opposite of SUB.
+    for (const [source, target, flags] of [
+      [12, 23, { negative: true, zero: false, carry: true }],
+      [23, 12, { negative: false, zero: false, carry: false }],
+      [23, 23, { negative: false, zero: true, carry: false }],
+    ] as const) {
+      cesarReset(cpu);
+      testMovGroupOperation(cpu, CesarInstruction.Cmp, source, target, target, flags);
+    }
   });
 
   it('AND works as expected', () => {
