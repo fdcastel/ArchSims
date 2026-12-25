@@ -340,7 +340,7 @@ R0:32768 R1:    0 R2:    0 R3:    0 R4:    0 R5:    0 R6:    0 PC:    4 IR: [MOV
 
 Binary mode prints two lines per step (4 registers each) plus the IR line.
 
-Save mode writes memory with prefix `0x03 'C' '1' '6'` — the historical Cesar `.mem` format.
+Save mode writes a `.mem` file of the original simulator: `0x03 'C' '1' '6'`, then the memory. The original saves only 65535 of the 65536 bytes, so it loses the last display position. ArchSims saves all of them, and the original can still load the file.
 
 ## 8. UI Design Suggestions
 

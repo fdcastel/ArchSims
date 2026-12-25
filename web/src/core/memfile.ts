@@ -1,67 +1,56 @@
+/**
+ * The `.mem` files of the original simulators: 0x03, a signature of three
+ * letters, and then the memory.
+ */
 export type MemFileKind = 'neander' | 'ahmes' | 'ramses' | 'cesar';
 
 interface MemFileSpec {
   signature: string;
-  size: number;
+  /** Signatures of simpler machines, whose programs also load here. */
+  alsoReads: readonly string[];
+  cells: number;
+  /** Bytes for each cell. On the 8-bit machines a zero follows each one. */
+  cellSize: 1 | 2;
 }
 
 const SPECS: Readonly<Record<MemFileKind, MemFileSpec>> = {
-  neander: { signature: 'NDR', size: 256 },
-  ahmes: { signature: 'NDR', size: 256 },
-  ramses: { signature: 'RMS', size: 256 },
-  cesar: { signature: 'C16', size: 65536 },
+  neander: { signature: 'NDR', alsoReads: [], cells: 256, cellSize: 2 },
+  ahmes: { signature: 'AHM', alsoReads: ['NDR'], cells: 256, cellSize: 2 },
+  ramses: { signature: 'RMS', alsoReads: ['NDR'], cells: 256, cellSize: 2 },
+  cesar: { signature: 'C16', alsoReads: [], cells: 65536, cellSize: 1 },
 };
 
 const HEADER_PREFIX = 0x03;
 const HEADER_LENGTH = 4;
 
-const encodeHeader = (signature: string): Uint8Array => {
-  const out = new Uint8Array(HEADER_LENGTH);
-  out[0] = HEADER_PREFIX;
-  out[1] = signature.charCodeAt(0);
-  out[2] = signature.charCodeAt(1);
-  out[3] = signature.charCodeAt(2);
-  return out;
-};
-
-const decodeSignature = (file: Uint8Array): string =>
-  String.fromCharCode(file[1] ?? 0, file[2] ?? 0, file[3] ?? 0);
-
 export function writeMemFile(kind: MemFileKind, data: Uint8Array): Uint8Array<ArrayBuffer> {
-  const spec = SPECS[kind];
-  if (data.length !== spec.size) {
-    throw new Error(`Invalid memory for ${kind}: expected ${spec.size} bytes, got ${data.length}`);
+  const { signature, cells, cellSize } = SPECS[kind];
+  if (data.length !== cells) {
+    throw new Error(`Invalid memory for ${kind}: expected ${cells} bytes, got ${data.length}`);
   }
-  const out = new Uint8Array(HEADER_LENGTH + spec.size);
-  out.set(encodeHeader(spec.signature), 0);
-  out.set(data, HEADER_LENGTH);
-  return out;
+  const file = new Uint8Array(HEADER_LENGTH + cells * cellSize);
+  file[0] = HEADER_PREFIX;
+  for (let i = 0; i < signature.length; i++) file[1 + i] = signature.charCodeAt(i);
+  data.forEach((byte, i) => (file[HEADER_LENGTH + i * cellSize] = byte));
+  return file;
 }
 
 export function readMemFile(kind: MemFileKind, file: Uint8Array): Uint8Array {
-  const spec = SPECS[kind];
-  const expectedLength = HEADER_LENGTH + spec.size;
-  if (file.length !== expectedLength) {
-    throw new Error(`Invalid .mem file: expected ${expectedLength} bytes, got ${file.length}`);
+  const { signature, alsoReads, cells, cellSize } = SPECS[kind];
+  const found = String.fromCharCode(...file.subarray(1, HEADER_LENGTH));
+  if (file[0] !== HEADER_PREFIX || ![signature, ...alsoReads].includes(found)) {
+    throw new Error(`Not a .mem file for ${kind}: it does not start with 0x03 and "${signature}"`);
   }
-  if (file[0] !== HEADER_PREFIX) {
+
+  const body = file.subarray(HEADER_LENGTH);
+  // ArchSims used to save the 8-bit machines without the zeros.
+  const step = body.length === cells ? 1 : cellSize;
+  // The original Cesar leaves the last cell out.
+  const shortest = kind === 'cesar' ? cells - 1 : cells * step;
+  if (body.length < shortest) {
     throw new Error(
-      `Invalid .mem file: expected prefix 0x03, got 0x${(file[0] ?? 0).toString(16)}`,
+      `Incomplete .mem file: expected ${HEADER_LENGTH + shortest} bytes, got ${file.length}`,
     );
   }
-  const signature = decodeSignature(file);
-  if (signature !== spec.signature) {
-    throw new Error(
-      `Invalid .mem file: expected signature "${spec.signature}", got "${signature}"`,
-    );
-  }
-  return file.slice(HEADER_LENGTH);
-}
-
-export function memFileSignature(kind: MemFileKind): string {
-  return SPECS[kind].signature;
-}
-
-export function memFileSize(kind: MemFileKind): number {
-  return SPECS[kind].size;
+  return Uint8Array.from({ length: cells }, (_, i) => body[i * step] ?? 0);
 }

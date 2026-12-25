@@ -346,6 +346,15 @@ type RamsesTests() =
         assertRamsesState [ProgramCounter 0uy; MemoryAt (255, 3uy)]
 
     [<Test>]
+    member this.``Ramses: a memory file has a signature and a zero after each byte``() =
+        cpu.Memory.Data.[0] <- 0xABuy
+        cpu.Memory.Data.[255] <- 0xCDuy
+        let file = MemoryFile cpu.Memory "RMS"
+        file.Length |>== 4 + 512
+        file.[0..5] |>== [|0x03uy; byte 'R'; byte 'M'; byte 'S'; 0xABuy; 0uy|]
+        file.[514..515] |>== [|0xCDuy; 0uy|]
+
+    [<Test>]
     member this.``Ramses: HLT sets Halted flag``() =
         cpu.Memory.Data.[1] <- byte Instruction.Hlt
         Step cpu

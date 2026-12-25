@@ -1,10 +1,7 @@
 ﻿namespace Ufrgs.Inf.ArchSims.CmdLine
 
 open System
-open System.IO
 open System.Text.RegularExpressions
-
-open Ufrgs.Inf.ArchSims.Core.Memory
 
 module Common =
 
@@ -81,13 +78,6 @@ module Common =
         | IgnoreCase "D"
         | IgnoreCase "Decimal"
         | _ -> OutputFormat.Decimal
-
-    let MemorySaveToFile memory (prefix: byte list) fileName =
-        use file = File.Open(fileName, FileMode.Create)
-        use writer = new BinaryWriter(file);
-        writer.Write(List.toArray prefix);
-        writer.Write(memory.Data);
-
 
 
     // Simple command-line argument parser -- Source: http://www.fssnip.net/8g

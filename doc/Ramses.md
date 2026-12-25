@@ -232,7 +232,7 @@ Ra:  0 Rb:  0 Rx:  0 PC:  2 IR: [LDR A 128  ] -Z-
 - `IR` column shows the disassembled current/last instruction.
 - Binary output prints each register as eight decimal 0/1 digits (one line per register), useful for teaching bit operations.
 
-Save mode produces a binary file with prefix `0x03 'R' 'M' 'S'` followed by the 256 bytes of memory — compatible with the historical Ramses `.mem` format.
+Save mode writes a `.mem` file of the original simulator: `0x03 'R' 'M' 'S'`, then each of the 256 bytes of memory followed by a zero (516 bytes in all). The original Ramses, and the web version, also load the `NDR` files of Neander.
 
 ## 8. UI Design Suggestions
 

@@ -4,6 +4,7 @@ open System
 open System.IO
 
 open Ufrgs.Inf.ArchSims.Core.Debugger
+open Ufrgs.Inf.ArchSims.Core.Memory
 open Ufrgs.Inf.ArchSims.Core.Ramses
 open Ufrgs.Inf.ArchSims.Assemblers.Ramses.RamsesAssembler
 open Ufrgs.Inf.ArchSims.CmdLine.Common
@@ -59,7 +60,7 @@ module RamsesCmdLine =
     let Save options =
         let cpu = CreateCpu()
         AssembleProgram cpu (File.ReadAllText options.SourceFileName)
-        MemorySaveToFile cpu.Memory [0x03uy; 0x52uy; 0x4Duy; 0x53uy] (* ^CRMS *) options.TargetFileName
+        File.WriteAllBytes(options.TargetFileName, MemoryFile cpu.Memory "RMS")
 
     let Execute action =
         match action with

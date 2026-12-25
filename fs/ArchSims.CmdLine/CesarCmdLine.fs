@@ -4,6 +4,7 @@ open System
 open System.IO
 
 open Ufrgs.Inf.ArchSims.Core.Debugger
+open Ufrgs.Inf.ArchSims.Core.Memory
 open Ufrgs.Inf.ArchSims.Core.Cesar
 open Ufrgs.Inf.ArchSims.Assemblers.Cesar.CesarAssembler
 open Ufrgs.Inf.ArchSims.CmdLine.Common
@@ -71,7 +72,7 @@ module CesarCmdLine =
     let Save options =
         let cpu = CreateCpu()
         AssembleProgram cpu (File.ReadAllText options.SourceFileName)
-        MemorySaveToFile cpu.Memory [0x03uy; 0x43uy; 0x31uy; 0x36uy] (* ^CC16 *) options.TargetFileName
+        File.WriteAllBytes(options.TargetFileName, MemoryFile cpu.Memory "C16")
 
     let Execute action =
         match action with
