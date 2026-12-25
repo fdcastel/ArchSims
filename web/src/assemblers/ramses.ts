@@ -1,8 +1,4 @@
-import {
-  RamsesAddressMode,
-  RamsesInstruction,
-  RamsesRegister,
-} from '@/core/ramses';
+import { RamsesAddressMode, RamsesInstruction, RamsesRegister } from '@/core/ramses';
 
 export interface AssembledProgram {
   bytes: Uint8Array;
@@ -194,10 +190,7 @@ interface InstructionResult {
   references: Array<{ label: string; offsetInBytes: number }>;
 }
 
-function assembleInstructionFromScanner(
-  s: Scanner,
-  ident: string,
-): InstructionResult | null {
+function assembleInstructionFromScanner(s: Scanner, ident: string): InstructionResult | null {
   const upper = ident.toUpperCase();
 
   if (upper in REGISTER_AND_OPERAND_INSTRUCTIONS) {

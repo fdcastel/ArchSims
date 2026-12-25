@@ -462,7 +462,8 @@ export function cesarExecute(cpu: CesarCpu): void {
     }
 
     case CesarInstruction.Clr: {
-      const subInstruction = (CesarInstruction.Clr | (firstOpCode & CesarSubInstructionMask)) & 0xff;
+      const subInstruction =
+        (CesarInstruction.Clr | (firstOpCode & CesarSubInstructionMask)) & 0xff;
       let target = 0;
       if (subInstruction !== CesarInstruction.Clr) {
         target = readValueFromOperand(ir.targetOperand);

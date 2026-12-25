@@ -6,12 +6,21 @@ import { expect, test, type Page } from '@playwright/test';
 // guard for BUG-6 / P7-06 and BUG-8 / P7-08).
 
 async function loadDefaultSample(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /SERVICE PANEL/ }).first().click();
+  await page
+    .getByRole('button', { name: /SERVICE PANEL/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
   await page.locator('select:visible').first().selectOption({ index: 0 });
-  await page.getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ }).first().click();
+  await page
+    .getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
-  await page.getByRole('button', { name: /Close service panel/i }).first().click({ force: true });
+  await page
+    .getByRole('button', { name: /Close service panel/i })
+    .first()
+    .click({ force: true });
   await page.waitForTimeout(150);
 }
 
@@ -72,7 +81,9 @@ test.describe('Disassembly panel', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('clicking a row toggles the ● breakpoint indicator (regression: BUG-6, P7-06)', async ({ page }) => {
+  test('clicking a row toggles the ● breakpoint indicator (regression: BUG-6, P7-06)', async ({
+    page,
+  }) => {
     await page.goto('/neander');
     const rows = page.locator('.disasm-row');
     const dotsBefore = await page.locator('.disasm-bp-dot').count();
@@ -95,7 +106,9 @@ test.describe('Disassembly panel', () => {
     }
   });
 
-  test('every machine shows a PC marker on initial load (regression: BUG-8, P7-08)', async ({ page }) => {
+  test('every machine shows a PC marker on initial load (regression: BUG-8, P7-08)', async ({
+    page,
+  }) => {
     for (const m of ['neander', 'ahmes', 'ramses', 'cesar'] as const) {
       await page.goto('/' + m);
       await expect(page.locator('.disasm-row.disasm-pc'), `${m} has PC marker`).toHaveCount(1);

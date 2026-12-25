@@ -5,17 +5,29 @@ import { expect, test, type Page } from '@playwright/test';
 // classes: mcell-pc, mcell-ir, mcell-read, mcell-write, mcell-bp, mcell-mmio.
 
 async function loadDefaultSample(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /SERVICE PANEL/ }).first().click();
+  await page
+    .getByRole('button', { name: /SERVICE PANEL/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
   await page.locator('select:visible').first().selectOption({ index: 0 });
-  await page.getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ }).first().click();
+  await page
+    .getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
-  await page.getByRole('button', { name: /Close service panel/i }).first().click({ force: true });
+  await page
+    .getByRole('button', { name: /Close service panel/i })
+    .first()
+    .click({ force: true });
   await page.waitForTimeout(150);
 }
 
 async function openDrawer(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /SERVICE PANEL/ }).first().click();
+  await page
+    .getByRole('button', { name: /SERVICE PANEL/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
 }
 
@@ -48,7 +60,10 @@ test.describe('Memory grid', () => {
     // After stepping, the IR-start cell is populated.
     await expect(page.locator('.mcell.mcell-ir-start')).toHaveCount(1);
     // IR span >= 1 byte; may be same as IR-start for single-byte instructions.
-    expect(await page.locator('.mcell.mcell-ir').count(), 'IR span is non-empty').toBeGreaterThanOrEqual(1);
+    expect(
+      await page.locator('.mcell.mcell-ir').count(),
+      'IR span is non-empty',
+    ).toBeGreaterThanOrEqual(1);
   });
 
   test('WRITE marker appears after a store instruction runs', async ({ page }) => {
@@ -59,12 +74,21 @@ test.describe('Memory grid', () => {
     // marker appears, but don't step past halt.
     const step = page.getByRole('button', { name: /STEP/ });
     for (let i = 0; i < 20; i++) {
-      if (await page.locator('.mcell.mcell-write').count() > 0) break;
+      if ((await page.locator('.mcell.mcell-write').count()) > 0) break;
       await step.first().click();
       await page.waitForTimeout(30);
-      if (await page.getByRole('button', { name: /RUN\s+CONTINUOUS/ }).first().isDisabled()) break;
+      if (
+        await page
+          .getByRole('button', { name: /RUN\s+CONTINUOUS/ })
+          .first()
+          .isDisabled()
+      )
+        break;
     }
-    expect(await page.locator('.mcell.mcell-write').count(), 'at least one WRITE marker appeared during run').toBeGreaterThan(0);
+    expect(
+      await page.locator('.mcell.mcell-write').count(),
+      'at least one WRITE marker appeared during run',
+    ).toBeGreaterThan(0);
   });
 
   test('base tweak DEC changes cell text formatting', async ({ page }) => {
@@ -76,7 +100,10 @@ test.describe('Memory grid', () => {
     await openDrawer(page);
     await page.getByRole('button', { name: /^DEC$/ }).click();
     await page.waitForTimeout(100);
-    await page.getByRole('button', { name: /Close service panel/i }).first().click({ force: true });
+    await page
+      .getByRole('button', { name: /Close service panel/i })
+      .first()
+      .click({ force: true });
     await page.waitForTimeout(100);
 
     const decText = (await firstCell.innerText()).trim();

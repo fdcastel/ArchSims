@@ -4,12 +4,21 @@ import { expect, test, type Page } from '@playwright/test';
 // The `.lamp-on` class is the source-of-truth for "lit"; absent = dim.
 
 async function loadAndRunToHalt(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /SERVICE PANEL/ }).first().click();
+  await page
+    .getByRole('button', { name: /SERVICE PANEL/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
   await page.locator('select:visible').first().selectOption({ index: 0 });
-  await page.getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ }).first().click();
+  await page
+    .getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
-  await page.getByRole('button', { name: /Close service panel/i }).first().click({ force: true });
+  await page
+    .getByRole('button', { name: /Close service panel/i })
+    .first()
+    .click({ force: true });
   await page.waitForTimeout(150);
   await page.getByRole('button', { name: /^MAX$/ }).click();
   await page.getByRole('button', { name: /RUN\s+CONTINUOUS/ }).click();
@@ -19,7 +28,9 @@ async function loadAndRunToHalt(page: Page): Promise<void> {
 // Scope lamp lookups to the FlagBank (panel's flag-bank) — the chassis
 // header has its own HLT lamp with the same label.
 function flagLamp(page: Page, label: string) {
-  return page.locator('.flag-bank .lamp-wrap').filter({ has: page.locator(`.lamp-label`, { hasText: new RegExp(`^${label}$`) }) });
+  return page
+    .locator('.flag-bank .lamp-wrap')
+    .filter({ has: page.locator(`.lamp-label`, { hasText: new RegExp(`^${label}$`) }) });
 }
 
 test.describe('FlagBank — per machine', () => {

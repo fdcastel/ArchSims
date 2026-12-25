@@ -14,13 +14,7 @@
     color?: string;
   }
 
-  let {
-    container,
-    from,
-    to,
-    label = '',
-    color = '',
-  }: Props = $props();
+  let { container, from, to, label = '', color = '' }: Props = $props();
 
   let svgEl: SVGSVGElement | null = $state(null);
   let pathD = $state('');

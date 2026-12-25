@@ -635,9 +635,7 @@ describe('cesar', () => {
   });
 
   it('CLR group instructions works as expected', () => {
-    const testValues = [
-      1, 127, 128, 129, 255, 256, 257, 32767, 32768, 32769, 65534, 65535,
-    ];
+    const testValues = [1, 127, 128, 129, 255, 256, 257, 32767, 32768, 32769, 65534, 65535];
     for (const value of testValues) {
       cpu.registers.r[7] = 0;
 
@@ -886,12 +884,14 @@ describe('cesar', () => {
       ]),
     ).toEqual({ text: 'JMP ((R7)+)', size: 4 });
 
-    expect(
-      cesarDisassembleInstruction([CesarInstruction.Sob | CesarRegister.R1, 123]),
-    ).toEqual({ text: 'SOB R1, 123', size: 2 });
-    expect(
-      cesarDisassembleInstruction([CesarInstruction.Sob | CesarRegister.R2, 234]),
-    ).toEqual({ text: 'SOB R2, 234', size: 2 });
+    expect(cesarDisassembleInstruction([CesarInstruction.Sob | CesarRegister.R1, 123])).toEqual({
+      text: 'SOB R1, 123',
+      size: 2,
+    });
+    expect(cesarDisassembleInstruction([CesarInstruction.Sob | CesarRegister.R2, 234])).toEqual({
+      text: 'SOB R2, 234',
+      size: 2,
+    });
 
     expect(
       cesarDisassembleInstruction([CesarInstruction.Jsr | CesarRegister.R1, CesarRegister.R7]),
@@ -1011,9 +1011,10 @@ describe('cesar', () => {
       CesarAddressMode.Register,
       CesarRegister.R1,
     );
-    expect(
-      cesarDisassembleInstruction([(e >>> 8) & 0xff, e & 0xff, 0, 10]),
-    ).toEqual({ text: 'MOV (R7)+, R1', size: 4 });
+    expect(cesarDisassembleInstruction([(e >>> 8) & 0xff, e & 0xff, 0, 10])).toEqual({
+      text: 'MOV (R7)+, R1',
+      size: 4,
+    });
 
     const f = encodeCesarInstructionTwoOperand(
       CesarInstruction.Mov,
@@ -1022,9 +1023,10 @@ describe('cesar', () => {
       CesarAddressMode.Register,
       CesarRegister.R2,
     );
-    expect(
-      cesarDisassembleInstruction([(f >>> 8) & 0xff, f & 0xff, 3, 232]),
-    ).toEqual({ text: 'MOV ((R7)+), R2', size: 4 });
+    expect(cesarDisassembleInstruction([(f >>> 8) & 0xff, f & 0xff, 3, 232])).toEqual({
+      text: 'MOV ((R7)+), R2',
+      size: 4,
+    });
 
     const g = encodeCesarInstructionTwoOperand(
       CesarInstruction.Mov,
@@ -1057,9 +1059,10 @@ describe('cesar', () => {
       CesarAddressMode.RegPostIncIndirect,
       CesarRegister.R2,
     );
-    expect(
-      cesarDisassembleInstruction([(i >>> 8) & 0xff, i & 0xff, 0, 10]),
-    ).toEqual({ text: 'MOV 10(R1), ((R2)+)', size: 4 });
+    expect(cesarDisassembleInstruction([(i >>> 8) & 0xff, i & 0xff, 0, 10])).toEqual({
+      text: 'MOV 10(R1), ((R2)+)',
+      size: 4,
+    });
 
     const j = encodeCesarInstructionTwoOperand(
       CesarInstruction.Mov,
@@ -1068,9 +1071,10 @@ describe('cesar', () => {
       CesarAddressMode.IndexedIndirect,
       CesarRegister.R2,
     );
-    expect(
-      cesarDisassembleInstruction([(j >>> 8) & 0xff, j & 0xff, 0, 10, 0, 20]),
-    ).toEqual({ text: 'MOV (10(R1)), (20(R2))', size: 6 });
+    expect(cesarDisassembleInstruction([(j >>> 8) & 0xff, j & 0xff, 0, 10, 0, 20])).toEqual({
+      text: 'MOV (10(R1)), (20(R2))',
+      size: 6,
+    });
 
     const k = encodeCesarInstructionTwoOperand(
       CesarInstruction.Mov,
@@ -1079,9 +1083,10 @@ describe('cesar', () => {
       CesarAddressMode.IndexedIndirect,
       CesarRegister.R2,
     );
-    expect(
-      cesarDisassembleInstruction([(k >>> 8) & 0xff, k & 0xff, 0, 20]),
-    ).toEqual({ text: 'MOV (-(R1)), (20(R2))', size: 4 });
+    expect(cesarDisassembleInstruction([(k >>> 8) & 0xff, k & 0xff, 0, 20])).toEqual({
+      text: 'MOV (-(R1)), (20(R2))',
+      size: 4,
+    });
   });
 
   it('DisassembleInstructions works as expected', () => {
@@ -1132,23 +1137,51 @@ describe('cesar', () => {
     ]);
 
     const p2 = [
-      147, 193, 0, 10, // MOV #10, R1
-      155, 194, 3, 232, // MOV 1000, R2
-      155, 195, 0, 20, // MOV :L1, R3
-      155, 196, 3, 234, // MOV :L2, R4
-      155, 197, 3, 234, // MOV :L2, R5
+      147,
+      193,
+      0,
+      10, // MOV #10, R1
+      155,
+      194,
+      3,
+      232, // MOV 1000, R2
+      155,
+      195,
+      0,
+      20, // MOV :L1, R3
+      155,
+      196,
+      3,
+      234, // MOV :L2, R4
+      155,
+      197,
+      3,
+      234, // MOV :L2, R5
       240, // HLT
       0, // NOP
       0, // NOP
-      48, 251, // BR :L1
-      81, 7, // SOB R1, :L1
-      64, 47, 0, 20, // JMP :L1
-      48, 8, // BR :L3
-      83, 250, // SOB R3, :L3
-      64, 47, 0, 41, // JMP :L3
+      48,
+      251, // BR :L1
+      81,
+      7, // SOB R1, :L1
+      64,
+      47,
+      0,
+      20, // JMP :L1
+      48,
+      8, // BR :L3
+      83,
+      250, // SOB R3, :L3
+      64,
+      47,
+      0,
+      41, // JMP :L3
       0, // NOP
       0, // NOP
-      64, 47, 3, 234, // JMP :L2
+      64,
+      47,
+      3,
+      234, // JMP :L2
     ];
 
     expect(cesarDisassembleInstructions(p2)).toEqual([

@@ -24,9 +24,7 @@
   }: Props = $props();
 
   const bps = $derived(breakpoints ?? new Set<number>());
-  const fmtAddr = $derived<(a: number) => string>(
-    addrDigits === 4 ? fmtHex4 : fmtHex2,
-  );
+  const fmtAddr = $derived<(a: number) => string>(addrDigits === 4 ? fmtHex4 : fmtHex2);
 </script>
 
 <div class="disasm">

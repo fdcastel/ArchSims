@@ -177,18 +177,30 @@
 
   const mnemonicFor = (op: number): string => {
     switch (op) {
-      case NeanderInstruction.Nop: return 'NOP';
-      case NeanderInstruction.Sta: return 'STA';
-      case NeanderInstruction.Lda: return 'LDA';
-      case NeanderInstruction.Add: return 'ADD';
-      case NeanderInstruction.Or: return 'OR';
-      case NeanderInstruction.And: return 'AND';
-      case NeanderInstruction.Not: return 'NOT';
-      case NeanderInstruction.Jmp: return 'JMP';
-      case NeanderInstruction.Jn: return 'JN';
-      case NeanderInstruction.Jz: return 'JZ';
-      case NeanderInstruction.Hlt: return 'HLT';
-      default: return '—';
+      case NeanderInstruction.Nop:
+        return 'NOP';
+      case NeanderInstruction.Sta:
+        return 'STA';
+      case NeanderInstruction.Lda:
+        return 'LDA';
+      case NeanderInstruction.Add:
+        return 'ADD';
+      case NeanderInstruction.Or:
+        return 'OR';
+      case NeanderInstruction.And:
+        return 'AND';
+      case NeanderInstruction.Not:
+        return 'NOT';
+      case NeanderInstruction.Jmp:
+        return 'JMP';
+      case NeanderInstruction.Jn:
+        return 'JN';
+      case NeanderInstruction.Jz:
+        return 'JZ';
+      case NeanderInstruction.Hlt:
+        return 'HLT';
+      default:
+        return '—';
     }
   };
 
@@ -325,13 +337,7 @@
         <FetchCycle steps={$cpuStore.tick} hasSource={false} />
       {/if}
 
-      <IRDecoder
-        addr={irStart}
-        {groups}
-        operands={operands}
-        accent={accentAll}
-        minRows={2}
-      />
+      <IRDecoder addr={irStart} {groups} {operands} accent={accentAll} minRows={2} />
 
       {#if $tweaks.showAnnotations}
         <div class="annot">
@@ -366,13 +372,13 @@
         bytes={cpu.memory.data}
         base={$tweaks.base}
         pc={regs.programCounter}
-        irStart={irStart}
-        irSize={irSize}
-        lastRead={lastRead}
-        lastWrite={lastWrite}
+        {irStart}
+        {irSize}
+        {lastRead}
+        {lastWrite}
         effAddr={isTwoByte(irOp) ? ir.operandAddress : null}
-        breakpoints={breakpoints}
-        hoveredAddr={hoveredAddr}
+        {breakpoints}
+        {hoveredAddr}
         onToggleBreakpoint={toggleBreakpoint}
         onHover={(a) => (hoveredAddr = a)}
       />
@@ -384,7 +390,7 @@
         pc={regs.programCounter}
         irAddr={irStart}
         addrDigits={2}
-        breakpoints={breakpoints}
+        {breakpoints}
         onToggleBreakpoint={toggleBreakpoint}
       />
     </section>

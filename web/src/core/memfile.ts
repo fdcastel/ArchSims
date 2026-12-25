@@ -49,7 +49,9 @@ export function readMemFile(kind: MemFileKind, file: Uint8Array): Uint8Array {
     );
   }
   if (file[0] !== HEADER_PREFIX) {
-    throw new Error(`Arquivo .mem inválido: prefixo esperado 0x03, obtido 0x${(file[0] ?? 0).toString(16)}`);
+    throw new Error(
+      `Arquivo .mem inválido: prefixo esperado 0x03, obtido 0x${(file[0] ?? 0).toString(16)}`,
+    );
   }
   const signature = decodeSignature(file);
   if (signature !== spec.signature) {

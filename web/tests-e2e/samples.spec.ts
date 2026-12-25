@@ -6,24 +6,28 @@ import { expect, test, type Page } from '@playwright/test';
 // the UI sees the sample, runs it, and reflects the halt.
 
 async function openDrawer(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /SERVICE PANEL/ }).first().click();
+  await page
+    .getByRole('button', { name: /SERVICE PANEL/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
 }
 async function closeDrawer(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /Close service panel/i }).first().click({ force: true });
+  await page
+    .getByRole('button', { name: /Close service panel/i })
+    .first()
+    .click({ force: true });
   await page.waitForTimeout(150);
 }
 
 async function listSamples(page: Page): Promise<Array<{ value: string; label: string }>> {
   await openDrawer(page);
-  const opts = await page
-    .locator('select:visible option')
-    .evaluateAll((els) =>
-      els.map((e) => ({
-        value: e.getAttribute('value') ?? '',
-        label: (e.textContent ?? '').trim(),
-      })),
-    );
+  const opts = await page.locator('select:visible option').evaluateAll((els) =>
+    els.map((e) => ({
+      value: e.getAttribute('value') ?? '',
+      label: (e.textContent ?? '').trim(),
+    })),
+  );
   await closeDrawer(page);
   return opts;
 }
@@ -31,7 +35,10 @@ async function listSamples(page: Page): Promise<Array<{ value: string; label: st
 async function loadSampleAndRun(page: Page, value: string): Promise<void> {
   await openDrawer(page);
   await page.locator('select:visible').first().selectOption(value);
-  await page.getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ }).first().click();
+  await page
+    .getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
   await closeDrawer(page);
   await page.getByRole('button', { name: /^MAX$/ }).click();
@@ -57,8 +64,14 @@ test.describe('Sample registry', () => {
     await page.goto('/cesar');
     const samples = await listSamples(page);
     const labels = samples.map((s) => s.label.toLowerCase());
-    expect(labels.some((l) => l.includes('bitshift')), 'BitShift.Cesar present').toBe(true);
-    expect(labels.some((l) => l.includes('hello')), 'Hello.Cesar present').toBe(true);
+    expect(
+      labels.some((l) => l.includes('bitshift')),
+      'BitShift.Cesar present',
+    ).toBe(true);
+    expect(
+      labels.some((l) => l.includes('hello')),
+      'Hello.Cesar present',
+    ).toBe(true);
   });
 
   for (const m of machines) {
@@ -69,10 +82,10 @@ test.describe('Sample registry', () => {
 
       for (const s of samples) {
         await loadSampleAndRun(page, s.value);
-        await expect(
-          page.locator('body'),
-          `${m} / ${s.label} reaches HALT`,
-        ).toContainText(/halt/i, { timeout: 8000 });
+        await expect(page.locator('body'), `${m} / ${s.label} reaches HALT`).toContainText(
+          /halt/i,
+          { timeout: 8000 },
+        );
 
         // Reset so the HALT lamp doesn't linger for the next sample.
         await page.getByRole('button', { name: /RESET/ }).first().click();
@@ -87,7 +100,10 @@ test.describe('Sample registry', () => {
     await page.goto('/neander');
     await openDrawer(page);
     await page.locator('select:visible').first().selectOption({ index: 0 });
-    await page.getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ }).first().click();
+    await page
+      .getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ })
+      .first()
+      .click();
     await page.waitForTimeout(150);
     await closeDrawer(page);
 

@@ -4,12 +4,21 @@ import { expect, test, type Page } from '@playwright/test';
 // labels, serial badge, machine-chain footer with clickable siblings.
 
 async function loadDefaultSample(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /SERVICE PANEL/ }).first().click();
+  await page
+    .getByRole('button', { name: /SERVICE PANEL/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
   await page.locator('select:visible').first().selectOption({ index: 0 });
-  await page.getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ }).first().click();
+  await page
+    .getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
-  await page.getByRole('button', { name: /Close service panel/i }).first().click({ force: true });
+  await page
+    .getByRole('button', { name: /Close service panel/i })
+    .first()
+    .click({ force: true });
   await page.waitForTimeout(150);
 }
 
@@ -45,8 +54,12 @@ test.describe('Chassis header + footer', () => {
 
   test('RUN lamp is dim at load; HLT lamp is dim at load', async ({ page }) => {
     await page.goto('/neander');
-    await expect(headerLamp(page, 'RUN').locator('.lamp'), 'RUN dim at load').not.toHaveClass(/lamp-on/);
-    await expect(headerLamp(page, 'HLT').locator('.lamp'), 'HLT dim at load').not.toHaveClass(/lamp-on/);
+    await expect(headerLamp(page, 'RUN').locator('.lamp'), 'RUN dim at load').not.toHaveClass(
+      /lamp-on/,
+    );
+    await expect(headerLamp(page, 'HLT').locator('.lamp'), 'HLT dim at load').not.toHaveClass(
+      /lamp-on/,
+    );
   });
 
   test('RUN lamp lights while the run-loop is active', async ({ page }) => {
@@ -55,10 +68,14 @@ test.describe('Chassis header + footer', () => {
     await page.getByRole('button', { name: /^1 Hz$/ }).click();
     await page.getByRole('button', { name: /RUN\s+CONTINUOUS/ }).click();
 
-    await expect(headerLamp(page, 'RUN').locator('.lamp'), 'RUN lit during run').toHaveClass(/lamp-on/);
+    await expect(headerLamp(page, 'RUN').locator('.lamp'), 'RUN lit during run').toHaveClass(
+      /lamp-on/,
+    );
 
     await page.getByRole('button', { name: /^BREAK/ }).click();
-    await expect(headerLamp(page, 'RUN').locator('.lamp'), 'RUN dim after BREAK').not.toHaveClass(/lamp-on/);
+    await expect(headerLamp(page, 'RUN').locator('.lamp'), 'RUN dim after BREAK').not.toHaveClass(
+      /lamp-on/,
+    );
   });
 
   test('HLT lamp lights on halt, clears on RESET', async ({ page }) => {
@@ -67,12 +84,18 @@ test.describe('Chassis header + footer', () => {
     await page.getByRole('button', { name: /^MAX$/ }).click();
     await page.getByRole('button', { name: /RUN\s+CONTINUOUS/ }).click();
 
-    await expect(headerLamp(page, 'HLT').locator('.lamp'), 'HLT lit on halt').toHaveClass(/lamp-on/);
-    await expect(headerLamp(page, 'RUN').locator('.lamp'), 'RUN dim on halt').not.toHaveClass(/lamp-on/);
+    await expect(headerLamp(page, 'HLT').locator('.lamp'), 'HLT lit on halt').toHaveClass(
+      /lamp-on/,
+    );
+    await expect(headerLamp(page, 'RUN').locator('.lamp'), 'RUN dim on halt').not.toHaveClass(
+      /lamp-on/,
+    );
 
     await page.getByRole('button', { name: /RESET/ }).first().click();
     await page.waitForTimeout(100);
-    await expect(headerLamp(page, 'HLT').locator('.lamp'), 'HLT cleared on RESET').not.toHaveClass(/lamp-on/);
+    await expect(headerLamp(page, 'HLT').locator('.lamp'), 'HLT cleared on RESET').not.toHaveClass(
+      /lamp-on/,
+    );
   });
 
   test('serial badge shows the model string', async ({ page }) => {
@@ -99,7 +122,9 @@ test.describe('Chassis header + footer', () => {
     await expect(page.locator('.chassis-title')).toContainText('CESAR');
   });
 
-  test('SERVICE PANEL button reflects the drawer open state with foot-service-on', async ({ page }) => {
+  test('SERVICE PANEL button reflects the drawer open state with foot-service-on', async ({
+    page,
+  }) => {
     await page.goto('/neander');
     const btn = page.getByRole('button', { name: /SERVICE PANEL/ }).first();
     const drawer = page.locator('aside.service-drawer');
@@ -113,9 +138,18 @@ test.describe('Chassis header + footer', () => {
   test('aria-hidden on drawer flips with open state', async ({ page }) => {
     await page.goto('/neander');
     const drawer = page.locator('aside.service-drawer');
-    await expect(drawer, 'closed drawer hidden from a11y tree').toHaveAttribute('aria-hidden', 'true');
+    await expect(drawer, 'closed drawer hidden from a11y tree').toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
 
-    await page.getByRole('button', { name: /SERVICE PANEL/ }).first().click();
-    await expect(drawer, 'open drawer exposed to a11y tree').toHaveAttribute('aria-hidden', 'false');
+    await page
+      .getByRole('button', { name: /SERVICE PANEL/ })
+      .first()
+      .click();
+    await expect(drawer, 'open drawer exposed to a11y tree').toHaveAttribute(
+      'aria-hidden',
+      'false',
+    );
   });
 });

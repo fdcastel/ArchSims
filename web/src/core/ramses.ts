@@ -1,10 +1,4 @@
-import {
-  createMemory,
-  memoryReadByte,
-  memoryReset,
-  memoryWriteByte,
-  type Memory,
-} from './memory';
+import { createMemory, memoryReadByte, memoryReset, memoryWriteByte, type Memory } from './memory';
 
 export const RamsesInstruction = {
   Nop: 0x00,
@@ -210,10 +204,7 @@ export function ramsesExecute(cpu: RamsesCpu): void {
     flags.negative = v > 0x7f;
   };
 
-  const writeRegisterAndCarry = (
-    fullValue: number,
-    carryFn: (full: number) => boolean,
-  ): void => {
+  const writeRegisterAndCarry = (fullValue: number, carryFn: (full: number) => boolean): void => {
     writeRegister(fullValue);
     flags.carry = carryFn(fullValue);
   };
@@ -263,7 +254,7 @@ export function ramsesExecute(cpu: RamsesCpu): void {
       break;
     case RamsesInstruction.Neg: {
       const oldRegister = readRegister();
-      writeRegisterAndCarry(((~oldRegister) + 1) & 0xff, () => oldRegister === 0);
+      writeRegisterAndCarry((~oldRegister + 1) & 0xff, () => oldRegister === 0);
       break;
     }
     case RamsesInstruction.Shr: {

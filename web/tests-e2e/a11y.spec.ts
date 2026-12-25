@@ -12,7 +12,10 @@ import { expect, test, type Page } from '@playwright/test';
 const machines = ['neander', 'ahmes', 'ramses', 'cesar'] as const;
 
 async function openDrawer(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /SERVICE PANEL/ }).first().click();
+  await page
+    .getByRole('button', { name: /SERVICE PANEL/ })
+    .first()
+    .click();
   await page.waitForTimeout(250);
 }
 
@@ -69,9 +72,10 @@ test('tabbing from the top never lands inside the closed drawer', async ({ page 
       }),
     );
   }
-  expect(stops.filter((s) => s === 'INSIDE-DRAWER'), 'no tab stop inside the closed drawer').toEqual(
-    [],
-  );
+  expect(
+    stops.filter((s) => s === 'INSIDE-DRAWER'),
+    'no tab stop inside the closed drawer',
+  ).toEqual([]);
 });
 
 test('interactive controls show a focus ring when focused by keyboard', async ({ page }) => {

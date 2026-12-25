@@ -12,21 +12,12 @@
     minRows?: number;
   }
 
-  let {
-    addr,
-    addrDigits = 2,
-    groups,
-    operands,
-    accent = 'amber',
-    minRows = 0,
-  }: Props = $props();
+  let { addr, addrDigits = 2, groups, operands, accent = 'amber', minRows = 0 }: Props = $props();
 
   const fillerCount = $derived(Math.max(0, minRows - operands.length));
   const fillers = $derived(Array.from({ length: fillerCount }, (_, i) => i));
 
-  const addrText = $derived(
-    addr.toString(16).toUpperCase().padStart(addrDigits, '0'),
-  );
+  const addrText = $derived(addr.toString(16).toUpperCase().padStart(addrDigits, '0'));
 
   const bit = (v: number, i: number): number => (v >> i) & 1;
 

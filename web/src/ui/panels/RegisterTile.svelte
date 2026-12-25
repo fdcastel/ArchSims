@@ -12,25 +12,19 @@
     hint?: string;
   }
 
-  let {
-    name,
-    value,
-    width = 8,
-    active = false,
-    accent = 'amber',
-    hint = '',
-  }: Props = $props();
+  let { name, value, width = 8, active = false, accent = 'amber', hint = '' }: Props = $props();
 
   const mask = $derived(width === 16 ? 0xffff : 0xff);
   const masked = $derived(value & mask);
   const hex = $derived(
-    masked.toString(16).toUpperCase().padStart(width === 16 ? 4 : 2, '0'),
+    masked
+      .toString(16)
+      .toUpperCase()
+      .padStart(width === 16 ? 4 : 2, '0'),
   );
   const dec = $derived(String(masked).padStart(width === 16 ? 5 : 3, '0'));
   const bin = $derived(masked.toString(2).padStart(width, '0'));
-  const signedVal = $derived(
-    width === 16 && masked >= 0x8000 ? masked - 0x10000 : masked,
-  );
+  const signedVal = $derived(width === 16 && masked >= 0x8000 ? masked - 0x10000 : masked);
   const signed = $derived(String(signedVal).padStart(width === 16 ? 6 : 4, ' '));
 </script>
 

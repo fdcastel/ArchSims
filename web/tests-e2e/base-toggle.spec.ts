@@ -7,7 +7,10 @@ import { expect, test, type Page } from '@playwright/test';
 const machines = ['neander', 'ahmes', 'ramses', 'cesar'] as const;
 
 async function openServicePanel(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /SERVICE PANEL/ }).first().click();
+  await page
+    .getByRole('button', { name: /SERVICE PANEL/ })
+    .first()
+    .click();
 }
 
 for (const m of machines) {

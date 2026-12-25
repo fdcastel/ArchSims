@@ -19,8 +19,7 @@ const pages = [
   { path: '/cesar', slug: 'cesar', title: /CESAR/ },
 ] as const;
 
-const content = (name: string, attr: 'property' | 'name' = 'property') =>
-  `meta[${attr}="${name}"]`;
+const content = (name: string, attr: 'property' | 'name' = 'property') => `meta[${attr}="${name}"]`;
 
 for (const p of pages) {
   test(`${p.path} exposes complete share-card metadata`, async ({ page }) => {
@@ -32,14 +31,15 @@ for (const p of pages) {
     expect(await og('og:title'), 'og:title').toMatch(p.title);
     expect(await og('og:type'), 'og:type').toBe('website');
     expect(await og('og:site_name'), 'og:site_name').toBe('ArchSims');
-    expect((await og('og:description'))?.length ?? 0, 'og:description non-empty')
-      .toBeGreaterThan(30);
+    expect((await og('og:description'))?.length ?? 0, 'og:description non-empty').toBeGreaterThan(
+      30,
+    );
     expect(await og('twitter:card', 'name'), 'twitter:card').toBe('summary_large_image');
 
     // Scrapers ignore relative image paths — these must be absolute.
     const image = await og('og:image');
     expect(image, 'og:image is absolute').toMatch(/^https?:\/\//);
-    expect(image, 'og:image points at this page\'s card').toContain(`/og/${p.slug}.png`);
+    expect(image, "og:image points at this page's card").toContain(`/og/${p.slug}.png`);
 
     const url = await og('og:url');
     expect(url, 'og:url is absolute').toMatch(/^https?:\/\//);
@@ -48,8 +48,9 @@ for (const p of pages) {
     // about which URL this page *is*.
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical, 'canonical matches og:url').toBe(url);
-    expect(canonical, 'canonical ends with a trailing slash (hosts redirect bare paths)')
-      .toMatch(/\/$/);
+    expect(canonical, 'canonical ends with a trailing slash (hosts redirect bare paths)').toMatch(
+      /\/$/,
+    );
   });
 
   test(`${p.path} share image and favicon actually resolve`, async ({ page, request }) => {

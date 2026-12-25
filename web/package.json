@@ -17,7 +17,8 @@
     "perf": "node tools/perf-budget.mjs",
     "og": "playwright test -c tools/og-capture.config.ts",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@astrojs/svelte": "^7.0.0",

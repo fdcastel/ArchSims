@@ -47,16 +47,19 @@
   });
 
   const highlightIdx = $derived(
-    lastWrite !== null && lastWrite >= start && lastWrite < start + length
-      ? lastWrite - start
-      : -1,
+    lastWrite !== null && lastWrite >= start && lastWrite < start + length ? lastWrite - start : -1,
   );
 </script>
 
 <div class="disp">
   <div class="disp-head">
     <Etch>{title}</Etch>
-    <span class="disp-range">{start.toString(16).toUpperCase().padStart(4, '0')}..{(start + length - 1).toString(16).toUpperCase().padStart(4, '0')}</span>
+    <span class="disp-range"
+      >{start.toString(16).toUpperCase().padStart(4, '0')}..{(start + length - 1)
+        .toString(16)
+        .toUpperCase()
+        .padStart(4, '0')}</span
+    >
   </div>
   <div class="disp-screen" role="presentation">
     {#each cells as cell, i (cell.addr)}

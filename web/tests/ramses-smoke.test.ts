@@ -23,7 +23,11 @@ describe('ramses smoke', () => {
 
   it('LDR Rb, immediate loads the literal', () => {
     const cpu = createRamsesCpu();
-    cpu.memory.data[0] = encode(RamsesInstruction.Ldr, RamsesRegister.Rb, RamsesAddressMode.Immediate);
+    cpu.memory.data[0] = encode(
+      RamsesInstruction.Ldr,
+      RamsesRegister.Rb,
+      RamsesAddressMode.Immediate,
+    );
     cpu.memory.data[1] = 42;
     ramsesStep(cpu);
     expect(cpu.registers.rb).toBe(42);
@@ -32,7 +36,11 @@ describe('ramses smoke', () => {
   it('LDR Ra, indexed adds Rx to operand', () => {
     const cpu = createRamsesCpu();
     cpu.registers.rx = 3;
-    cpu.memory.data[0] = encode(RamsesInstruction.Ldr, RamsesRegister.Ra, RamsesAddressMode.Indexed);
+    cpu.memory.data[0] = encode(
+      RamsesInstruction.Ldr,
+      RamsesRegister.Ra,
+      RamsesAddressMode.Indexed,
+    );
     cpu.memory.data[1] = 100;
     cpu.memory.data[103] = 0x55;
     ramsesStep(cpu);
@@ -42,7 +50,11 @@ describe('ramses smoke', () => {
   it('SUB sets Carry as borrow (Carry=1 means underflow)', () => {
     const cpu = createRamsesCpu();
     cpu.registers.ra = 5;
-    cpu.memory.data[0] = encode(RamsesInstruction.Sub, RamsesRegister.Ra, RamsesAddressMode.Immediate);
+    cpu.memory.data[0] = encode(
+      RamsesInstruction.Sub,
+      RamsesRegister.Ra,
+      RamsesAddressMode.Immediate,
+    );
     cpu.memory.data[1] = 10;
     ramsesStep(cpu);
     expect(cpu.registers.ra).toBe((5 - 10 + 256) & 0xff);

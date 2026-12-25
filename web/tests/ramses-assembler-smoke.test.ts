@@ -30,9 +30,7 @@ describe('ramses assembler smoke', () => {
       45,
     ]);
 
-    expect(assembleInstruction('NOT A')).toEqual([
-      RamsesInstruction.Not | RamsesRegister.Ra,
-    ]);
+    expect(assembleInstruction('NOT A')).toEqual([RamsesInstruction.Not | RamsesRegister.Ra]);
     expect(assembleInstruction('JMP #34')).toEqual([
       RamsesInstruction.Jmp | RamsesAddressMode.Immediate,
       34,

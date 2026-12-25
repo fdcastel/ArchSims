@@ -40,7 +40,8 @@ const kb = (n) => (n / 1024).toFixed(1).padStart(6) + ' KB';
  */
 function assetsFor(html) {
   const found = new Set();
-  const re = /(?:src|href|component-url|renderer-url|before-hydration-url)="(\/_astro\/[^"]+\.(?:js|css))"/g;
+  const re =
+    /(?:src|href|component-url|renderer-url|before-hydration-url)="(\/_astro\/[^"]+\.(?:js|css))"/g;
   let m;
   while ((m = re.exec(html)) !== null) found.add(m[1]);
 

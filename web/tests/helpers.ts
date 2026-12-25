@@ -58,10 +58,7 @@ export interface CesarExpect {
   instructionRegisterIs?: ReadonlyArray<number>;
 }
 
-const checkBase = (
-  cpu: NeanderCpu | AhmesCpu,
-  e: BaseExpect,
-): void => {
+const checkBase = (cpu: NeanderCpu | AhmesCpu, e: BaseExpect): void => {
   if (e.programCounter !== undefined) expect(cpu.registers.programCounter).toBe(e.programCounter);
   if (e.accumulator !== undefined) expect(cpu.registers.accumulator).toBe(e.accumulator);
   if (e.memoryReads !== undefined) expect(cpu.memory.readCount).toBe(e.memoryReads);

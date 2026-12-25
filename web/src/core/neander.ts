@@ -1,10 +1,4 @@
-import {
-  createMemory,
-  memoryReadByte,
-  memoryReset,
-  memoryWriteByte,
-  type Memory,
-} from './memory';
+import { createMemory, memoryReadByte, memoryReset, memoryWriteByte, type Memory } from './memory';
 
 export const NeanderInstruction = {
   Nop: 0x00,
@@ -176,9 +170,7 @@ const NEANDER_MNEMONICS: Record<number, string> = {
   [NeanderInstruction.Hlt]: 'HLT',
 };
 
-export function neanderDisassembleInstruction(
-  content: ArrayLike<number>,
-): DisassembledInstruction {
+export function neanderDisassembleInstruction(content: ArrayLike<number>): DisassembledInstruction {
   if (content.length === 0) return { text: '', size: 0, mnemonic: '' };
   const op = content[0] ?? 0;
   const mnemonic = NEANDER_MNEMONICS[op] ?? 'NOP';

@@ -13,10 +13,16 @@ import { expect, test, type Page } from '@playwright/test';
 const machines = ['neander', 'ahmes', 'ramses', 'cesar'] as const;
 
 async function openServicePanel(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /SERVICE PANEL/ }).first().click();
+  await page
+    .getByRole('button', { name: /SERVICE PANEL/ })
+    .first()
+    .click();
 }
 async function closeServicePanel(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /Close service panel/i }).first().click({ force: true });
+  await page
+    .getByRole('button', { name: /Close service panel/i })
+    .first()
+    .click({ force: true });
 }
 
 for (const m of machines) {
@@ -34,7 +40,10 @@ for (const m of machines) {
       // Load the default sample so the CPU has real instructions to execute.
       await openServicePanel(page);
       await page.locator('select:visible').first().selectOption({ index: 0 });
-      await page.getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ }).first().click();
+      await page
+        .getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ })
+        .first()
+        .click();
       await closeServicePanel(page);
 
       // 1 Hz keeps the run-loop alive long enough to observe BREAK.

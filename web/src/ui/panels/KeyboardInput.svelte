@@ -10,11 +10,7 @@
     title?: string;
   }
 
-  let {
-    onSubmit,
-    address = CesarKeyboardMemoryAddress,
-    title = 'KEYBOARD',
-  }: Props = $props();
+  let { onSubmit, address = CesarKeyboardMemoryAddress, title = 'KEYBOARD' }: Props = $props();
 
   let textValue = $state('');
   let hexValue = $state('');
@@ -27,7 +23,10 @@
     for (const b of bytes) {
       onSubmit(b & 0xff);
     }
-    recent = [...bytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')), ...recent].slice(0, 6);
+    recent = [...bytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')), ...recent].slice(
+      0,
+      6,
+    );
   }
 
   function handleTextSubmit(e: Event): void {
@@ -69,9 +68,7 @@
       maxlength="16"
       autocomplete="off"
     />
-    <button type="submit" class="kbd-btn" disabled={textValue.length === 0}>
-      SEND
-    </button>
+    <button type="submit" class="kbd-btn" disabled={textValue.length === 0}> SEND </button>
   </form>
 
   <form class="kbd-form" onsubmit={handleHexSubmit}>
@@ -85,9 +82,7 @@
       maxlength="2"
       autocomplete="off"
     />
-    <button type="submit" class="kbd-btn" disabled={hexValue.trim().length === 0}>
-      SEND
-    </button>
+    <button type="submit" class="kbd-btn" disabled={hexValue.trim().length === 0}> SEND </button>
   </form>
 
   {#if recent.length > 0}

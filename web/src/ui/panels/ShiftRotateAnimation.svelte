@@ -12,9 +12,7 @@
 
   let { ac, carry, op = null, title = 'SHIFT / ROTATE' }: Props = $props();
 
-  const bits = $derived<number[]>(
-    Array.from({ length: 8 }, (_, i) => ((ac >>> (7 - i)) & 1)),
-  );
+  const bits = $derived<number[]>(Array.from({ length: 8 }, (_, i) => (ac >>> (7 - i)) & 1));
 
   const rightShift = $derived(op === 'shr' || op === 'ror');
   const rotate = $derived(op === 'ror' || op === 'rol');

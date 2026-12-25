@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  createNeanderCpu,
-  NeanderInstruction,
-  neanderStep,
-} from '@/core/neander';
+import { createNeanderCpu, NeanderInstruction, neanderStep } from '@/core/neander';
 
 describe('neander smoke', () => {
   it('starts in clean state with Zero=true', () => {

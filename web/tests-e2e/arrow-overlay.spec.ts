@@ -8,12 +8,21 @@ import { expect, test, type Page } from '@playwright/test';
 // is a thin dashed stroke); the opaque label must not.
 
 async function loadDefaultSample(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /SERVICE PANEL/ }).first().click();
+  await page
+    .getByRole('button', { name: /SERVICE PANEL/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
   await page.locator('select:visible').first().selectOption({ index: 0 });
-  await page.getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ }).first().click();
+  await page
+    .getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
-  await page.getByRole('button', { name: /Close service panel/i }).first().click({ force: true });
+  await page
+    .getByRole('button', { name: /Close service panel/i })
+    .first()
+    .click({ force: true });
   await page.waitForTimeout(150);
 }
 
@@ -46,7 +55,7 @@ for (const m of ['ramses', 'cesar'] as const) {
         const oy = Math.min(p.bottom, r.bottom) - Math.max(p.top, r.top);
         if (ox > 1 && oy > 1) {
           hits.push(
-            `${el.getAttribute("data-addr") ?? el.className} covered by ${Math.round(ox * oy)}px²`,
+            `${el.getAttribute('data-addr') ?? el.className} covered by ${Math.round(ox * oy)}px²`,
           );
         }
       });

@@ -6,12 +6,21 @@ import { expect, test, type Page } from '@playwright/test';
 // see P7-05 / BUG-5). The Memory-base tweak only affects the memory grid.
 
 async function loadDefaultSample(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /SERVICE PANEL/ }).first().click();
+  await page
+    .getByRole('button', { name: /SERVICE PANEL/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
   await page.locator('select:visible').first().selectOption({ index: 0 });
-  await page.getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ }).first().click();
+  await page
+    .getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
-  await page.getByRole('button', { name: /Close service panel/i }).first().click({ force: true });
+  await page
+    .getByRole('button', { name: /Close service panel/i })
+    .first()
+    .click({ force: true });
   await page.waitForTimeout(150);
 }
 
@@ -71,10 +80,15 @@ test.describe('Register tiles', () => {
     }
     // Should have seen at least one active register at some step (PC/IR isn't
     // a "reg-tile" on Ramses — only RA/RB/RX are).
-    expect(activeCounts.some((c) => c > 0), 'at least one step highlights an active reg').toBe(true);
+    expect(
+      activeCounts.some((c) => c > 0),
+      'at least one step highlights an active reg',
+    ).toBe(true);
   });
 
-  test('Cesar renders 8 register tiles (R0..R7) with 16-bit HEX + DEC + signed', async ({ page }) => {
+  test('Cesar renders 8 register tiles (R0..R7) with 16-bit HEX + DEC + signed', async ({
+    page,
+  }) => {
     await page.goto('/cesar');
     const tiles = page.locator('.reg-tile');
     await expect(tiles).toHaveCount(8);

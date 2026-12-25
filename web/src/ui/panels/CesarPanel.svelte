@@ -264,15 +264,24 @@
 
   const modeName = (mode: number): string => {
     switch (mode) {
-      case CesarAddressMode.Register: return 'REG';
-      case CesarAddressMode.RegPostInc: return '(R)+';
-      case CesarAddressMode.RegPreDec: return '-(R)';
-      case CesarAddressMode.Indexed: return 'N(R)';
-      case CesarAddressMode.RegisterIndirect: return '(R)';
-      case CesarAddressMode.RegPostIncIndirect: return '((R)+)';
-      case CesarAddressMode.RegPreDecIndirect: return '(-(R))';
-      case CesarAddressMode.IndexedIndirect: return '(N(R))';
-      default: return '?';
+      case CesarAddressMode.Register:
+        return 'REG';
+      case CesarAddressMode.RegPostInc:
+        return '(R)+';
+      case CesarAddressMode.RegPreDec:
+        return '-(R)';
+      case CesarAddressMode.Indexed:
+        return 'N(R)';
+      case CesarAddressMode.RegisterIndirect:
+        return '(R)';
+      case CesarAddressMode.RegPostIncIndirect:
+        return '((R)+)';
+      case CesarAddressMode.RegPreDecIndirect:
+        return '(-(R))';
+      case CesarAddressMode.IndexedIndirect:
+        return '(N(R))';
+      default:
+        return '?';
     }
   };
 
@@ -302,7 +311,7 @@
     if (isTwoOperand) {
       groupsArr.push({
         label: 'S S S',
-        bits: ((firstOp & 0x0f) << 2 | (secondOp >>> 6)) & 0x3f,
+        bits: (((firstOp & 0x0f) << 2) | (secondOp >>> 6)) & 0x3f,
         width: 6,
         subLabel: `${modeName(sourceMode)} R${sourceReg}`,
         color: 'S',
@@ -342,23 +351,37 @@
   });
 
   const operands = $derived.by<OperandRow[]>(() => {
-    const rows: OperandRow[] = [
-      { key: 'OPCODE', value: fmtHex2(firstOp), hint: fmtBin8(firstOp) },
-    ];
+    const rows: OperandRow[] = [{ key: 'OPCODE', value: fmtHex2(firstOp), hint: fmtBin8(firstOp) }];
     if (irSize >= 2) {
       rows.push({ key: 'BYTE-2', value: fmtHex2(secondOp), hint: fmtBin8(secondOp) });
     }
     const src = ir.sourceOperand;
     if (src.kind === 'addr') {
-      rows.push({ key: 'SRC EFF', value: fmtHex4(src.address), hint: `→ MEM[${fmtHex4(src.address)}]` });
+      rows.push({
+        key: 'SRC EFF',
+        value: fmtHex4(src.address),
+        hint: `→ MEM[${fmtHex4(src.address)}]`,
+      });
     } else if (src.kind === 'reg') {
-      rows.push({ key: 'SRC', value: `R${src.register}`, hint: `= ${fmtHex4(r[src.register] ?? 0)}` });
+      rows.push({
+        key: 'SRC',
+        value: `R${src.register}`,
+        hint: `= ${fmtHex4(r[src.register] ?? 0)}`,
+      });
     }
     const tgt = ir.targetOperand;
     if (tgt.kind === 'addr') {
-      rows.push({ key: 'TGT EFF', value: fmtHex4(tgt.address), hint: `→ MEM[${fmtHex4(tgt.address)}]` });
+      rows.push({
+        key: 'TGT EFF',
+        value: fmtHex4(tgt.address),
+        hint: `→ MEM[${fmtHex4(tgt.address)}]`,
+      });
     } else if (tgt.kind === 'reg') {
-      rows.push({ key: 'TGT', value: `R${tgt.register}`, hint: `= ${fmtHex4(r[tgt.register] ?? 0)}` });
+      rows.push({
+        key: 'TGT',
+        value: `R${tgt.register}`,
+        hint: `= ${fmtHex4(r[tgt.register] ?? 0)}`,
+      });
     }
     return rows;
   });
@@ -453,7 +476,8 @@
 
   const arrowInfo = $derived(() => {
     const tgt = ir.targetOperand;
-    if (tgt.kind !== 'addr' || irSize < 2) return { from: null as number | null, to: null as number | null, label: '' };
+    if (tgt.kind !== 'addr' || irSize < 2)
+      return { from: null as number | null, to: null as number | null, label: '' };
     const operandByteAddr = (irStart + 1) & 0xffff;
     return { from: operandByteAddr, to: tgt.address, label: modeName(targetMode) };
   });
@@ -519,14 +543,7 @@
         </div>
       {/if}
 
-      <IRDecoder
-        addr={irStart}
-        addrDigits={4}
-        {groups}
-        operands={operands}
-        accent={accentAll}
-        minRows={4}
-      />
+      <IRDecoder addr={irStart} addrDigits={4} {groups} {operands} accent={accentAll} minRows={4} />
 
       <Controls
         halted={regs.flags.halted}
@@ -575,17 +592,17 @@
         <MemoryGrid
           bytes={cpu.memory.data}
           base={$tweaks.base}
-          pc={pc}
+          {pc}
           irStart={irStart >= pageStart && irStart < pageStart + 256 ? irStart : -1}
-          irSize={irSize}
-          lastRead={lastRead}
-          lastWrite={lastWrite}
+          {irSize}
+          {lastRead}
+          {lastWrite}
           effAddr={ir.targetOperand.kind === 'addr' ? ir.targetOperand.address : null}
-          breakpoints={breakpoints}
-          hoveredAddr={hoveredAddr}
+          {breakpoints}
+          {hoveredAddr}
           onToggleBreakpoint={toggleBreakpoint}
           onHover={(a) => (hoveredAddr = a)}
-          pageStart={pageStart}
+          {pageStart}
           pageSize={256}
           addrDigits={4}
           mmioRange={{ lo: CesarKeyboardMemoryAddress, hi: 0xffff }}
@@ -601,11 +618,7 @@
         {/if}
       </div>
 
-      <DisplayPanel
-        bytes={cpu.memory.data}
-        lastWrite={lastWrite}
-        tick={$cpuStore.tick}
-      />
+      <DisplayPanel bytes={cpu.memory.data} {lastWrite} tick={$cpuStore.tick} />
 
       <KeyboardInput onSubmit={onKeyboardSubmit} />
     </section>
@@ -613,10 +626,10 @@
     <section class="col col-right">
       <Disassembly
         items={disasm}
-        pc={pc}
+        {pc}
         irAddr={irStart}
         addrDigits={4}
-        breakpoints={breakpoints}
+        {breakpoints}
         onToggleBreakpoint={toggleBreakpoint}
         title={`DISASSEMBLY · ${currentSample.name.toUpperCase()}`}
       />
@@ -633,9 +646,9 @@
         <SourceView
           source={currentSample.sourceText}
           addrToLine={currentSample.addrToLine as Map<number, number>}
-          pc={pc}
+          {pc}
           irAddr={irStart}
-          breakpoints={breakpoints}
+          {breakpoints}
           onToggleBreakpoint={toggleBreakpoint}
           title={`SOURCE · ${currentSample.name.toUpperCase()}`}
         />

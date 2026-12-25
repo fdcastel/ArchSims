@@ -1,10 +1,4 @@
-import {
-  createMemory,
-  memoryReadByte,
-  memoryReset,
-  memoryWriteByte,
-  type Memory,
-} from './memory';
+import { createMemory, memoryReadByte, memoryReset, memoryWriteByte, type Memory } from './memory';
 
 export const AhmesInstruction = {
   Nop: 0x00,
@@ -307,14 +301,13 @@ const AHMES_MNEMONICS: Record<number, { name: string; category: AhmesCategory }>
   [AhmesInstruction.Hlt]: { name: 'HLT', category: 'other' },
 };
 
-export function ahmesDisassembleInstruction(
-  content: ArrayLike<number>,
-): DisassembledInstruction {
+export function ahmesDisassembleInstruction(content: ArrayLike<number>): DisassembledInstruction {
   if (content.length === 0) return { text: '', size: 0, mnemonic: '', category: 'other' };
   const op = content[0] ?? 0;
   const entry = AHMES_MNEMONICS[op] ?? { name: 'NOP', category: 'other' as const };
   if (instructionTakesOperand(op)) {
-    if (content.length < 2) return { text: '', size: 0, mnemonic: entry.name, category: entry.category };
+    if (content.length < 2)
+      return { text: '', size: 0, mnemonic: entry.name, category: entry.category };
     const operand = content[1] ?? 0;
     return {
       text: `${entry.name.trimEnd()} ${operand}`,

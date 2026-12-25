@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import {
-  memFileSignature,
-  memFileSize,
-  readMemFile,
-  writeMemFile,
-} from '@/core/memfile';
+import { memFileSignature, memFileSize, readMemFile, writeMemFile } from '@/core/memfile';
 
-const headerBytes = (sig: string): number[] => [0x03, sig.charCodeAt(0), sig.charCodeAt(1), sig.charCodeAt(2)];
+const headerBytes = (sig: string): number[] => [
+  0x03,
+  sig.charCodeAt(0),
+  sig.charCodeAt(1),
+  sig.charCodeAt(2),
+];
 
 describe('memfile', () => {
   it('signatures and sizes match the F# CLI format', () => {

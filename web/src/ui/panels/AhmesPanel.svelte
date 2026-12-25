@@ -61,11 +61,16 @@
 
   function shiftOpFor(opCode: number): ShiftOp | null {
     switch (opCode) {
-      case AhmesInstruction.Shr: return 'shr';
-      case AhmesInstruction.Shl: return 'shl';
-      case AhmesInstruction.Ror: return 'ror';
-      case AhmesInstruction.Rol: return 'rol';
-      default: return null;
+      case AhmesInstruction.Shr:
+        return 'shr';
+      case AhmesInstruction.Shl:
+        return 'shl';
+      case AhmesInstruction.Ror:
+        return 'ror';
+      case AhmesInstruction.Rol:
+        return 'rol';
+      default:
+        return null;
     }
   }
 
@@ -187,37 +192,60 @@
 
   const mnemonicFor = (op: number): string => {
     switch (op) {
-      case AhmesInstruction.Nop: return 'NOP';
-      case AhmesInstruction.Sta: return 'STA';
-      case AhmesInstruction.Lda: return 'LDA';
-      case AhmesInstruction.Add: return 'ADD';
-      case AhmesInstruction.Or: return 'OR';
-      case AhmesInstruction.And: return 'AND';
-      case AhmesInstruction.Not: return 'NOT';
-      case AhmesInstruction.Sub: return 'SUB';
-      case AhmesInstruction.Jmp: return 'JMP';
-      case AhmesInstruction.Jn: return 'JN';
-      case AhmesInstruction.Jp: return 'JP';
-      case AhmesInstruction.Jv: return 'JV';
-      case AhmesInstruction.Jnv: return 'JNV';
-      case AhmesInstruction.Jz: return 'JZ';
-      case AhmesInstruction.Jnz: return 'JNZ';
-      case AhmesInstruction.Jc: return 'JC';
-      case AhmesInstruction.Jnc: return 'JNC';
-      case AhmesInstruction.Jb: return 'JB';
-      case AhmesInstruction.Jnb: return 'JNB';
-      case AhmesInstruction.Shr: return 'SHR';
-      case AhmesInstruction.Shl: return 'SHL';
-      case AhmesInstruction.Ror: return 'ROR';
-      case AhmesInstruction.Rol: return 'ROL';
-      case AhmesInstruction.Hlt: return 'HLT';
-      default: return '—';
+      case AhmesInstruction.Nop:
+        return 'NOP';
+      case AhmesInstruction.Sta:
+        return 'STA';
+      case AhmesInstruction.Lda:
+        return 'LDA';
+      case AhmesInstruction.Add:
+        return 'ADD';
+      case AhmesInstruction.Or:
+        return 'OR';
+      case AhmesInstruction.And:
+        return 'AND';
+      case AhmesInstruction.Not:
+        return 'NOT';
+      case AhmesInstruction.Sub:
+        return 'SUB';
+      case AhmesInstruction.Jmp:
+        return 'JMP';
+      case AhmesInstruction.Jn:
+        return 'JN';
+      case AhmesInstruction.Jp:
+        return 'JP';
+      case AhmesInstruction.Jv:
+        return 'JV';
+      case AhmesInstruction.Jnv:
+        return 'JNV';
+      case AhmesInstruction.Jz:
+        return 'JZ';
+      case AhmesInstruction.Jnz:
+        return 'JNZ';
+      case AhmesInstruction.Jc:
+        return 'JC';
+      case AhmesInstruction.Jnc:
+        return 'JNC';
+      case AhmesInstruction.Jb:
+        return 'JB';
+      case AhmesInstruction.Jnb:
+        return 'JNB';
+      case AhmesInstruction.Shr:
+        return 'SHR';
+      case AhmesInstruction.Shl:
+        return 'SHL';
+      case AhmesInstruction.Ror:
+        return 'ROR';
+      case AhmesInstruction.Rol:
+        return 'ROL';
+      case AhmesInstruction.Hlt:
+        return 'HLT';
+      default:
+        return '—';
     }
   };
 
-  const irStart = $derived(
-    (regs.programCounter - (isTwoByte(irOp) ? 2 : 1) + 256) & 0xff,
-  );
+  const irStart = $derived((regs.programCounter - (isTwoByte(irOp) ? 2 : 1) + 256) & 0xff);
   const irSize = $derived(isTwoByte(irOp) ? 2 : 1);
 
   // For jump-extensions + shifts, the low nibble carries the sub-opcode discriminator.
@@ -357,19 +385,9 @@
         <FetchCycle steps={$cpuStore.tick} hasSource={false} />
       {/if}
 
-      <ShiftRotateAnimation
-        ac={regs.accumulator}
-        carry={regs.flags.carry}
-        op={lastShiftOp}
-      />
+      <ShiftRotateAnimation ac={regs.accumulator} carry={regs.flags.carry} op={lastShiftOp} />
 
-      <IRDecoder
-        addr={irStart}
-        {groups}
-        operands={operands}
-        accent={accentAll}
-        minRows={2}
-      />
+      <IRDecoder addr={irStart} {groups} {operands} accent={accentAll} minRows={2} />
 
       <Controls
         halted={regs.flags.halted}
@@ -394,13 +412,13 @@
         bytes={cpu.memory.data}
         base={$tweaks.base}
         pc={regs.programCounter}
-        irStart={irStart}
-        irSize={irSize}
-        lastRead={lastRead}
-        lastWrite={lastWrite}
+        {irStart}
+        {irSize}
+        {lastRead}
+        {lastWrite}
         effAddr={isTwoByte(irOp) ? ir.operandAddress : null}
-        breakpoints={breakpoints}
-        hoveredAddr={hoveredAddr}
+        {breakpoints}
+        {hoveredAddr}
         onToggleBreakpoint={toggleBreakpoint}
         onHover={(a) => (hoveredAddr = a)}
       />
@@ -412,7 +430,7 @@
         pc={regs.programCounter}
         irAddr={irStart}
         addrDigits={2}
-        breakpoints={breakpoints}
+        {breakpoints}
         onToggleBreakpoint={toggleBreakpoint}
         title="DISASSEMBLY · N=classic A=arith S=shift J=jump-ext"
       />

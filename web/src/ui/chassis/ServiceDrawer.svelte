@@ -134,7 +134,15 @@
   ];
 </script>
 
-<div class="sd-backdrop" class:sd-open={open} onclick={close} onkeydown={(e) => e.key === 'Escape' && close()} role="button" tabindex="-1" aria-label="Close service panel"></div>
+<div
+  class="sd-backdrop"
+  class:sd-open={open}
+  onclick={close}
+  onkeydown={(e) => e.key === 'Escape' && close()}
+  role="button"
+  tabindex="-1"
+  aria-label="Close service panel"
+></div>
 
 <!-- P7-80: `aria-hidden` hides the closed drawer from assistive tech but leaves
      its 19 controls in the tab order, so keyboard users tabbed into an
@@ -163,7 +171,12 @@
       <div class="sd-row-ctrls">
         <div class="sd-seg">
           {#each paletteOptions as o (o.v)}
-            <button type="button" class="sd-seg-btn" class:sd-on={$tweaks.palette === o.v} onclick={() => tweaks.patch({ palette: o.v })}>
+            <button
+              type="button"
+              class="sd-seg-btn"
+              class:sd-on={$tweaks.palette === o.v}
+              onclick={() => tweaks.patch({ palette: o.v })}
+            >
               {#if o.swatch}<span class="sd-swatch swatch-{o.v}"></span>{/if}
               <span>{o.label}</span>
             </button>
@@ -180,7 +193,12 @@
       <div class="sd-row-ctrls">
         <div class="sd-seg">
           {#each baseOptions as o (o.v)}
-            <button type="button" class="sd-seg-btn" class:sd-on={$tweaks.base === o.v} onclick={() => tweaks.patch({ base: o.v })}>
+            <button
+              type="button"
+              class="sd-seg-btn"
+              class:sd-on={$tweaks.base === o.v}
+              onclick={() => tweaks.patch({ base: o.v })}
+            >
               <span>{o.label}</span>
             </button>
           {/each}
@@ -196,7 +214,12 @@
       <div class="sd-row-ctrls">
         <div class="sd-seg">
           {#each densityOptions as o (o.v)}
-            <button type="button" class="sd-seg-btn" class:sd-on={$tweaks.density === o.v} onclick={() => tweaks.patch({ density: o.v })}>
+            <button
+              type="button"
+              class="sd-seg-btn"
+              class:sd-on={$tweaks.density === o.v}
+              onclick={() => tweaks.patch({ density: o.v })}
+            >
               <span>{o.label}</span>
             </button>
           {/each}
@@ -212,7 +235,12 @@
       <div class="sd-row-ctrls">
         <div class="sd-seg">
           {#each annotationOptions as o (o.v)}
-            <button type="button" class="sd-seg-btn" class:sd-on={($tweaks.showAnnotations ? 'on' : 'off') === o.v} onclick={() => tweaks.patch({ showAnnotations: o.v === 'on' })}>
+            <button
+              type="button"
+              class="sd-seg-btn"
+              class:sd-on={($tweaks.showAnnotations ? 'on' : 'off') === o.v}
+              onclick={() => tweaks.patch({ showAnnotations: o.v === 'on' })}
+            >
               <span>{o.label}</span>
             </button>
           {/each}
@@ -228,7 +256,12 @@
       <div class="sd-row-ctrls">
         <div class="sd-seg">
           {#each annotationOptions as o (o.v)}
-            <button type="button" class="sd-seg-btn" class:sd-on={($tweaks.showFetchCycle ? 'on' : 'off') === o.v} onclick={() => tweaks.patch({ showFetchCycle: o.v === 'on' })}>
+            <button
+              type="button"
+              class="sd-seg-btn"
+              class:sd-on={($tweaks.showFetchCycle ? 'on' : 'off') === o.v}
+              onclick={() => tweaks.patch({ showFetchCycle: o.v === 'on' })}
+            >
               <span>{o.label}</span>
             </button>
           {/each}
@@ -261,7 +294,13 @@
         <button type="button" class="sd-btn" onclick={() => fileInput?.click()}>
           <span class="sd-btn-icon">↑</span> LOAD .MEM
         </button>
-        <input bind:this={fileInput} type="file" accept=".mem,application/octet-stream" onchange={handleFile} hidden />
+        <input
+          bind:this={fileInput}
+          type="file"
+          accept=".mem,application/octet-stream"
+          onchange={handleFile}
+          hidden
+        />
       </div>
     </div>
 
@@ -276,11 +315,7 @@
           <div class="sd-row-hint">Bundled programs for this machine</div>
         </div>
         <div class="sd-sample-ctrls">
-          <select
-            class="sd-select"
-            bind:value={pendingSampleId}
-            aria-label="Sample program"
-          >
+          <select class="sd-select" bind:value={pendingSampleId} aria-label="Sample program">
             {#each samples as s (s.id)}
               <option value={s.id}>{s.name}</option>
             {/each}
@@ -308,7 +343,8 @@
         </div>
         <div class="sd-row-ctrls">
           <button type="button" class="sd-btn" onclick={onLoadSample}>
-            <span class="sd-btn-icon">↻</span> {sampleLabel}
+            <span class="sd-btn-icon">↻</span>
+            {sampleLabel}
           </button>
         </div>
       </div>
@@ -318,10 +354,22 @@
   <div class="sd-section">
     <div class="sd-section-title">DIAGNOSTICS</div>
     <div class="sd-diag-grid">
-      <div class="sd-diag"><div class="sd-diag-k">STEPS</div><div class="sd-diag-v">{diagnostics.steps}</div></div>
-      <div class="sd-diag"><div class="sd-diag-k">READS</div><div class="sd-diag-v">{diagnostics.reads}</div></div>
-      <div class="sd-diag"><div class="sd-diag-k">WRITES</div><div class="sd-diag-v">{diagnostics.writes}</div></div>
-      <div class="sd-diag"><div class="sd-diag-k">HALTED</div><div class="sd-diag-v">{diagnostics.halted ? 'YES' : 'NO'}</div></div>
+      <div class="sd-diag">
+        <div class="sd-diag-k">STEPS</div>
+        <div class="sd-diag-v">{diagnostics.steps}</div>
+      </div>
+      <div class="sd-diag">
+        <div class="sd-diag-k">READS</div>
+        <div class="sd-diag-v">{diagnostics.reads}</div>
+      </div>
+      <div class="sd-diag">
+        <div class="sd-diag-k">WRITES</div>
+        <div class="sd-diag-v">{diagnostics.writes}</div>
+      </div>
+      <div class="sd-diag">
+        <div class="sd-diag-k">HALTED</div>
+        <div class="sd-diag-v">{diagnostics.halted ? 'YES' : 'NO'}</div>
+      </div>
     </div>
     {#if onReset}
       <button type="button" class="sd-btn sd-btn-danger" onclick={onReset}>

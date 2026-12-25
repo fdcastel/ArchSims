@@ -511,10 +511,7 @@ function encodeTwoOperands(
   return { bytes, references };
 }
 
-function assembleInstructionFromScanner(
-  s: Scanner,
-  ident: string,
-): InstructionResult | null {
+function assembleInstructionFromScanner(s: Scanner, ident: string): InstructionResult | null {
   const upper = ident.toUpperCase();
 
   if (upper in TWO_OPERANDS) {
@@ -613,7 +610,12 @@ export function assembleProgram(input: string): AssembledProgram {
     address = (address + 1) & 0xffff;
   };
 
-  const resolveBranchDelta = (label: string, instrStart: number, isSob: boolean, target: number): number => {
+  const resolveBranchDelta = (
+    label: string,
+    instrStart: number,
+    isSob: boolean,
+    target: number,
+  ): number => {
     let delta = target - (instrStart + 2);
     if (isSob) delta = -delta;
     if (delta < -128 || delta > 127) {
@@ -622,11 +624,7 @@ export function assembleProgram(input: string): AssembledProgram {
     return delta & 0xff;
   };
 
-  const applyReference = (
-    instructionStart: number,
-    line: number,
-    ref: LabelRef,
-  ): void => {
+  const applyReference = (instructionStart: number, line: number, ref: LabelRef): void => {
     const known = labels.get(ref.label);
     if (known !== undefined) {
       if (ref.kind === 'branch') {

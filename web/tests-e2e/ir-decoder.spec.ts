@@ -5,12 +5,21 @@ import { expect, test, type Page } from '@playwright/test';
 // skipped pending P7-04 fix.
 
 async function loadDefaultSample(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /SERVICE PANEL/ }).first().click();
+  await page
+    .getByRole('button', { name: /SERVICE PANEL/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
   await page.locator('select:visible').first().selectOption({ index: 0 });
-  await page.getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ }).first().click();
+  await page
+    .getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
-  await page.getByRole('button', { name: /Close service panel/i }).first().click({ force: true });
+  await page
+    .getByRole('button', { name: /Close service panel/i })
+    .first()
+    .click({ force: true });
   await page.waitForTimeout(150);
 }
 
@@ -86,7 +95,9 @@ test.describe('IR Decoder panel', () => {
     expect(labels.length, 'Ramses IR has multiple bit groups').toBeGreaterThan(1);
   });
 
-  test('IR decoder reserves a minimum height so Controls don\'t jump (regression: BUG-4, P7-04)', async ({ page }) => {
+  test("IR decoder reserves a minimum height so Controls don't jump (regression: BUG-4, P7-04)", async ({
+    page,
+  }) => {
     await page.goto('/cesar');
     await loadDefaultSample(page);
 
@@ -94,10 +105,16 @@ test.describe('IR Decoder panel', () => {
     for (let i = 0; i < 5; i++) {
       await page.getByRole('button', { name: /STEP/ }).first().click();
       await page.waitForTimeout(60);
-      const y = await page.locator('.controls').first().evaluate((el) => el.getBoundingClientRect().y);
+      const y = await page
+        .locator('.controls')
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().y);
       ctrlYs.push(Math.round(y));
     }
     const unique = new Set(ctrlYs);
-    expect(unique.size, `Controls Y stays constant across STEPs, got ${JSON.stringify(ctrlYs)}`).toBe(1);
+    expect(
+      unique.size,
+      `Controls Y stays constant across STEPs, got ${JSON.stringify(ctrlYs)}`,
+    ).toBe(1);
   });
 });

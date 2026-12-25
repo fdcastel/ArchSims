@@ -31,9 +31,7 @@
     { id: 'execute', label: 'EXEC', sub: 'ALU / memory' },
     { id: 'flags', label: 'FLAGS', sub: 'N Z V C' },
   ];
-  const phases = $derived(
-    allPhases.filter((p) => (p.sourceOnly ? hasSource : true)),
-  );
+  const phases = $derived(allPhases.filter((p) => (p.sourceOnly ? hasSource : true)));
 
   let phase = $state<FetchPhase>('idle');
   let lastSteps = $state(steps);

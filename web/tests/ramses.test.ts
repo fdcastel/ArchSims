@@ -472,15 +472,18 @@ describe('ramses', () => {
       ]),
     ).toEqual({ text: 'STR A 45,X', size: 2 });
 
-    expect(
-      ramsesDisassembleInstruction([RamsesInstruction.Not | RamsesRegister.Ra]),
-    ).toEqual({ text: 'NOT A', size: 1 });
-    expect(
-      ramsesDisassembleInstruction([RamsesInstruction.Not | RamsesRegister.Rb]),
-    ).toEqual({ text: 'NOT B', size: 1 });
-    expect(
-      ramsesDisassembleInstruction([RamsesInstruction.Not | RamsesRegister.Rx]),
-    ).toEqual({ text: 'NOT X', size: 1 });
+    expect(ramsesDisassembleInstruction([RamsesInstruction.Not | RamsesRegister.Ra])).toEqual({
+      text: 'NOT A',
+      size: 1,
+    });
+    expect(ramsesDisassembleInstruction([RamsesInstruction.Not | RamsesRegister.Rb])).toEqual({
+      text: 'NOT B',
+      size: 1,
+    });
+    expect(ramsesDisassembleInstruction([RamsesInstruction.Not | RamsesRegister.Rx])).toEqual({
+      text: 'NOT X',
+      size: 1,
+    });
 
     expect(
       ramsesDisassembleInstruction([RamsesInstruction.Jmp | RamsesAddressMode.Direct, 12]),

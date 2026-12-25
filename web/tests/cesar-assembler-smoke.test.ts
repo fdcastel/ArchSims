@@ -169,12 +169,7 @@ describe('cesar assembler smoke', () => {
       CesarAddressMode.RegPostIncIndirect,
       CesarRegister.R2,
     );
-    expect(assembleInstruction('MOV 10(R1), ((R2)+)')).toEqual([
-      (h >>> 8) & 0xff,
-      h & 0xff,
-      0,
-      10,
-    ]);
+    expect(assembleInstruction('MOV 10(R1), ((R2)+)')).toEqual([(h >>> 8) & 0xff, h & 0xff, 0, 10]);
 
     const i = encodeCesarInstructionTwoOperand(
       CesarInstruction.Mov,
@@ -225,23 +220,8 @@ describe('cesar assembler smoke', () => {
     `;
 
     const expectedProgram = new Uint8Array([
-      147, 193, 0, 10,
-      155, 194, 3, 232,
-      155, 195, 0, 20,
-      155, 196, 3, 234,
-      155, 197, 3, 234,
-      240,
-      0,
-      0,
-      48, 251,
-      81, 7,
-      64, 47, 0, 20,
-      48, 8,
-      83, 250,
-      64, 47, 0, 41,
-      0,
-      0,
-      64, 47, 3, 234,
+      147, 193, 0, 10, 155, 194, 3, 232, 155, 195, 0, 20, 155, 196, 3, 234, 155, 197, 3, 234, 240,
+      0, 0, 48, 251, 81, 7, 64, 47, 0, 20, 48, 8, 83, 250, 64, 47, 0, 41, 0, 0, 64, 47, 3, 234,
     ]);
     const expectedData = new Uint8Array([0, 123, 4, 210]);
 

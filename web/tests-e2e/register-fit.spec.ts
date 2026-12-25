@@ -72,7 +72,5 @@ test('cesar R0 readout shows the full 4-digit word', async ({ page }) => {
   });
 
   expect(fits.chars, 'R0 renders 4 hex digits').toBe(4);
-  expect(fits.segRight, 'all 4 digits sit inside the tile').toBeLessThanOrEqual(
-    fits.tileRight,
-  );
+  expect(fits.segRight, 'all 4 digits sit inside the tile').toBeLessThanOrEqual(fits.tileRight);
 });

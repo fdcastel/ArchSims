@@ -50,6 +50,9 @@ jobs:
       - name: Type-check
         run: pnpm check
 
+      - name: Lint and formatting
+        run: pnpm lint && pnpm format:check
+
       - name: Unit tests (core + components)
         run: pnpm test
 

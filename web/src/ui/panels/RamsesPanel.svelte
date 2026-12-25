@@ -224,9 +224,7 @@
     instr !== RamsesInstruction.Hlt &&
     instr !== RamsesInstruction.Nop;
 
-  const irStart = $derived(
-    (regs.programCounter - irSizeOf(irOp) + 256) & 0xff,
-  );
+  const irStart = $derived((regs.programCounter - irSizeOf(irOp) + 256) & 0xff);
 
   function irSizeOf(opCode: number): number {
     return fetchReads(opCode) >= 2 ? 2 : 1;
@@ -265,9 +263,7 @@
   });
 
   const operands = $derived.by<OperandRow[]>(() => {
-    const rows: OperandRow[] = [
-      { key: 'OPCODE', value: fmtHex2(irOp), hint: fmtBin8(irOp) },
-    ];
+    const rows: OperandRow[] = [{ key: 'OPCODE', value: fmtHex2(irOp), hint: fmtBin8(irOp) }];
     if (hasOperand(irInstr)) {
       rows.push({
         key: 'OPERAND',
@@ -403,13 +399,7 @@
         <FetchCycle steps={$cpuStore.tick} hasSource={false} />
       {/if}
 
-      <IRDecoder
-        addr={irStart}
-        {groups}
-        operands={operands}
-        accent={accentAll}
-        minRows={3}
-      />
+      <IRDecoder addr={irStart} {groups} {operands} accent={accentAll} minRows={3} />
 
       <Controls
         halted={regs.flags.halted}
@@ -435,13 +425,13 @@
           bytes={cpu.memory.data}
           base={$tweaks.base}
           pc={regs.programCounter}
-          irStart={irStart}
-          irSize={irSize}
-          lastRead={lastRead}
-          lastWrite={lastWrite}
+          {irStart}
+          {irSize}
+          {lastRead}
+          {lastWrite}
           effAddr={hasOperand(irInstr) ? ir.operandAddress : null}
-          breakpoints={breakpoints}
-          hoveredAddr={hoveredAddr}
+          {breakpoints}
+          {hoveredAddr}
           onToggleBreakpoint={toggleBreakpoint}
           onHover={(a) => (hoveredAddr = a)}
         />
@@ -459,8 +449,8 @@
       {#if $tweaks.showAnnotations && irInstr === RamsesInstruction.Jsr}
         <div class="jsr-note">
           <span class="jsr-k">JSR</span>
-          Return byte is written <b>into</b> the called routine (no stack) — see
-          the WRITE-highlighted cell.
+          Return byte is written <b>into</b> the called routine (no stack) — see the WRITE-highlighted
+          cell.
         </div>
       {/if}
     </section>
@@ -471,7 +461,7 @@
         pc={regs.programCounter}
         irAddr={irStart}
         addrDigits={2}
-        breakpoints={breakpoints}
+        {breakpoints}
         onToggleBreakpoint={toggleBreakpoint}
         title={`DISASSEMBLY · ${currentSample.name.toUpperCase()}`}
       />
@@ -481,7 +471,7 @@
           addrToLine={currentSample.addrToLine as Map<number, number>}
           pc={regs.programCounter}
           irAddr={irStart}
-          breakpoints={breakpoints}
+          {breakpoints}
           onToggleBreakpoint={toggleBreakpoint}
           title={`SOURCE · ${currentSample.name.toUpperCase()}`}
         />

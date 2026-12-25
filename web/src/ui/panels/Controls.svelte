@@ -48,22 +48,11 @@
 <div class="controls">
   <Etch>CONTROL</Etch>
   <div class="ctrl-grid">
-    <PanelButton
-      label="STEP"
-      sub="1 INSTR"
-      onClick={onStep}
-      disabled={halted || running}
-    />
+    <PanelButton label="STEP" sub="1 INSTR" onClick={onStep} disabled={halted || running} />
     {#if running}
       <PanelButton label="BREAK" sub="PAUSE" variant="red" onClick={onBreak} />
     {:else}
-      <PanelButton
-        label="RUN"
-        sub="CONTINUOUS"
-        variant="green"
-        onClick={onRun}
-        disabled={halted}
-      />
+      <PanelButton label="RUN" sub="CONTINUOUS" variant="green" onClick={onRun} disabled={halted} />
     {/if}
     <PanelButton label="RESET" sub="PC ← 00" variant="amber" onClick={onReset} />
   </div>

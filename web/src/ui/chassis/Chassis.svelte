@@ -112,8 +112,7 @@
     border: 1px solid var(--chassis-edge);
     border-radius: 8px;
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.1)),
-      var(--chassis-2);
+      linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.1)), var(--chassis-2);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.05),
       0 2px 0 var(--chassis-edge);
@@ -124,8 +123,7 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.6),
       0 2px 0 var(--chassis-edge);
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(0, 0, 0, 0.02)),
-      var(--chassis-2);
+      linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(0, 0, 0, 0.02)), var(--chassis-2);
   }
 
   .chassis-head-left {

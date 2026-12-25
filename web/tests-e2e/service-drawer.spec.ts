@@ -6,7 +6,10 @@ import { expect, test, type Page } from '@playwright/test';
 // (samples list) live in samples.spec.ts.
 
 async function openDrawer(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /SERVICE PANEL/ }).first().click();
+  await page
+    .getByRole('button', { name: /SERVICE PANEL/ })
+    .first()
+    .click();
   await page.waitForTimeout(150);
 }
 
@@ -108,8 +111,12 @@ test.describe('Service Drawer — tweaks wiring', () => {
     await openDrawer(page);
     await page.getByRole('button', { name: /^Paper$/ }).click();
 
-    const neander = await page.evaluate(() => JSON.parse(localStorage.getItem('neander.tweaks') ?? '{}'));
-    const ahmes = await page.evaluate(() => JSON.parse(localStorage.getItem('ahmes.tweaks') ?? '{}'));
+    const neander = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('neander.tweaks') ?? '{}'),
+    );
+    const ahmes = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('ahmes.tweaks') ?? '{}'),
+    );
     expect(neander.palette).toBe('amber');
     expect(ahmes.palette).toBe('paper');
   });
@@ -147,7 +154,10 @@ test.describe('Service Drawer — tweaks wiring', () => {
     await openDrawer(page);
     await expect(drawer).toHaveClass(/sd-open/);
 
-    await page.getByRole('button', { name: /Close service panel/i }).first().click({ force: true });
+    await page
+      .getByRole('button', { name: /Close service panel/i })
+      .first()
+      .click({ force: true });
     await expect(drawer).not.toHaveClass(/sd-open/);
   });
 
