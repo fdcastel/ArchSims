@@ -48,7 +48,7 @@ Roadmap and task status for the web port live in [doc/WEB_UI_PLAN.md](doc/WEB_UI
 
 ### Prerequisites
 
-  - [.NET 9](https://dotnet.microsoft.com/download)
+  - [.NET 10](https://dotnet.microsoft.com/download)
   - [PowerShell 7+](https://github.com/PowerShell/PowerShell) (to run the sample scripts)
 
 Both are cross-platform, so the project and its samples run on Windows, macOS, and Linux.
