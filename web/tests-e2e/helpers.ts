@@ -32,6 +32,24 @@ export async function closeDrawer(page: Page): Promise<void> {
   await expect(page.locator('aside.service-drawer')).not.toHaveClass(/sd-open/);
 }
 
+/** Loads a bundled sample, the first one unless an id is given, through the drawer. */
+export async function loadSample(page: Page, id?: string): Promise<void> {
+  await openDrawer(page);
+  await page
+    .locator('select:visible')
+    .first()
+    .selectOption(id ?? { index: 0 });
+  await button(page, /^\s*↻?\s*LOAD\s*$/).click();
+  await closeDrawer(page);
+}
+
+export async function runToHalt(page: Page): Promise<void> {
+  await expect(haltLamp(page), 'not halted before RUN').not.toHaveClass(/lamp-on/);
+  await button(page, /^MAX$/).click();
+  await run(page).click();
+  await expect(haltLamp(page), 'halted after RUN').toHaveClass(/lamp-on/, { timeout: 8000 });
+}
+
 /** Loads a program through the drawer's LOAD .MEM file input. */
 export async function loadMemFile(
   page: Page,

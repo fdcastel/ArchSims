@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { loadMemFile, loadSample, openDrawer, closeDrawer, openMachine, step } from './helpers';
 
 // P8-10 regression guard (BUG-16).
 //
@@ -7,40 +8,23 @@ import { expect, test, type Page } from '@playwright/test';
 // byte values the arrow exists to explain. The arrow itself may cross cells (it
 // is a thin dashed stroke); the opaque label must not.
 
-async function loadDefaultSample(page: Page): Promise<void> {
-  await page
-    .getByRole('button', { name: /SERVICE PANEL/ })
-    .first()
-    .click();
-  await page.waitForTimeout(150);
-  await page.locator('select:visible').first().selectOption({ index: 0 });
-  await page
-    .getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ })
-    .first()
-    .click();
-  await page.waitForTimeout(150);
-  await page
-    .getByRole('button', { name: /Close service panel/i })
-    .first()
-    .click({ force: true });
-  await page.waitForTimeout(150);
-}
+// Each program's first instruction reads an operand through memory.
+const programs = {
+  ramses: (page: Page) => loadSample(page),
+  cesar: async (page: Page) => {
+    await openDrawer(page);
+    await loadMemFile(page, 'C16', { 0: 0x80, 1: 0x18, 2: 0x00, 3: 0x50 }); // CLR 80(R0)
+    await closeDrawer(page);
+  },
+};
 
 for (const m of ['ramses', 'cesar'] as const) {
   test(`${m} addressing-mode label does not cover memory cells`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`/${m}`);
-    await loadDefaultSample(page);
-
-    // Step until the arrow overlay shows a label (needs an operand instruction).
-    const label = page.locator('.amo-label-bg');
-    let found = false;
-    for (let i = 0; i < 8 && !found; i++) {
-      await page.getByRole('button', { name: /STEP/ }).first().click();
-      await page.waitForTimeout(120);
-      found = (await label.count()) > 0 && (await label.first().isVisible());
-    }
-    test.skip(!found, `${m} never showed an addressing-mode label in 8 steps`);
+    await openMachine(page, m);
+    await programs[m](page);
+    await step(page).click();
+    await expect(page.locator('.amo-label-bg').first()).toBeVisible();
 
     const clash = await page.evaluate(() => {
       const pill = document.querySelector('.amo-label-bg');

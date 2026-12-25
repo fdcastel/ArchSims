@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { haltLamp, loadSample, openMachine } from './helpers';
 
 // P8-02 regression guard — verify the RUN / BREAK / HALT state machine on the
 // Controls panel is consistent across machines. The button must be:
@@ -12,23 +13,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 const machines = ['neander', 'ahmes', 'ramses', 'cesar'] as const;
 
-async function openServicePanel(page: Page): Promise<void> {
-  await page
-    .getByRole('button', { name: /SERVICE PANEL/ })
-    .first()
-    .click();
-}
-async function closeServicePanel(page: Page): Promise<void> {
-  await page
-    .getByRole('button', { name: /Close service panel/i })
-    .first()
-    .click({ force: true });
-}
-
 for (const m of machines) {
   test.describe(`${m} run/break/halt state machine`, () => {
     test('button shows RUN → BREAK → RUN-disabled across run lifecycle', async ({ page }) => {
-      await page.goto(`/${m}`);
+      await openMachine(page, m);
 
       const runBtn = page.getByRole('button', { name: /RUN\s+CONTINUOUS/ }).first();
       const breakBtn = page.getByRole('button', { name: /^BREAK/ }).first();
@@ -38,13 +26,7 @@ for (const m of machines) {
       await expect(breakBtn, 'idle: BREAK is not present').toHaveCount(0);
 
       // Load the default sample so the CPU has real instructions to execute.
-      await openServicePanel(page);
-      await page.locator('select:visible').first().selectOption({ index: 0 });
-      await page
-        .getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ })
-        .first()
-        .click();
-      await closeServicePanel(page);
+      await loadSample(page);
 
       // 1 Hz keeps the run-loop alive long enough to observe BREAK.
       await page.getByRole('button', { name: /^1 Hz$/ }).click();
@@ -59,11 +41,12 @@ for (const m of machines) {
       // After HALT the button flips back to RUN, but disabled.
       await expect(runBtn, 'halted: RUN visible again').toBeVisible({ timeout: 5000 });
       await expect(runBtn, 'halted: RUN is disabled').toBeDisabled();
-      await expect(page.locator('body'), 'halted: HLT lamp/text present').toContainText(/halt/i);
+      await expect(haltLamp(page), 'halted: HLT lamp lit').toHaveClass(/lamp-on/);
 
       // RESET clears the halt; RUN re-enables.
       await page.getByRole('button', { name: /RESET/ }).first().click();
       await expect(runBtn, 'after reset: RUN re-enabled').toBeEnabled();
+      await expect(haltLamp(page), 'after reset: HLT lamp dim').not.toHaveClass(/lamp-on/);
     });
   });
 }

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { loadSample, openMachine, runToHalt } from './helpers';
 
 // P7-02 beachhead — one smoke spec per machine. Exercises the core front-panel
 // interactions (STEP, RESET, RUN → HALT) so regressions in the Svelte chassis
@@ -6,24 +7,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 const machines = ['neander', 'ahmes', 'ramses', 'cesar'] as const;
 
-async function openServicePanel(page: Page): Promise<void> {
-  await page
-    .getByRole('button', { name: /SERVICE PANEL/ })
-    .first()
-    .click();
-}
-
-async function closeServicePanel(page: Page): Promise<void> {
-  await page
-    .getByRole('button', { name: /Close service panel/i })
-    .first()
-    .click({ force: true });
-}
-
 for (const m of machines) {
   test.describe(`${m} front panel`, () => {
     test('STEP changes the CPU; RESET restores it', async ({ page }) => {
-      await page.goto(`/${m}`);
+      await openMachine(page, m);
       // Everything about the CPU; memory is not part of a RESET.
       const cpu = page.locator('.panel-grid > .col').first();
       const before = await cpu.innerText();
@@ -41,18 +28,9 @@ for (const m of machines) {
     });
 
     test('loading the default sample and running MAX reaches HALT', async ({ page }) => {
-      await page.goto(`/${m}`);
-      await openServicePanel(page);
-      await page.locator('select:visible').first().selectOption({ index: 0 });
-      await page
-        .getByRole('button', { name: /^\s*↻?\s*LOAD\s*$/ })
-        .first()
-        .click();
-      await closeServicePanel(page);
-
-      await page.getByRole('button', { name: /^MAX$/ }).click();
-      await page.getByRole('button', { name: /RUN CONTINUOUS/ }).click();
-      await expect(page.locator('body')).toContainText(/halt/i, { timeout: 5000 });
+      await openMachine(page, m);
+      await loadSample(page);
+      await runToHalt(page);
     });
   });
 }
