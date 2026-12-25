@@ -48,7 +48,7 @@ Open work is in the [GitHub issues](https://github.com/fdcastel/ArchSims/issues)
 
 ### Prerequisites
 
-  - [.NET 10](https://dotnet.microsoft.com/download)
+  - [.NET 11](https://dotnet.microsoft.com/download)
   - [PowerShell 7+](https://github.com/PowerShell/PowerShell) (to run the sample scripts)
 
 Both are cross-platform, so the project and its samples run on Windows, macOS, and Linux.

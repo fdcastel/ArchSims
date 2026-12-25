@@ -48,7 +48,7 @@ type DebuggerTests() =
         DebuggerReset debugger
         assertDebuggerState [DebuggerLastStop DebuggerStopReason.None; Instructions 0]
         for i = 0 to cpu.Memory.Data.Length - 1 do
-            Assert.IsFalse(debugger.Breakpoints.Contains(i))
+            Assert.That(debugger.Breakpoints.Contains(i), Is.False)
         
     [<Test>]
     member this.``Debugger: Debugger.LastStop works as expected``() =

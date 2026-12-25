@@ -3,7 +3,7 @@
 open NUnit.Framework
 
 module Utils = 
-    let equals expected actual = Assert.AreEqual(expected, actual)
+    let equals expected actual = Assert.That(box actual, Is.EqualTo(box expected))
 
     let (|>==) a b =
         a |> equals b 

@@ -147,7 +147,7 @@ type CesarAssemblerTests() =
     member this.``CesarAssembler: AssembleProgram fails with undeclared label``() =
         let test() = 
             AssembleProgram this.Cpu "JMP :L1"
-        Assert.That(test, 
+        Assert.That(System.Action test, 
             Throws.TypeOf<System.Exception>()
                 .With.Message.EqualTo("Label indefinido: L1"));
 
@@ -160,14 +160,14 @@ type CesarAssemblerTests() =
             :L1
                 HLT
             """
-        Assert.That(test, 
+        Assert.That(System.Action test, 
             Throws.TypeOf<System.Exception>()
                 .With.Message.EqualTo("Label inacessível a partir de um branch: L1"));
 
     [<Test>]
     member this.``CesarAssembler: a jump to a register is an error``() =
         for source in ["JMP R1"; "JSR R1, R2"] do
-            Assert.That((fun () -> AssembleInstruction source |> ignore),
+            Assert.That(System.Action(fun () -> AssembleInstruction source |> ignore),
                 Throws.TypeOf<System.Exception>()
                     .With.Message.EqualTo("JMP e JSR não aceitam um registrador como destino"), source)
 
@@ -187,7 +187,7 @@ type CesarAssemblerTests() =
         this.AssertCesarState [R1 1us; ProgramCounter 330us]
 
         for source in [":L1 @126 SOB R1, :L1"; "SOB R1, :L1 @131 :L1"] do
-            Assert.That((fun () -> AssembleProgram this.Cpu source),
+            Assert.That(System.Action(fun () -> AssembleProgram this.Cpu source),
                 Throws.TypeOf<System.Exception>()
                     .With.Message.EqualTo("Label inacessível a partir de um branch: L1"), source)
 
@@ -196,4 +196,4 @@ type CesarAssemblerTests() =
         AssembleInstruction "SOB R1, 127" |>== [byte Instruction.Sob ||| byte Register.R1; 127uy]
         AssembleInstruction "SOB R1, -128" |>== [byte Instruction.Sob ||| byte Register.R1; 128uy]
         for source in ["SOB R1, 128"; "SOB R1, -129"] do
-            Assert.That((fun () -> AssembleInstruction source |> ignore), Throws.TypeOf<System.Exception>(), source)
+            Assert.That(System.Action(fun () -> AssembleInstruction source |> ignore), Throws.TypeOf<System.Exception>(), source)

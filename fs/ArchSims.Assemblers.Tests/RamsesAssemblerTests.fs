@@ -40,7 +40,7 @@ type RamsesAssemblersTests() =
     [<Test>]
     member this.``RamsesAssembler: the hidden register and the Program Counter have no name``() =
         for source in ["LDR PC 10"; "NOT PC"; "NOT ?"] do
-            Assert.That((fun () -> AssembleInstruction source |> ignore), Throws.TypeOf<System.Exception>(), source)
+            Assert.That(System.Action(fun () -> AssembleInstruction source |> ignore), Throws.TypeOf<System.Exception>(), source)
 
     [<Test>]
     member this.``RamsesAssembler: AssembleProgram works as expected``() =
@@ -86,7 +86,7 @@ type RamsesAssemblersTests() =
     member this.``RamsesAssembler: AssembleProgram fails with undeclared label``() =
         let test() = 
             AssembleProgram this.Cpu "LDR A :L1"
-        Assert.That(test, 
+        Assert.That(System.Action test, 
             Throws.TypeOf<System.Exception>()
                 .With.Message.EqualTo("Label indefinido: L1"));
 
