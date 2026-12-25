@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AssemblerError } from '@/assemblers/error';
 import { assembleInstruction, assembleProgram } from '@/assemblers/cesar';
 import {
   CesarAddressMode,
@@ -278,7 +279,23 @@ describe('cesar assembler parity', () => {
   });
 
   it('AssembleProgram fails with undeclared label', () => {
-    expect(() => assembleProgram('JMP :L1')).toThrow(/Undefined label: L1/);
+    expect(() => assembleProgram('JMP :L1')).toThrow('Line 1: undefined label: L1');
+  });
+
+  it('errors tell the line', () => {
+    const errors: Array<[source: string, line: number, message: string]> = [
+      ['NOP\n:L1\nNOP\n:L1', 4, 'duplicate label: L1'],
+      ['NOP\nMOV R1, :L1\nBR :L1', 2, 'undefined label: L1'],
+      ['BR :L1\nBR :L2\n:L1\nBR :L3\nBR :L2', 2, 'undefined label: L2'], // the first one
+      ['NOP\nBR :L1\n@1000\n:L1', 2, 'label out of reach of the branch: L1'], // the branch, not the label
+      [':L1\n@1000\nBR :L1', 3, 'label out of reach of the branch: L1'],
+      ['NOP\nSOB R1, 128', 2, 'SOB offset out of range -128..127: 128'],
+      ['NOP\nJMP R1', 2, 'JMP and JSR cannot take a register as the target'],
+      ['NOP\nCLR\n\nHLT', 2, 'expected an operand'], // not the line of HLT
+    ];
+    for (const [source, line, problem] of errors) {
+      expect(() => assembleProgram(source), source).toThrow(new AssemblerError(line, problem));
+    }
   });
 
   it('AssembleProgram fails with far branches', () => {
@@ -288,7 +305,7 @@ describe('cesar assembler parity', () => {
     :L1
         HLT
     `;
-    expect(() => assembleProgram(program)).toThrow(/Label out of reach of the branch: L1/);
+    expect(() => assembleProgram(program)).toThrow('Line 2: label out of reach of the branch: L1');
   });
 
   it('accepts hex, octal and binary numbers', () => {
@@ -321,7 +338,9 @@ describe('cesar assembler parity', () => {
     expectCesarState(ahead, { r1: 1, programCounter: 330, memoryAt: [[201, 0x80]] });
 
     for (const source of [':L1 @126 SOB R1, :L1', 'SOB R1, :L1 @131 :L1']) {
-      expect(() => assembleProgram(source), source).toThrow('Label out of reach of the branch: L1');
+      expect(() => assembleProgram(source), source).toThrow(
+        'Line 1: label out of reach of the branch: L1',
+      );
     }
   });
 
@@ -336,7 +355,7 @@ describe('cesar assembler parity', () => {
   });
 
   it('AssembleProgram fails with duplicate label', () => {
-    expect(() => assembleProgram(':L1\n:L1')).toThrow(/Duplicate label: L1/);
+    expect(() => assembleProgram(':L1\n:L1')).toThrow('Line 2: duplicate label: L1');
   });
 
   it('records per-byte source-line mapping and instruction addresses', () => {

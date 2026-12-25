@@ -161,7 +161,7 @@ module CesarAssembler =
                    (pLabel_       |>> (fun l -> Label l)) <|>
                    (pConstant_    |>> (fun c -> Constant c))
 
-    let pProgram = pSpacing >>. many1 pCommand .>> eof
+    let pProgram = pSpacing >>. many1 (getPosition .>>. pCommand |>> (fun (p, c) -> p.Line, c)) .>> eof
 
     let EncodeInstruction instructionType getReferenceFunc =
 
@@ -242,10 +242,11 @@ module CesarAssembler =
         | Success(result, _, _)   -> EncodeInstruction result (fun l _ _ -> 0us)
         | Failure(errorMsg, _, _) -> failwith errorMsg
 
-    type DeferredAddress = uint16 * byte * bool // Label address, its relative position (offset) within the instruction, isSob
+    type DeferredAddress = uint16 * byte * bool * int64 // Label address, its relative position (offset) within the instruction, isSob, line
 
     let AssembleProgram cpu input =
         let mutable address = 0
+        let mutable line = 0L // Of the command to blame for an error.
         let labels = new Dictionary<string, uint16>()
         let deferredLabels = new Dictionary<string, List<DeferredAddress>>()
 
@@ -265,7 +266,7 @@ module CesarAssembler =
                     labelValue
             | _ ->
                 // Label reference used before its definition. Defer this address... (*)                
-                let newValue = (uint16 address, offset, isSob)
+                let newValue = (uint16 address, offset, isSob, line)
                 match deferredLabels.TryGetValue(label) with
                 | true, deferredValues -> deferredValues.Add(newValue)
                 | _ -> 
@@ -282,7 +283,8 @@ module CesarAssembler =
                 match deferredLabels.TryGetValue(label) with
                 | true, deferredValues -> 
                     // (*) ...and fix it now, when we have the value
-                    for (a, o, is) in deferredValues do
+                    for (a, o, is, l) in deferredValues do
+                        line <- l // An unreachable label is an error in the branch.
                         if o = 1uy then                    // Offset = 1: Branch instruction.
                             cpu.Memory.Data.[int a + int o] <- byte (branchOffset label (int a) (int value) is)
                         else
@@ -291,33 +293,36 @@ module CesarAssembler =
                     deferredLabels.Remove(label) |> ignore
                 | _ -> ()
 
-        let assembleCommand command = 
-            match command with
-            | CommandType.At a ->
-                address <- int a
+        let assembleCommand (commandLine, command) = 
+            line <- commandLine
+            try
+                match command with
+                | CommandType.At a ->
+                    address <- int a
 
-            | CommandType.Label l ->
-                setLabelAddress l (uint16 address)
+                | CommandType.Label l ->
+                    setLabelAddress l (uint16 address)
 
-            | CommandType.Constant c -> 
-                if c >= 0 && c <= 0xFF then
-                    cpu.Memory.Data.[address] <- byte c
-                    address <- address + 1
-                else
-                    cpu.Memory.Data.[address] <- byte (c >>> 8)
-                    cpu.Memory.Data.[address + 1] <- byte c
-                    address <- address + 2
+                | CommandType.Constant c -> 
+                    if c >= 0 && c <= 0xFF then
+                        cpu.Memory.Data.[address] <- byte c
+                        address <- address + 1
+                    else
+                        cpu.Memory.Data.[address] <- byte (c >>> 8)
+                        cpu.Memory.Data.[address + 1] <- byte c
+                        address <- address + 2
 
-            | CommandType.Assemble i -> 
-                let bytes = EncodeInstruction i getLabelAddress
-                MemoryLoad cpu.Memory address bytes
-                address <- address + bytes.Length
-            
+                | CommandType.Assemble i -> 
+                    let bytes = EncodeInstruction i getLabelAddress
+                    MemoryLoad cpu.Memory address bytes
+                    address <- address + bytes.Length
+            with Operators.Failure message -> failwithf "Linha %i: %s" line message
+
         match run pProgram input with
         | Success(commands, _, _) -> List.map assembleCommand commands |> ignore
         | Failure(errorMsg, _, _) -> failwith errorMsg
 
-        match deferredLabels.Count with
-        | 0 -> ()
-        | 1 -> failwithf "Label indefinido: %s" (Seq.head deferredLabels.Keys)
-        | _ -> failwithf "Labels indefinidos: %A" (Seq.toList deferredLabels.Keys)
+        if deferredLabels.Count > 0 then
+            let firstUse (l: List<DeferredAddress>) = let (_, _, _, line) = l.[0] in line
+            let first = deferredLabels |> Seq.minBy (fun d -> firstUse d.Value)
+            failwithf "Linha %i: Label indefinido: %s" (firstUse first.Value) first.Key

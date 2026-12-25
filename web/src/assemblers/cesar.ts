@@ -1,3 +1,4 @@
+import { AssemblerError } from './error';
 import {
   CesarAddressMode,
   CesarFlagBit,
@@ -86,7 +87,13 @@ interface ScannerState {
 class Scanner {
   pos = 0;
   line = 1;
+  /** Where the current command starts. Its errors are for this line. */
+  commandLine = 1;
   constructor(public src: string) {}
+
+  fail(problem: string): never {
+    throw new AssemblerError(this.commandLine, problem);
+  }
 
   isAtEnd(): boolean {
     return this.pos >= this.src.length;
@@ -327,7 +334,7 @@ function parseOperand(s: Scanner): Operand {
     return { kind: 'direct', address: direct };
   }
 
-  throw new Error(`Line ${s.line}: expected an operand`);
+  s.fail('expected an operand');
 }
 
 interface BranchOperand {
@@ -348,7 +355,7 @@ function parseBranchOperand(s: Scanner): BranchOperand {
   }
   const lit = s.matchSignedInt();
   if (lit === null) {
-    throw new Error(`Line ${s.line}: expected a branch target`);
+    s.fail('expected a branch target');
   }
   return { literal: lit, label: null };
 }
@@ -356,7 +363,7 @@ function parseBranchOperand(s: Scanner): BranchOperand {
 function parseJumpTarget(s: Scanner): Operand {
   const target = parseOperand(s);
   if (target.kind === 'reg' && target.mode === CesarAddressMode.Register) {
-    throw new Error(`Line ${s.line}: JMP and JSR cannot take a register as the target`);
+    s.fail('JMP and JSR cannot take a register as the target');
   }
   return target;
 }
@@ -365,7 +372,7 @@ function parseRegisterToken(s: Scanner): number {
   s.skipSpacesAndComments();
   const r = tryParseRegister(s);
   if (r === null) {
-    throw new Error(`Line ${s.line}: expected a register (R0..R7)`);
+    s.fail('expected a register (R0..R7)');
   }
   return r;
 }
@@ -373,7 +380,7 @@ function parseRegisterToken(s: Scanner): number {
 function expectComma(s: Scanner): void {
   s.skipSpacesAndComments();
   if (s.peek() !== ',') {
-    throw new Error(`Line ${s.line}: expected ','`);
+    s.fail("expected ','");
   }
   s.advance();
 }
@@ -554,7 +561,7 @@ function assembleInstructionFromScanner(s: Scanner, ident: string): InstructionR
     expectComma(s);
     const branch = parseBranchOperand(s);
     if (branch.literal !== null && (branch.literal < -128 || branch.literal > 127)) {
-      throw new Error(`Line ${s.line}: SOB offset out of range -128..127: ${branch.literal}`);
+      s.fail(`SOB offset out of range -128..127: ${branch.literal}`);
     }
     return encodeSob(CesarInstruction.Sob, r, branch);
   }
@@ -584,15 +591,16 @@ function assembleInstructionFromScanner(s: Scanner, ident: string): InstructionR
 }
 
 export function assembleInstruction(input: string): number[] {
-  const s = new Scanner(input);
+  const s: Scanner = new Scanner(input);
   s.skipSpacesAndComments();
+  s.commandLine = s.line;
   const ident = s.matchIdent();
   if (ident === null) {
-    throw new Error(`Line ${s.line}: expected an instruction`);
+    s.fail('expected an instruction');
   }
   const result = assembleInstructionFromScanner(s, ident);
   if (result === null) {
-    throw new Error(`Line ${s.line}: unknown instruction: ${ident}`);
+    s.fail(`unknown instruction: ${ident}`);
   }
   return result.bytes;
 }
@@ -610,10 +618,11 @@ export function assembleProgram(input: string): AssembledProgram {
     offsetInBytes: number;
     isSob: boolean;
     kind: 'word' | 'branch';
+    line: number;
   }
   const deferred = new Map<string, DeferredEntry[]>();
 
-  const s = new Scanner(input);
+  const s: Scanner = new Scanner(input);
   let address = 0;
 
   const writeByte = (line: number, value: number): void => {
@@ -627,11 +636,12 @@ export function assembleProgram(input: string): AssembledProgram {
     instrStart: number,
     isSob: boolean,
     target: number,
+    line: number,
   ): number => {
     const distance = target - (instrStart + 2);
     const delta = isSob ? -distance : distance; // SOB subtracts its offset.
     if (delta < -128 || delta > 127) {
-      throw new Error(`Label out of reach of the branch: ${label}`);
+      throw new AssemblerError(line, `label out of reach of the branch: ${label}`);
     }
     return delta & 0xff;
   };
@@ -645,6 +655,7 @@ export function assembleProgram(input: string): AssembledProgram {
           instructionStart,
           ref.isSob,
           known,
+          line,
         );
       } else {
         const hi = (instructionStart + ref.offsetInBytes) & 0xffff;
@@ -664,13 +675,14 @@ export function assembleProgram(input: string): AssembledProgram {
       offsetInBytes: ref.offsetInBytes,
       isSob: ref.isSob,
       kind: ref.kind,
+      line,
     });
     deferred.set(ref.label, list);
   };
 
   const defineLabel = (name: string): void => {
     if (labels.has(name)) {
-      throw new Error(`Duplicate label: ${name}`);
+      s.fail(`duplicate label: ${name}`);
     }
     const value = address & 0xffff;
     labels.set(name, value);
@@ -683,6 +695,7 @@ export function assembleProgram(input: string): AssembledProgram {
             f.instructionStart,
             f.isSob,
             value,
+            f.line,
           );
         } else {
           const hi = (f.instructionStart + f.offsetInBytes) & 0xffff;
@@ -700,13 +713,14 @@ export function assembleProgram(input: string): AssembledProgram {
     if (s.isAtEnd()) break;
 
     const line = s.line;
+    s.commandLine = line;
     const c = s.peek();
 
     if (c === '@') {
       s.advance();
       const a = s.matchSignedInt();
       if (a === null) {
-        throw new Error(`Line ${line}: expected an address after '@'`);
+        s.fail("expected an address after '@'");
       }
       address = a & 0xffff;
       continue;
@@ -716,7 +730,7 @@ export function assembleProgram(input: string): AssembledProgram {
       s.advance();
       const name = s.matchIdent();
       if (name === null) {
-        throw new Error(`Line ${line}: expected a name after ':'`);
+        s.fail("expected a name after ':'");
       }
       defineLabel(name);
       continue;
@@ -725,11 +739,11 @@ export function assembleProgram(input: string): AssembledProgram {
     if (isLetter(c)) {
       const ident = s.matchIdent();
       if (ident === null) {
-        throw new Error(`Line ${line}: expected a name`);
+        s.fail('expected a name');
       }
       const result = assembleInstructionFromScanner(s, ident);
       if (result === null) {
-        throw new Error(`Line ${line}: unknown instruction: ${ident}`);
+        s.fail(`unknown instruction: ${ident}`);
       }
       const instructionStart = address;
       instrAddrs.push(instructionStart);
@@ -743,7 +757,7 @@ export function assembleProgram(input: string): AssembledProgram {
     if (c === '-' || c === '+' || isDigit(c)) {
       const value = s.matchSignedInt();
       if (value === null) {
-        throw new Error(`Line ${line}: expected a number`);
+        s.fail('expected a number');
       }
       if (value >= 0 && value <= 0xff) {
         writeByte(line, value);
@@ -754,15 +768,14 @@ export function assembleProgram(input: string): AssembledProgram {
       continue;
     }
 
-    throw new Error(`Line ${line}: unexpected character '${c}'`);
+    s.fail(`unexpected character '${c}'`);
   }
 
-  if (deferred.size > 0) {
-    const names = Array.from(deferred.keys());
-    if (names.length === 1) {
-      throw new Error(`Undefined label: ${names[0]}`);
-    }
-    throw new Error(`Undefined labels: ${names.join(', ')}`);
+  // In a Map, the label used first comes first.
+  const [undefinedLabel] = deferred;
+  if (undefinedLabel) {
+    const [label, [firstUse]] = undefinedLabel;
+    throw new AssemblerError(firstUse!.line, `undefined label: ${label}`);
   }
 
   return { bytes, addrToLine, labels, instrAddrs };

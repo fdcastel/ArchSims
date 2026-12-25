@@ -1,3 +1,4 @@
+import { AssemblerError } from './error';
 import { RamsesAddressMode, RamsesInstruction, RamsesRegister } from '@/core/ramses';
 
 export interface AssembledProgram {
@@ -55,7 +56,13 @@ interface ScannerState {
 class Scanner {
   pos = 0;
   line = 1;
+  /** Where the current command starts. Its errors are for this line. */
+  commandLine = 1;
   constructor(public src: string) {}
+
+  fail(problem: string): never {
+    throw new AssemblerError(this.commandLine, problem);
+  }
 
   isAtEnd(): boolean {
     return this.pos >= this.src.length;
@@ -111,7 +118,7 @@ class Scanner {
     if (!number) return null;
     const value = Number(number[0]);
     if (value > 255) {
-      throw new Error(`Line ${this.line}: value out of range 0-255: ${number[0]}`);
+      this.fail(`value out of range 0-255: ${number[0]}`);
     }
     this.pos += number[0].length;
     return value;
@@ -128,12 +135,12 @@ function parseRegister(s: Scanner): number {
   s.skipSpacesAndComments();
   const ident = s.matchIdent();
   if (ident === null) {
-    throw new Error(`Line ${s.line}: expected a register`);
+    s.fail('expected a register');
   }
   const upper = ident.toUpperCase();
   const reg = REGISTERS[upper];
   if (reg === undefined) {
-    throw new Error(`Line ${s.line}: unknown register: ${ident}`);
+    s.fail(`unknown register: ${ident}`);
   }
   return reg;
 }
@@ -152,12 +159,12 @@ function parseOperand(s: Scanner): Operand {
     s.advance();
     label = s.matchIdent();
     if (label === null) {
-      throw new Error(`Line ${s.line}: expected a name after ':'`);
+      s.fail("expected a name after ':'");
     }
   } else {
     literal = s.matchUint8();
     if (literal === null) {
-      throw new Error(`Line ${s.line}: expected an operand`);
+      s.fail('expected an operand');
     }
   }
 
@@ -224,15 +231,16 @@ function assembleInstructionFromScanner(s: Scanner, ident: string): InstructionR
 }
 
 export function assembleInstruction(input: string): number[] {
-  const s = new Scanner(input);
+  const s: Scanner = new Scanner(input);
   s.skipSpacesAndComments();
+  s.commandLine = s.line;
   const ident = s.matchIdent();
   if (ident === null) {
-    throw new Error(`Line ${s.line}: expected an instruction`);
+    s.fail('expected an instruction');
   }
   const result = assembleInstructionFromScanner(s, ident);
   if (result === null) {
-    throw new Error(`Line ${s.line}: unknown instruction: ${ident}`);
+    s.fail(`unknown instruction: ${ident}`);
   }
   return result.bytes;
 }
@@ -241,10 +249,10 @@ export function assembleProgram(input: string): AssembledProgram {
   const bytes = new Uint8Array(256);
   const addrToLine = new Map<number, number>();
   const labels = new Map<string, number>();
-  const deferred = new Map<string, number[]>();
+  const deferred = new Map<string, Array<{ address: number; line: number }>>();
   const instrAddrs: number[] = [];
 
-  const s = new Scanner(input);
+  const s: Scanner = new Scanner(input);
   let address = 0;
 
   const writeByte = (line: number, value: number): void => {
@@ -257,20 +265,20 @@ export function assembleProgram(input: string): AssembledProgram {
     const known = labels.get(label);
     if (known !== undefined) return known;
     const list = deferred.get(label) ?? [];
-    list.push(fixupAddr);
+    list.push({ address: fixupAddr, line: s.commandLine });
     deferred.set(label, list);
     return 0;
   };
 
   const defineLabel = (name: string): void => {
     if (labels.has(name)) {
-      throw new Error(`Duplicate label: ${name}`);
+      s.fail(`duplicate label: ${name}`);
     }
     const value = address & 0xff;
     labels.set(name, value);
     const fixups = deferred.get(name);
     if (fixups) {
-      for (const a of fixups) bytes[a] = value;
+      for (const fixup of fixups) bytes[fixup.address] = value;
       deferred.delete(name);
     }
   };
@@ -280,13 +288,14 @@ export function assembleProgram(input: string): AssembledProgram {
     if (s.isAtEnd()) break;
 
     const line = s.line;
+    s.commandLine = line;
     const c = s.peek();
 
     if (c === '@') {
       s.advance();
       const a = s.matchUint8();
       if (a === null) {
-        throw new Error(`Line ${line}: expected an address after '@'`);
+        s.fail("expected an address after '@'");
       }
       address = a;
       continue;
@@ -296,7 +305,7 @@ export function assembleProgram(input: string): AssembledProgram {
       s.advance();
       const name = s.matchIdent();
       if (name === null) {
-        throw new Error(`Line ${line}: expected a name after ':'`);
+        s.fail("expected a name after ':'");
       }
       defineLabel(name);
       continue;
@@ -305,11 +314,11 @@ export function assembleProgram(input: string): AssembledProgram {
     if (isLetter(c)) {
       const ident = s.matchIdent();
       if (ident === null) {
-        throw new Error(`Line ${line}: expected a name`);
+        s.fail('expected a name');
       }
       const result = assembleInstructionFromScanner(s, ident);
       if (result === null) {
-        throw new Error(`Line ${line}: unknown instruction: ${ident}`);
+        s.fail(`unknown instruction: ${ident}`);
       }
       instrAddrs.push(address);
       const startAddr = address;
@@ -324,21 +333,20 @@ export function assembleProgram(input: string): AssembledProgram {
     if (isDigit(c)) {
       const value = s.matchUint8();
       if (value === null) {
-        throw new Error(`Line ${line}: expected a number`);
+        s.fail('expected a number');
       }
       writeByte(line, value);
       continue;
     }
 
-    throw new Error(`Line ${line}: unexpected character '${c}'`);
+    s.fail(`unexpected character '${c}'`);
   }
 
-  if (deferred.size > 0) {
-    const names = Array.from(deferred.keys());
-    if (names.length === 1) {
-      throw new Error(`Undefined label: ${names[0]}`);
-    }
-    throw new Error(`Undefined labels: ${names.join(', ')}`);
+  // In a Map, the label used first comes first.
+  const [undefinedLabel] = deferred;
+  if (undefinedLabel) {
+    const [label, [firstUse]] = undefinedLabel;
+    throw new AssemblerError(firstUse!.line, `undefined label: ${label}`);
   }
 
   return { bytes, addrToLine, labels, instrAddrs };

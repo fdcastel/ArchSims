@@ -88,5 +88,16 @@ type RamsesAssemblersTests() =
             AssembleProgram this.Cpu "LDR A :L1"
         Assert.That(System.Action test, 
             Throws.TypeOf<System.Exception>()
-                .With.Message.EqualTo("Label indefinido: L1"));
+                .With.Message.EqualTo("Linha 1: Label indefinido: L1"));
+
+    [<Test>]
+    member this.``RamsesAssembler: label errors tell the line``() =
+        let errors = [
+            "NOP\n:L1\nNOP\n:L1",                             "Linha 4: Label duplicado: L1"
+            "NOP\nLDR A :L1\nJMP :L1",                         "Linha 2: Label indefinido: L1"
+            "JMP :L1\nJMP :L2\n:L1\nJMP :L3\nJMP :L2",         "Linha 2: Label indefinido: L2" // The first one.
+        ]
+        for source, message in errors do
+            Assert.That(System.Action(fun () -> AssembleProgram this.Cpu source),
+                Throws.TypeOf<System.Exception>().With.Message.EqualTo(message), source)
 

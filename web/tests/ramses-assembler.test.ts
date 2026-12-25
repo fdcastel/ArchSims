@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AssemblerError } from '@/assemblers/error';
 import { assembleInstruction, assembleProgram } from '@/assemblers/ramses';
 import {
   RamsesAddressMode,
@@ -128,7 +129,24 @@ describe('ramses assembler parity', () => {
   });
 
   it('AssembleProgram fails with undeclared label', () => {
-    expect(() => assembleProgram('LDR A :L1')).toThrow(/Undefined label: L1/);
+    expect(() => assembleProgram('LDR A :L1')).toThrow('Line 1: undefined label: L1');
+  });
+
+  it('errors tell the line', () => {
+    const errors: Array<[source: string, line: number, message: string]> = [
+      ['NOP\n:L1\nNOP\n:L1', 4, 'duplicate label: L1'],
+      ['NOP\nLDR A :L1\nJMP :L1', 2, 'undefined label: L1'],
+      ['JMP :L1\nJMP :L2\n:L1\nJMP :L3\nJMP :L2', 2, 'undefined label: L2'], // the first one
+      ['NOP\nJMP\n\nHLT', 2, 'expected an operand'], // not the line of HLT
+      ['NOP\nLDR A #256', 2, 'value out of range 0-255: 256'],
+    ];
+    for (const [source, line, problem] of errors) {
+      expect(() => assembleProgram(source), source).toThrow(new AssemblerError(line, problem));
+    }
+    expect(new AssemblerError(4, 'duplicate label: L1')).toMatchObject({
+      line: 4,
+      message: 'Line 4: duplicate label: L1',
+    });
   });
 
   it('accepts hex numbers and rejects values over one byte', () => {
@@ -137,7 +155,7 @@ describe('ramses assembler parity', () => {
   });
 
   it('AssembleProgram fails with duplicate label', () => {
-    expect(() => assembleProgram(':L1\n:L1')).toThrow(/Duplicate label: L1/);
+    expect(() => assembleProgram(':L1\n:L1')).toThrow('Line 2: duplicate label: L1');
   });
 
   it('records per-byte source-line mapping and instruction addresses', () => {

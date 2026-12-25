@@ -131,7 +131,7 @@ Instructions are grouped by the high nibble of the first opcode byte. Within a g
 
 ### 3.2 Branch semantics
 
-All 14 conditional branches (`BNE`..`BLS`) plus the unconditional `BR` use a **signed 8-bit displacement**, giving a range of −128..+127 bytes from the *next* instruction. The assembler enforces this range and raises `Label inacessível a partir de um branch` when a forward/backward label is out of reach ([CesarAssembler.fs:252](../fs/ArchSims.Assemblers/CesarAssembler.fs#L252)).
+All 14 conditional branches (`BNE`..`BLS`) plus the unconditional `BR` use a **signed 8-bit displacement**, giving a range of −128..+127 bytes from the *next* instruction. The assembler enforces this range and raises `Linha N: Label inacessível a partir de um branch` when a forward/backward label is out of reach; `N` is the line of the branch ([CesarAssembler.fs:257](../fs/ArchSims.Assemblers/CesarAssembler.fs#L257)).
 
 Condition decoding (see [Cesar.fs:333-359](../fs/ArchSims.Core/Cesar.fs#L333-L359)):
 

@@ -184,7 +184,7 @@ Operand `op` is one of:
 | `:Label` | Direct    | `JMP :Loop`   |
 | `:Label,I`, `:Label,X`, `#:Label` | as above, with the label's address as `N` |
 
-Forward label references are resolved in a single deferred pass ([RamsesAssembler.fs:114](../fs/ArchSims.Assemblers/RamsesAssembler.fs#L114)). Duplicate or unresolved labels raise a Portuguese error message (`Label duplicado`, `Label indefinido`).
+Forward label references are resolved in a single deferred pass ([RamsesAssembler.fs:118](../fs/ArchSims.Assemblers/RamsesAssembler.fs#L118)). Duplicate or unresolved labels raise a Portuguese error message with the line (`Linha 4: Label duplicado: L1`, `Linha 2: Label indefinido: L1`). With several unresolved labels, the message is about the one used first.
 
 ### 6.4 Example — `BitShift.Ramses.txt`
 

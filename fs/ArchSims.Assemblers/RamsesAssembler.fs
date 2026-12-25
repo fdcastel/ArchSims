@@ -83,7 +83,7 @@ module RamsesAssembler =
                    (pLabel_       |>> (fun l -> Label l)) <|>
                    (pConstant_    |>> (fun c -> Constant c))
 
-    let pProgram = pSpacing >>. many1 pCommand .>> eof
+    let pProgram = pSpacing >>. many1 (getPosition .>>. pCommand |>> (fun (p, c) -> p.Line, c)) .>> eof
                             
     let EncodeInstruction instructionType getReferenceFunc =
         match instructionType with
@@ -103,10 +103,11 @@ module RamsesAssembler =
         | Success(result, _, _)   -> EncodeInstruction result (fun l _ -> 0uy)
         | Failure(errorMsg, _, _) -> failwith errorMsg
 
-    type DeferredAddress = byte * byte
+    type DeferredAddress = byte * byte * int64 // Label address, its relative position (offset) within the instruction, line
 
     let AssembleProgram cpu input =
         let mutable address = 0
+        let mutable line = 0L // Of the command to blame for an error.
         let labels = new Dictionary<string, byte>()
         let deferredLabels = new Dictionary<string, List<DeferredAddress>>()
 
@@ -115,7 +116,7 @@ module RamsesAssembler =
             | true, labelValue -> labelValue
             | _ ->
                 // Label reference used before its definition. Defer this address... (*)                
-                let newValue = (byte address, offset)
+                let newValue = (byte address, offset, line)
                 match deferredLabels.TryGetValue(label) with
                 | true, deferredValues -> deferredValues.Add(newValue)
                 | _ -> 
@@ -132,33 +133,36 @@ module RamsesAssembler =
                 match deferredLabels.TryGetValue(label) with
                 | true, deferredValues -> 
                     // (*) ...and fix it now, when we have the value
-                    for (a, o) in deferredValues do
+                    for (a, o, _) in deferredValues do
                         cpu.Memory.Data.[int a + int o] <- byte value
                     deferredLabels.Remove(label) |> ignore
                 | _ -> ()
 
-        let assembleCommand command = 
-            match command with
-            | CommandType.At a ->
-                address <- int a
+        let assembleCommand (commandLine, command) = 
+            line <- commandLine
+            try
+                match command with
+                | CommandType.At a ->
+                    address <- int a
 
-            | CommandType.Label l ->
-                setLabelAddress l (byte address)
+                | CommandType.Label l ->
+                    setLabelAddress l (byte address)
 
-            | CommandType.Constant c -> 
-                cpu.Memory.Data.[address] <- c
-                address <- address + 1
+                | CommandType.Constant c -> 
+                    cpu.Memory.Data.[address] <- c
+                    address <- address + 1
 
-            | CommandType.Assemble i -> 
-                let bytes = EncodeInstruction i getLabelAddress
-                MemoryLoad cpu.Memory address bytes
-                address <- address + bytes.Length
-            
+                | CommandType.Assemble i -> 
+                    let bytes = EncodeInstruction i getLabelAddress
+                    MemoryLoad cpu.Memory address bytes
+                    address <- address + bytes.Length
+            with Operators.Failure message -> failwithf "Linha %i: %s" line message
+
         match run pProgram input with
         | Success(commands, _, _) -> List.map assembleCommand commands |> ignore
         | Failure(errorMsg, _, _) -> failwith errorMsg
 
-        match deferredLabels.Count with
-        | 0 -> ()
-        | 1 -> failwithf "Label indefinido: %s" (Seq.head deferredLabels.Keys)
-        | _ -> failwithf "Labels indefinidos: %A" (Seq.toList deferredLabels.Keys)
+        if deferredLabels.Count > 0 then
+            let firstUse (l: List<DeferredAddress>) = let (_, _, line) = l.[0] in line
+            let first = deferredLabels |> Seq.minBy (fun d -> firstUse d.Value)
+            failwithf "Linha %i: Label indefinido: %s" (firstUse first.Value) first.Key
