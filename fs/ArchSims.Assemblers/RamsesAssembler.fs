@@ -27,8 +27,7 @@ module RamsesAssembler =
       
     let pRegister = stringCIReturn "A" Register.Ra <|> 
                     stringCIReturn "B" Register.Rb <|> 
-                    stringCIReturn "X" Register.Rx <|> 
-                    stringCIReturn "PC" Register.Pc 
+                    stringCIReturn "X" Register.Rx
 
     let pLabel = skipString ":" >>. many1Satisfy2 isLetter (fun c -> isLetter c || isDigit c)
 

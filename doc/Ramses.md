@@ -22,11 +22,12 @@ Source of truth for this document: [fs/ArchSims.Core/Ramses.fs](../fs/ArchSims.C
 | `RA`     | 8 bits | `00`                 | General-purpose                                       |
 | `RB`     | 8 bits | `01`                 | General-purpose                                       |
 | `RX`     | 8 bits | `10`                 | General-purpose; also used as index in `Indexed` mode |
-| `PC`     | 8 bits | `11`                 | Program Counter                                       |
+| `?`      | 8 bits | `11`                 | Hidden register (see below)                           |
+| `PC`     | 8 bits | —                    | Program Counter                                       |
 
-`PC` is addressable as a register field in the encoding, but every instruction that writes through the register field simply writes whichever register the two-bit code selects. Practical programs almost always use `RA`, `RB`, `RX`.
+Code `11` selects a fourth register, which the original simulator has but never shows. It loads, stores and calculates like the others, and the disassembler shows it as `?` (`LDR ? 78`). It has no name in the assembler, so only programs written as raw bytes can use it. `PC` is not a general register: only jumps change it.
 
-The assembler accepts these names: `A`, `B`, `X`, `PC` (case-insensitive).
+The assembler accepts these names: `A`, `B`, `X` (case-insensitive).
 
 ### 2.2 Instruction Register (IR)
 
@@ -166,7 +167,7 @@ Parser: FParsec-based, defined in [RamsesAssembler.fs](../fs/ArchSims.Assemblers
 
 ```
 NOP | HLT
-NOT r | NEG r | SHR r                        r ∈ {A, B, X, PC}
+NOT r | NEG r | SHR r                        r ∈ {A, B, X}
 JMP op | JN op | JZ op | JC op | JSR op
 STR r, op | LDR r, op | ADD r, op
 OR  r, op | AND r, op | SUB r, op

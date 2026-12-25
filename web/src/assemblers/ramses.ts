@@ -17,7 +17,6 @@ const REGISTERS: Record<string, number> = {
   A: RamsesRegister.Ra,
   B: RamsesRegister.Rb,
   X: RamsesRegister.Rx,
-  PC: RamsesRegister.Pc,
 };
 
 const SIMPLE_INSTRUCTIONS: Record<string, number> = {

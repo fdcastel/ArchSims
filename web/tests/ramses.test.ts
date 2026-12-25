@@ -73,6 +73,7 @@ describe.each([
       ra: 0,
       rb: 0,
       rx: 0,
+      hidden: 0,
       halted: false,
       negative: false,
       zero: true,
@@ -490,6 +491,21 @@ describe.each([
     });
   });
 
+  it('register code 3 is a hidden register, not the Program Counter', () => {
+    const { Ldr, Shr, Str } = RamsesInstruction;
+    const { Hidden } = RamsesRegister;
+    cpu.memory.data.set([Ldr | Hidden | RamsesAddressMode.Immediate, 0x91, Shr | Hidden]);
+    cpu.memory.data.set([Str | Hidden | RamsesAddressMode.Direct, 100], 3);
+    step(cpu);
+    expectState(cpu, { hidden: 0x91, programCounter: 2, negative: true, zero: false });
+    step(cpu);
+    expectState(cpu, { hidden: 0x48, programCounter: 3, negative: false, carry: true });
+    step(cpu);
+    expectState(cpu, { programCounter: 5, memoryAt: [[100, 0x48]], ra: 0, rb: 0, rx: 0 });
+    reset(cpu);
+    expectClean(cpu);
+  });
+
   it('HLT sets Halted flag', () => {
     cpu.memory.data[1] = RamsesInstruction.Hlt;
     step(cpu);
@@ -553,6 +569,13 @@ describe('ramses disassembler', () => {
       text: 'NOT X',
       size: 1,
     });
+    expect(ramsesDisassembleInstruction([RamsesInstruction.Not | RamsesRegister.Hidden])).toEqual({
+      text: 'NOT ?',
+      size: 1,
+    });
+    expect(
+      ramsesDisassembleInstruction([RamsesInstruction.Ldr | RamsesRegister.Hidden, 78]),
+    ).toEqual({ text: 'LDR ? 78', size: 2 });
 
     expect(
       ramsesDisassembleInstruction([RamsesInstruction.Jmp | RamsesAddressMode.Direct, 12]),

@@ -25,7 +25,8 @@ export const RamsesRegister = {
   Ra: 0x00,
   Rb: 0x04,
   Rx: 0x08,
-  Pc: 0x0c,
+  /** Not shown by the simulator, and with no name in the assembler. */
+  Hidden: 0x0c,
 } as const;
 
 export type RamsesRegister = (typeof RamsesRegister)[keyof typeof RamsesRegister];
@@ -59,6 +60,7 @@ export interface RamsesRegisters {
   ra: number;
   rb: number;
   rx: number;
+  hidden: number;
   programCounter: number;
   instructionRegister: RamsesInstructionRegister;
   flags: RamsesFlags;
@@ -74,6 +76,7 @@ export function createRamsesRegisters(): RamsesRegisters {
     ra: 0,
     rb: 0,
     rx: 0,
+    hidden: 0,
     programCounter: 0,
     instructionRegister: { opCode: 0, operandAddress: 0 },
     flags: { halted: false, negative: false, zero: true, carry: false },
@@ -84,6 +87,7 @@ export function ramsesRegistersReset(registers: RamsesRegisters): void {
   registers.ra = 0;
   registers.rb = 0;
   registers.rx = 0;
+  registers.hidden = 0;
   registers.programCounter = 0;
   registers.instructionRegister.opCode = 0;
   registers.instructionRegister.operandAddress = 0;
@@ -180,7 +184,7 @@ export function ramsesExecute(cpu: RamsesCpu): void {
       case RamsesRegister.Rx:
         return r.rx;
       default:
-        return r.programCounter;
+        return r.hidden;
     }
   };
 
@@ -197,7 +201,7 @@ export function ramsesExecute(cpu: RamsesCpu): void {
         r.rx = v;
         break;
       default:
-        r.programCounter = v;
+        r.hidden = v;
         break;
     }
     flags.zero = v === 0;
@@ -297,10 +301,8 @@ export function ramsesDisassembleInstruction(content: ArrayLike<number>): Disass
         return ' B';
       case RamsesRegister.Rx:
         return ' X';
-      case RamsesRegister.Pc:
-        return ' PC';
       default:
-        return ' ?';
+        return ' ?'; // The hidden register
     }
   };
 

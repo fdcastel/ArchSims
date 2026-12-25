@@ -70,6 +70,13 @@ describe('ramses assembler parity', () => {
     ]);
   });
 
+  it('the hidden register and the Program Counter have no name', () => {
+    for (const source of ['LDR PC 10', 'NOT PC']) {
+      expect(() => assembleInstruction(source), source).toThrowError('unknown register: PC');
+    }
+    expect(() => assembleInstruction('NOT ?')).toThrowError('expected a register');
+  });
+
   it('AssembleProgram works as expected', () => {
     const program = `
         LDR A 10

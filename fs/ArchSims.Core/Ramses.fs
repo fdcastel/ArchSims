@@ -28,7 +28,7 @@ module Ramses =
     | Ra = 0x00uy // 0000 0000
     | Rb = 0x04uy // 0000 0100
     | Rx = 0x08uy // 0000 1000
-    | Pc = 0x0Cuy // 0000 1100
+    | Hidden = 0x0Cuy // 0000 1100. Not shown by the simulator, and with no name in the assembler.
 
     type AddressMode =
     | Direct    = 0x00uy // 0000 0000
@@ -56,6 +56,7 @@ module Ramses =
         mutable Ra: byte
         mutable Rb: byte
         mutable Rx: byte
+        mutable Hidden: byte
         mutable ProgramCounter: byte
         InstructionRegister: InstructionRegister
         Flags: Flags
@@ -65,6 +66,7 @@ module Ramses =
         Ra = 0uy
         Rb = 0uy
         Rx = 0uy
+        Hidden = 0uy
         ProgramCounter = 0uy
         InstructionRegister = { OpCode = 0uy; OperandAddress = 0uy }
         Flags = { Halted = false; Negative = false; Zero = true; Carry = false }
@@ -74,6 +76,7 @@ module Ramses =
         registers.Ra <- 0uy
         registers.Rb <- 0uy
         registers.Rx <- 0uy
+        registers.Hidden <- 0uy
         registers.ProgramCounter <- 0uy
         registers.InstructionRegister.OpCode <- 0uy
         registers.InstructionRegister.OperandAddress <- 0uy            
@@ -140,14 +143,14 @@ module Ramses =
             | Register.Ra -> cpu.Registers.Ra
             | Register.Rb -> cpu.Registers.Rb
             | Register.Rx -> cpu.Registers.Rx
-            | _ -> cpu.Registers.ProgramCounter
+            | _ -> cpu.Registers.Hidden
 
         let writeRegister value = 
             match register with
             | Register.Ra -> cpu.Registers.Ra <- value
             | Register.Rb -> cpu.Registers.Rb <- value
             | Register.Rx -> cpu.Registers.Rx <- value
-            | _ -> cpu.Registers.ProgramCounter <- value
+            | _ -> cpu.Registers.Hidden <- value
             cpu.Registers.Flags.Zero <- value = 0uy
             cpu.Registers.Flags.Negative <- value > 0x7Fuy
 
@@ -227,8 +230,7 @@ module Ramses =
                 | Register.Ra -> " A"
                 | Register.Rb -> " B"
                 | Register.Rx -> " X"
-                | Register.Pc -> " PC"
-                | _ -> " ?"                      // Invalid register       
+                | _ -> " ?" // The hidden register
 
             let operand() =
                 let value = match tail with

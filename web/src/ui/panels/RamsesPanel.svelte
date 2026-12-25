@@ -31,7 +31,7 @@
     [RamsesRegister.Ra]: 'RA',
     [RamsesRegister.Rb]: 'RB',
     [RamsesRegister.Rx]: 'RX',
-    [RamsesRegister.Pc]: 'PC',
+    [RamsesRegister.Hidden]: '?',
   };
   const MODE_NAMES: Record<number, string> = {
     [RamsesAddressMode.Direct]: 'DIRECT',

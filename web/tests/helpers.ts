@@ -27,6 +27,7 @@ export interface RamsesExpect {
   ra?: number;
   rb?: number;
   rx?: number;
+  hidden?: number;
   programCounter?: number;
   memoryReads?: number;
   memoryWrites?: number;
@@ -88,6 +89,7 @@ export const expectRamsesState = (cpu: RamsesCpu, e: RamsesExpect): void => {
   if (e.ra !== undefined) expect(cpu.registers.ra).toBe(e.ra);
   if (e.rb !== undefined) expect(cpu.registers.rb).toBe(e.rb);
   if (e.rx !== undefined) expect(cpu.registers.rx).toBe(e.rx);
+  if (e.hidden !== undefined) expect(cpu.registers.hidden).toBe(e.hidden);
   if (e.programCounter !== undefined) expect(cpu.registers.programCounter).toBe(e.programCounter);
   if (e.memoryReads !== undefined) expect(cpu.memory.readCount).toBe(e.memoryReads);
   if (e.memoryWrites !== undefined) expect(cpu.memory.writeCount).toBe(e.memoryWrites);

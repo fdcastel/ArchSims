@@ -13,6 +13,7 @@ type RamsesEmulatorState =
     | Ra of byte
     | Rb of byte
     | Rx of byte
+    | Hidden of byte
     | ProgramCounter of byte
     | MemoryReads of int
     | MemoryWrites of int
@@ -58,6 +59,7 @@ type RamsesEmulatorTests() =
             | Ra ra -> cpu.Registers.Ra |>== ra
             | Rb rb -> cpu.Registers.Rb |>== rb
             | Rx rx -> cpu.Registers.Rx |>== rx
+            | Hidden h -> cpu.Registers.Hidden |>== h
             | ProgramCounter pc -> cpu.Registers.ProgramCounter |>== pc
             | MemoryReads reads -> () // Ignore
             | MemoryWrites writes -> () // Ignore
@@ -70,7 +72,7 @@ type RamsesEmulatorTests() =
         assertEmulatorOutputIsConsistent()
 
     let assertCpuStateIsClean() =
-        assertRamsesState [ProgramCounter 0uy; Ra 0uy; Rb 0uy; Rx 0uy; 
+        assertRamsesState [ProgramCounter 0uy; Ra 0uy; Rb 0uy; Rx 0uy; Hidden 0uy;
             FlagsHalted false; FlagsNegative false; FlagsZero true; FlagsCarry false; 
             MemoryReads 0; MemoryWrites 0]
         cpu.Registers.InstructionRegister.OpCode |>== 0uy
@@ -334,6 +336,22 @@ type RamsesEmulatorTests() =
         cpu.Memory.Data.[2] <- byte Instruction.Shr
         Step cpu
         assertRamsesState [Ra 10uy; ProgramCounter 3uy; MemoryReads 3; FlagsNegative false; FlagsZero false; FlagsCarry true]
+
+    [<Test>]
+    member this.``RamsesEmulator: register code 3 is a hidden register, not the Program Counter``() =
+        cpu.Memory.Data.[0] <- byte Instruction.Ldr ||| byte Register.Hidden ||| byte AddressMode.Immediate
+        cpu.Memory.Data.[1] <- 0x91uy
+        cpu.Memory.Data.[2] <- byte Instruction.Shr ||| byte Register.Hidden
+        cpu.Memory.Data.[3] <- byte Instruction.Str ||| byte Register.Hidden ||| byte AddressMode.Direct
+        cpu.Memory.Data.[4] <- 100uy
+        Step cpu
+        assertRamsesState [Hidden 0x91uy; ProgramCounter 2uy; FlagsNegative true; FlagsZero false]
+        Step cpu
+        assertRamsesState [Hidden 0x48uy; ProgramCounter 3uy; FlagsNegative false; FlagsCarry true]
+        Step cpu
+        assertRamsesState [ProgramCounter 5uy; MemoryAt (100, 0x48uy); Ra 0uy; Rb 0uy; Rx 0uy]
+        Reset cpu
+        assertCpuStateIsClean()
 
     [<Test>]
     member this.``RamsesEmulator: HLT sets Halted flag``() =

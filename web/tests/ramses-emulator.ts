@@ -25,6 +25,7 @@ const ADDRESS = {
   negative: 271,
   zero: 273,
   carry: 275,
+  hidden: 277,
 };
 const PROC_STEP = 300;
 const PROC_RESET = 500;
@@ -61,7 +62,7 @@ export function createRamsesEmulator(): RamsesEmulator {
     });
   }
 
-  const registers = Object.assign(bytes('ra', 'rb', 'rx', 'programCounter'), {
+  const registers = Object.assign(bytes('ra', 'rb', 'rx', 'hidden', 'programCounter'), {
     instructionRegister: bytes('opCode', 'operandAddress'),
     flags,
   });

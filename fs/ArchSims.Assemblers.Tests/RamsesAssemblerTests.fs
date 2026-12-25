@@ -38,6 +38,11 @@ type RamsesAssemblersTests() =
         AssembleInstruction "LDR X #255" |>== [byte Instruction.Ldr ||| byte Register.Rx ||| byte AddressMode.Immediate; 255uy]
 
     [<Test>]
+    member this.``RamsesAssembler: the hidden register and the Program Counter have no name``() =
+        for source in ["LDR PC 10"; "NOT PC"; "NOT ?"] do
+            Assert.That((fun () -> AssembleInstruction source |> ignore), Throws.TypeOf<System.Exception>(), source)
+
+    [<Test>]
     member this.``RamsesAssembler: AssembleProgram works as expected``() =
         let program = """
             LDR A 10

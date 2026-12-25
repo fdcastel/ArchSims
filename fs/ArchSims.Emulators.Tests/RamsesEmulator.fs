@@ -14,6 +14,7 @@ module RamsesEmulator =
     let memRb         = 258us + 1us
     let memRx         = 260us + 1us
     let memPc         = 262us + 1us
+    let memHidden     = 276us + 1us
     
     let memIrOpCode   = 264us + 1us
     let memIrOperand  = 266us + 1us
@@ -74,6 +75,10 @@ module RamsesEmulator =
         member this.Rx
            with get() = cpu.Memory.Data.[int memRx]
            and set value = cpu.Memory.Data.[int memRx] <- value
+
+        member this.Hidden
+           with get() = cpu.Memory.Data.[int memHidden]
+           and set value = cpu.Memory.Data.[int memHidden] <- value
 
         member this.ProgramCounter
            with get() = cpu.Memory.Data.[int memPc]
