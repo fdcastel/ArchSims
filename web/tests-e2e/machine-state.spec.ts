@@ -141,14 +141,25 @@ test('Cesar hides the addressing arrow when its cells are on another page', asyn
   await expect(page.locator('.amo')).not.toHaveClass(/visible/);
 });
 
-test('SOB note reports the register after the decrement', async ({ page }) => {
+test('the register that counts a SOB loop tells how many passes are left', async ({ page }) => {
   await openMachine(page, 'cesar');
-  await openDrawer(page);
-  await loadMemFile(page, 'C16', { 0: 0x82, 1: 0x01, 2: 0x82, 3: 0x01, 4: 0x51, 5: 0x02 }); // INC R1; INC R1; SOB R1, 2
-  await closeDrawer(page);
-  for (let i = 0; i < 3; i++) await step(page).click();
-  await expect(register(page, 'R1')).toHaveText('0001');
-  await expect(page.locator('.note')).toContainText('decremented R1 to 1.');
+  // MOV #2, R1; INC R2; SOB R1, 4; HLT
+  const program = [0x93, 0xc1, 0x00, 0x02, 0x82, 0x02, 0x51, 0x04, 0xf0];
+  await loadMemFile(page, 'C16', program);
+  const hint = page.locator('.reg-tile', { hasText: /^R1/ }).locator('.reg-hint');
+  await expect(hint).toHaveCount(0);
+  const top = () => step(page).evaluate((e) => e.getBoundingClientRect().top + scrollY);
+  const before = await top();
+  for (const left of [2, 2, 1, 1]) {
+    await step(page).click();
+    await expect(hint).toHaveText(`loop · ${left} left`);
+  }
+  expect(await top(), 'the button stays in its place').toBe(before);
+  await step(page).click();
+  await expect(hint).toHaveCount(0);
+
+  await loadMemFile(page, 'C16', [0x82, 0x02, 0x51, 0x04, 0xf0]); // R1 is 0: a classic mistake
+  await expect(hint).toHaveText('loop · 65536 left');
 });
 
 test('Cesar shows the offset of a SOB as signed', async ({ page }) => {

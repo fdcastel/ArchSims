@@ -20,6 +20,7 @@
   import StackPanel from './StackPanel.svelte';
   import { fmtBin8, fmtHex2, fmtHex4 } from './format';
   import { createMachine } from './machine.svelte';
+  import { sobLoopRegisters } from './sob-loops';
   import type { BitGroup, FlagSpec, OperandRow } from './types';
 
   const machine = createMachine({
@@ -228,6 +229,10 @@
     return active;
   });
   const REGISTER_HINTS: Record<number, string> = { 6: 'SP', 7: 'PC' };
+
+  const loopRegisters = $derived(sobLoopRegisters(view.bytes, pc));
+  /** The passes left in a SOB loop, with the current one: 0 - 1 is not 0, so 0 is the most. */
+  const passesLeft = (value: number): string => `loop · ${value || 65536} left`;
 </script>
 
 <MachinePanel
@@ -256,19 +261,10 @@
           {value}
           width={16}
           active={activeRegs.has(i)}
-          hint={REGISTER_HINTS[i] ?? ''}
+          hint={loopRegisters.has(i) ? passesLeft(value) : (REGISTER_HINTS[i] ?? '')}
         />
       {/each}
     </div>
-  {/snippet}
-  {#snippet belowFlags()}
-    {#if isSob}
-      {const register = $derived(firstOp & CesarRegisterMask)}
-      <div class="note">
-        <span class="note-key">SOB</span> decremented R{register} to <b>{r[register]}</b>. It
-        branches while the result is not zero.
-      </div>
-    {/if}
   {/snippet}
   {#snippet aboveMemory()}
     <div class="mem-head-extra">

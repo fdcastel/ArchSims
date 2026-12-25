@@ -54,7 +54,7 @@ export async function runToHalt(page: Page): Promise<void> {
 export async function loadMemFile(
   page: Page,
   signature: 'NDR' | 'RMS' | 'C16',
-  bytes: Record<number, number>,
+  bytes: Record<number, number> | number[],
 ): Promise<void> {
   const file = Buffer.alloc(4 + (signature === 'C16' ? 65536 : 256));
   file[0] = 0x03;
