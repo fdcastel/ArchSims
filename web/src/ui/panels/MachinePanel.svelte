@@ -19,6 +19,8 @@
     serial: string;
     /** Width of the disassembly column. */
     rightColumn: string;
+    /** Height of the disassembly and source lists, which scroll. */
+    listHeight?: string;
     flags: FlagSpec[];
     flagsTitle?: string;
     groups: BitGroup[];
@@ -46,6 +48,7 @@
     sub,
     serial,
     rightColumn,
+    listHeight = '340px',
     flags,
     flagsTitle,
     groups,
@@ -74,7 +77,7 @@
 </script>
 
 <Chassis {machine} {title} {sub} {serial}>
-  <div class="panel-grid" style:--right-column={rightColumn}>
+  <div class="panel-grid" style:--right-column={rightColumn} style:--list-height={listHeight}>
     <section class="col">
       {@render registers()}
       <FlagBank {flags} title={flagsTitle} />
@@ -155,7 +158,7 @@
   .col {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     min-width: 0;
   }
   .col :global(.tiles) {

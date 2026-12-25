@@ -38,11 +38,13 @@
 
   .seg-xl {
     font-size: 42px;
+    line-height: 1;
     font-weight: 600;
     letter-spacing: 0.12em;
   }
   .seg-md {
     font-size: 18px;
+    line-height: 1;
     font-weight: 500;
   }
   .seg-sm {

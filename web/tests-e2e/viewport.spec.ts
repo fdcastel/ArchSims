@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openMachine, step } from './helpers';
 
 // Regression guard. Every page at phone / tablet / desktop
 // widths must render without creating a horizontal scrollbar, and without
@@ -35,24 +36,27 @@ for (const vp of viewports) {
   });
 }
 
-// The "one-screen rule". doc/Neander.md:177 states it outright
-// ("scrolling defeats the teaching purpose of Neander") and doc/Ramses.md:240
-// repeats it for Ramses. Ahmes and Cesar carry no such requirement, and Cesar's
-// memory-mapped I/O panels make it impractical.
-//
-// Neander complies today at 1440x900; this pins it so a future panel addition
-// can't quietly break it. Ramses is at 1003px and needs the deferred layout
-// rework to comply — tracked in issue #3, not asserted here.
-test('neander fits on one screen at 1440x900 (one-screen rule)', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/neander', { waitUntil: 'networkidle' });
+// The "one-screen rule": the UI suggestions in doc/Neander.md ("scrolling
+// defeats the teaching purpose of Neander") and doc/Ramses.md ask for it. Ahmes
+// and Cesar carry no such requirement, and Cesar's memory-mapped I/O panels
+// make it impractical.
+for (const machine of ['neander', 'ramses'] as const) {
+  test(`${machine} fits on one screen at 1440x900 (one-screen rule)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openMachine(page, machine);
+    await page.evaluate(() => document.fonts.ready);
 
-  const { scrollH, innerH } = await page.evaluate(() => ({
-    scrollH: document.documentElement.scrollHeight,
-    innerH: window.innerHeight,
-  }));
-  expect(
-    scrollH,
-    `Neander must not scroll vertically: content ${scrollH}px in a ${innerH}px viewport`,
-  ).toBeLessThanOrEqual(innerH + 1);
-});
+    // Before the first instruction, and after a few of them.
+    for (let i = 0; i < 4; i++) {
+      const { scrollH, innerH } = await page.evaluate(() => ({
+        scrollH: document.documentElement.scrollHeight,
+        innerH: window.innerHeight,
+      }));
+      expect(
+        scrollH,
+        `${machine} must not scroll: content ${scrollH}px in a ${innerH}px viewport`,
+      ).toBeLessThanOrEqual(innerH);
+      await step(page).click();
+    }
+  });
+}

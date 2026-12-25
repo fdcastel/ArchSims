@@ -78,10 +78,10 @@
     background: var(--chassis-2);
     border: 1px solid var(--chassis-edge);
     border-radius: 6px;
-    padding: 10px 12px;
+    padding: 8px 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
   }
   .ir-head {
     display: flex;
@@ -100,7 +100,6 @@
     display: flex;
     align-items: flex-end;
     gap: 6px;
-    min-height: 64px;
   }
   .ir-group {
     display: flex;

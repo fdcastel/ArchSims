@@ -85,7 +85,7 @@
     gap: 1px;
     font-size: 11px;
     margin-top: 6px;
-    max-height: 340px;
+    max-height: var(--list-height);
     overflow-y: auto;
   }
   .disasm-row {

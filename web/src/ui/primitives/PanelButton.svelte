@@ -37,7 +37,7 @@
 <style>
   .panel-btn {
     position: relative;
-    padding: 12px 8px;
+    padding: 8px 8px;
     border: 1px solid var(--chassis-edge);
     border-radius: 6px;
     background: linear-gradient(180deg, #3a342c, #1a1713);

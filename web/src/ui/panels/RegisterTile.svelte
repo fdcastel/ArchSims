@@ -57,7 +57,7 @@
     background: var(--chassis-2);
     border: 1px solid var(--chassis-edge);
     border-radius: 6px;
-    padding: 10px 12px;
+    padding: 8px 12px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     transition: border-color 160ms ease;
     /* `min-width: 0` lets the tile shrink inside its grid track. Don't add

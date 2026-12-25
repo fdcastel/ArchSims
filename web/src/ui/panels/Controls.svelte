@@ -74,7 +74,7 @@
     background: var(--chassis-2);
     border: 1px solid var(--chassis-edge);
     border-radius: 6px;
-    padding: 10px 12px;
+    padding: 8px 12px;
   }
   .ctrl-grid {
     display: grid;
@@ -83,7 +83,7 @@
     margin-top: 6px;
   }
   .ctrl-speed {
-    margin-top: 12px;
+    margin-top: 8px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -116,7 +116,7 @@
   .ctrl-counters {
     display: flex;
     justify-content: space-between;
-    margin-top: 12px;
+    margin-top: 8px;
     gap: 8px;
     flex-wrap: wrap;
   }

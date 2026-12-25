@@ -25,7 +25,7 @@
     background: var(--chassis-2);
     border: 1px solid var(--chassis-edge);
     border-radius: 6px;
-    padding: 10px 12px;
+    padding: 8px 12px;
   }
   .flag-row {
     display: flex;

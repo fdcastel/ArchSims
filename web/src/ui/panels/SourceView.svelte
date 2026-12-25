@@ -87,7 +87,7 @@
     padding: 10px 12px;
   }
   .src-list {
-    max-height: 340px;
+    max-height: var(--list-height);
     overflow-y: auto;
     font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
     font-size: 11px;

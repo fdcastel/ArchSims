@@ -112,6 +112,7 @@
   sub="8-BIT · THREE REGS · 4 ADDRESSING MODES"
   serial="SN-0117 / AP-1985"
   rightColumn="20rem"
+  listHeight="280px"
   {flags}
   {groups}
   {operands}
