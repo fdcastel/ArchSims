@@ -4,9 +4,9 @@ Simulators for use in computer architecture classes.
 
 ## Overview
 
-This project is a [_clean room_](https://en.wikipedia.org/wiki/Clean_room_design) implementation of the [hypothetical machines](https://pt.wikipedia.org/wiki/M%C3%A1quinas_hipot%C3%A9ticas_da_Universidade_Federal_do_Rio_Grande_do_Sul) used in computer architecture classes at the [Institute of Informatics](http://www.inf.ufrgs.br) of Universidade Federal do Rio Grande do Sul.
+This project is a new implementation of the [hypothetical machines](https://pt.wikipedia.org/wiki/M%C3%A1quinas_hipot%C3%A9ticas_da_Universidade_Federal_do_Rio_Grande_do_Sul) used in computer architecture classes at the [Institute of Informatics](http://www.inf.ufrgs.br) of Universidade Federal do Rio Grande do Sul.
 
-The goal is to faithfully recreate the [instruction set architecture](https://en.wikipedia.org/wiki/Instruction_set_architecture) of each machine. Every implementation is backed by an extensive test suite and follows the original specifications provided by professors Raul Fernando Weber and Taisy Silva Weber.
+The goal is to faithfully recreate the [instruction set architecture](https://en.wikipedia.org/wiki/Instruction_set_architecture) of each machine. Every implementation is backed by an extensive test suite and follows the original specifications provided by professors Raul Fernando Weber and Taisy Silva Weber. The tests also replay more than 12,000 cases recorded from the original simulators, whose source code is preserved in [legacy/](legacy/).
 
 The four machines form a progression of increasing complexity:
 
@@ -114,7 +114,7 @@ Share cards are generated from the real front panels rather than drawn by hand, 
 
 [MIT](LICENSE) — free to fork, modify, and use in your own courses.
 
-The simulated architectures themselves are the work of professors Raul Fernando Weber and Taisy Silva Weber at UFRGS; this is an independent clean-room implementation of their published specifications, not a derivative of any original source.
+The simulated architectures themselves are the work of professors Raul Fernando Weber and Taisy Silva Weber at UFRGS; this is an independent implementation. The original simulators in [legacy/](legacy/) are kept for the record and to test against, and none of their code is part of ArchSims.
 
 ## Special thanks
 

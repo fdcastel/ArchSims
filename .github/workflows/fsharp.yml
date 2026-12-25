@@ -9,12 +9,14 @@ on:
   pull_request:
     paths:
       - 'fs/**'
+      - 'oracle/vectors/**'
       - '*.sln'
       - '.github/workflows/fsharp.yml'
   push:
     branches: [master, web]
     paths:
       - 'fs/**'
+      - 'oracle/vectors/**'
       - '*.sln'
       - '.github/workflows/fsharp.yml'
 

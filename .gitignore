@@ -28,3 +28,6 @@ web/blob-report
 
 # Claude Code machine-local settings (permissions allowlist etc.)
 .claude/settings.local.json
+
+# Free Pascal output of oracle/generate.mjs
+oracle/build

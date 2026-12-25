@@ -10,6 +10,7 @@
     <EmbeddedResource Include="RamsesEmulator.Cesar.txt" />
     <Compile Include="RamsesEmulator.fs" />
     <Compile Include="RamsesEmulatorTests.fs" />
+    <Compile Include="RamsesEmulatorOriginalTests.fs" />
   </ItemGroup>
 
   <ItemGroup />

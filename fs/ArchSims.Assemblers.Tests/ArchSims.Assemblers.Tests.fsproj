@@ -9,6 +9,7 @@
   <ItemGroup>
     <Compile Include="RamsesAssemblerTests.fs" />
     <Compile Include="CesarAssemblerTests.fs" />
+    <Compile Include="OriginalAssemblerTests.fs" />
   </ItemGroup>
 
   <ItemGroup>
