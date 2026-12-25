@@ -35,7 +35,7 @@ All registers are zero after reset. The 16-bit word is stored in memory **big-en
 | `Negative` | 0b1000   | Result's top bit (result > 0x7FFF)                   |
 | `Zero`     | 0b0100   | Result = 0                                           |
 | `Overflow` | 0b0010   | Signed arithmetic overflow                           |
-| `Carry`    | 0b0001   | Unsigned arithmetic overflow (for `SUB`/`CMP`, "no borrow") |
+| `Carry`    | 0b0001   | Unsigned arithmetic overflow (for `SUB`/`CMP`/`DEC`/`NEG`, borrow; `SBC` is the exception, see §3.6) |
 
 Also: `Halted` — set by `HLT`, cleared by every subsequent instruction (see §5.5). The initial state has `Z = true`, all others `false`.
 
@@ -43,7 +43,7 @@ Also: `Halted` — set by `HLT`, cleared by every subsequent instruction (see §
 
 ### 2.3 Instruction Register (IR)
 
-Unlike Ramses, the Cesar IR stores the *entire* encoded instruction, including any extra bytes consumed during decoding of addressing modes against `R7` (immediate operands, absolute addresses, indexing offsets). It is a `byte array` of length 1..6.
+Unlike Ramses, the Cesar IR stores the *entire* encoded instruction, including any extra bytes consumed during decoding of addressing modes against `R7` (immediate operands, absolute addresses, indexing offsets). It is a `byte array` of length 1..6. One exception: for an immediate operand (`(R7)+`) the two extra bytes hold the **address** of the immediate word, not its value.
 
 It also stores the decoded `SourceOperand` and `TargetOperand` as an `Operand` union:
 
@@ -70,7 +70,7 @@ Addresses < 0xFFDA: reads and writes are 16-bit word operations (the low address
 
 UI implication: the display area is 36 bytes of ASCII; drawing them as a fixed 36-character strip (or 6×6 / 4×9 grid) gives you a working "screen" that Cesar programs can print to with a single `MOV`. The keyboard pair at 0xFFDA is the conventional place to pipe a typed character into the simulator.
 
-`R6` (stack pointer) is initialized to 0 after reset, which means the first `JSR` decrements it to 0xFFFE — already inside the memory-mapped area on the byte side of 0xFFDA only if you push very deep. Real programs normally start with `MOV #something, R6` to set the stack.
+`R6` (stack pointer) is initialized to 0 after reset, which means the first `JSR` decrements it to 0xFFFE and pushes the link register over the last two bytes of the display area. Real programs normally start with `MOV #something, R6` to set the stack.
 
 ## 3. Instruction Set
 
@@ -93,7 +93,7 @@ Instructions are grouped by the high nibble of the first opcode byte. Within a g
 
 ### 3.1 Encoding
 
-- **No-operand** (`NOP`, `RTS`, `HLT`): one byte. `RTS` embeds a register number in its low three bits (the register that will receive the return address).
+- **No-operand** (`NOP`, `RTS`, `HLT`): one byte. `RTS` embeds a register number in its low three bits (the link register, which holds the return address).
 - **Flag ops** (`CCC`, `SCC`): one byte; the low four bits are a flag mask.
 - **Branches**: two bytes. Byte 0 = opcode, byte 1 = 8-bit signed displacement relative to the address *after* the branch.
 - **`SOB`**: two bytes. Low three bits of byte 0 select the register; byte 1 = 8-bit **positive** displacement (always subtracts, i.e. branches backward).
@@ -115,7 +115,7 @@ Instructions are grouped by the high nibble of the first opcode byte. Within a g
 
 ### 3.2 Branch semantics
 
-All 15 conditional branches (`BNE`..`BLS`) plus the unconditional `BR` use a **signed 8-bit displacement**, giving a range of −128..+127 bytes from the *next* instruction. The assembler enforces this range and raises `Label inacessível a partir de um branch` when a forward/backward label is out of reach ([CesarAssembler.fs:252](../fs/ArchSims.Assemblers/CesarAssembler.fs#L252)).
+All 14 conditional branches (`BNE`..`BLS`) plus the unconditional `BR` use a **signed 8-bit displacement**, giving a range of −128..+127 bytes from the *next* instruction. The assembler enforces this range and raises `Label inacessível a partir de um branch` when a forward/backward label is out of reach ([CesarAssembler.fs:252](../fs/ArchSims.Assemblers/CesarAssembler.fs#L252)).
 
 Condition decoding (see [Cesar.fs:333-359](../fs/ArchSims.Core/Cesar.fs#L333-L359)):
 
@@ -162,19 +162,21 @@ The idiom is `JSR R7, :Sub` paired with `RTS R7` — the link register doubles a
 | `CLR`    | `dst ← 0` (without reading it first)      | `C=0`, `V=0`            |
 | `NOT`    | `dst ← ~dst`                              | `C=1`, `V=0`            |
 | `INC`    | `dst ← dst + 1`                           | `C` on wrap-around, `V` on signed overflow |
-| `DEC`    | `dst ← dst − 1`                           | `C=1` iff no borrow, `V` on signed overflow |
+| `DEC`    | `dst ← dst − 1`                           | `C=1` iff borrow (dst was 0), `V` on signed overflow |
 | `NEG`    | `dst ← −dst`                              | `C=1` unless dst was 0, `V` for 0x8000 |
 | `TST`    | reads `dst`, writes nothing               | `C=0`, `V=0`            |
 | `ROR`/`ROL` | 17-bit rotate through `C`              | `V ← C XOR N` (post-op) |
-| `ASR`/`ASL` | Arithmetic shift right/left            | `V ← C XOR N` (post-op); `N` flipped (sign-preserve heuristic) |
+| `ASR`/`ASL` | Arithmetic shift right/left            | `C` ← bit shifted out; `V ← NOT (C XOR N)` (post-op), the opposite of `ROR`/`ROL` |
 | `ADC`    | `dst ← dst + C`                           | standard add            |
-| `SBC`    | `dst ← dst − 1 + C` (subtract with inverted carry) | standard subtract   |
+| `SBC`    | `dst ← dst − C`                           | `C=0` iff borrow (C was 1 and dst was 0), the opposite of `SUB`/`DEC`; `V` on signed overflow |
+
+This table describes what the code does today. Whether `V` for `ASR`/`ASL` and `C` for `SBC` are right is an open question: see [issue #1](https://github.com/fdcastel/ArchSims/issues/1).
 
 Note: `CLR` and `TST` are carefully special-cased — `CLR` does not read the operand first, `TST` does not write the result back. UIs should reflect that: `CLR` reads 0 memory words for the operand, `TST` reads but doesn't mark the cell as "written".
 
 ### 3.7 Two-operand ALU group (`MOV`, `ADD`, `SUB`, `CMP`, `AND`, `OR`)
 
-All read both operands (except `MOV`, which does not read the target), compute a result, and write it back to the target (except `CMP`, which does not write). They all update `N` and `Z`; `ADD`/`SUB`/`CMP` also update `V` and `C` via the shared `aluAdd` helper; `MOV`/`AND`/`OR` explicitly zero `V`. `SUB` and `CMP` invert carry after the add-of-complement trick so that `C=1` corresponds to "no borrow".
+All read both operands (except `MOV`, which does not read the target), compute a result, and write it back to the target (except `CMP`, which does not write). They all update `N` and `Z`; `ADD`/`SUB`/`CMP` also update `V` and `C` via the shared `aluAdd` helper; `MOV`/`AND`/`OR` explicitly zero `V`. `SUB` computes `dst − src`, while `CMP` computes `src − dst`. Both invert carry after the add-of-complement trick so that `C=1` corresponds to a borrow.
 
 ## 4. Addressing Modes
 
@@ -239,7 +241,7 @@ The parser ([CesarAssembler.fs:64-74](../fs/ArchSims.Assemblers/CesarAssembler.f
 3. If it takes operand bytes, read the second byte, append to IR, decode addressing-mode fields.
 4. For two-operand instructions, decode and evaluate the **source** operand first (which may consume extra PC-stream bytes for `R7`-relative modes).
 5. Decode and evaluate the **target** operand.
-6. Append any extra PC-stream bytes consumed to the IR so that the disassembler and UI can render the full instruction.
+6. Append any extra PC-stream bytes consumed (for immediates, the address of the word; see §2.3) to the IR so that the disassembler and UI can render the full instruction.
 
 Operand evaluation at fetch time is an important choice: side effects like `R7 ← R7 + 2` happen **during** fetch, not execute. This matters if a UI wants to show "before fetch / after fetch / after execute" states distinctly.
 
@@ -255,7 +257,7 @@ All arithmetic goes through `aluAdd a b carryIn`:
 - computes signed overflow `V` using the usual "same signs in, different sign out" rule,
 - returns the 16-bit result.
 
-`SUB` and `CMP` feed `~source + 1` through `aluAdd` with carry in and then invert the carry so `C=1` means "no borrow".
+`SUB` feeds `~source` and `CMP` feeds `~target` through `aluAdd` with carry in set, and then both invert the carry so `C=1` means a borrow.
 
 ### 5.4 Stack and subroutines
 
@@ -298,7 +300,7 @@ AND src, dst | OR  src, dst
 
 Parsing is case-insensitive for mnemonics and register names; labels and comments follow the same rules as Ramses.
 
-Negative numbers are accepted everywhere (`pint32`), but constants outside 0..255 are emitted as full words. Example: `-1` as a one-operand target in a `MOV` becomes the 16-bit word `0xFFFF`.
+Negative numbers are accepted in operands and data constants (but not in `@N`), but constants outside 0..255 are emitted as full words. Example: `-1` as a one-operand target in a `MOV` becomes the 16-bit word `0xFFFF`.
 
 ### 6.3 Example — `BitShift.Cesar.txt`
 
@@ -331,7 +333,7 @@ ArchSims.CmdLine.exe BitShift.Cesar.txt -Cpu Cesar -Mode Interactive -Output Hex
 Decimal output line:
 
 ```
-R0:32768 R1:    0 R2:    0 R3:    0 R4:    0 R5:    0 R6:    0 PC:    3 IR: [MOV (R7)+, R0      ] -Z--
+R0:32768 R1:    0 R2:    0 R3:    0 R4:    0 R5:    0 R6:    0 PC:    4 IR: [MOV (R7)+, R0               ] N---
 ```
 
 Binary mode prints two lines per step (4 registers each) plus the IR line.
@@ -346,8 +348,8 @@ Save mode writes memory with prefix `0x03 'C' '1' '6'` — the historical Cesar 
     - program area (default focus) is shown as disassembled instructions alongside bytes,
     - the stack (memory around `R6`) is shown as a separate "stack" panel sliding upward from 0xFFD9,
     - the 36-byte display area (0xFFDC..0xFFFF) is a dedicated strip rendered as ASCII. Keyboard area (0xFFDA..0xFFDB) gets an input box that writes that byte on submit.
-4. **Display as a first-class widget.** The `Samples/Demo-Cesar.cmd` expects programs that "print" to 0xFFDC by `MOV`. A text-mode display showing those 36 bytes live, updating on every memory write in that range, is the single most motivating UI element — it is the difference between "calculator simulator" and "computer".
-5. **Disassembly gutter.** `DisassembleInstruction` returns `(text, size)` pairs. Render the program area as a three-column view: address, raw bytes, disassembly. Highlight the instruction currently in the IR (using `R7` minus the IR size before this step, because fetch has already advanced `R7`).
+4. **Display as a first-class widget.** Programs "print" by writing bytes to 0xFFDC and up with `MOV`. A text-mode display showing those 36 bytes live, updating on every memory write in that range, is the single most motivating UI element — it is the difference between "calculator simulator" and "computer".
+5. **Disassembly gutter.** `DisassembleInstruction` returns `(text, size)` pairs. Render the program area as a three-column view: address, raw bytes, disassembly. Highlight the instruction currently in the IR (capture `R7` before the step; `R7` minus the IR size is wrong after a taken branch or jump).
 6. **Addressing-mode explainer.** Eight modes are the main conceptual hurdle. On hover over an operand, animate the effective-address derivation: show `(R3)+` decomposing into "read R3", "fetch MEM[R3]", "R3 ← R3 + 2". The `Operand` union (`NoOp` / `Reg` / `Addr`) already carries the answer — just display it.
 7. **Two-operand arrows.** For `MOV src, dst` and friends, draw a ghost arrow from source operand's resolved location to target. `CMP` is a useful special case: arrow stops at the ALU and nothing flows to the target — makes "CMP doesn't write" obvious.
 8. **Stack visualization.** Trigger only when `R6` is first written (or non-zero). Render the stack as an upward-growing column of words starting at `R6`. Distinct arrows for `JSR` (decrement + push) vs `RTS` (pop + increment) are clearer than a generic animation.
