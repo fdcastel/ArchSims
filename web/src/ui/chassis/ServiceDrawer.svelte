@@ -13,7 +13,10 @@
   const view = $derived(machine.view);
 
   // Follows the program in memory until the user chooses another one.
-  let sampleId = $derived(machine.program?.id ?? samples[0]?.id);
+  let sampleId = $derived.by(() => {
+    const id = machine.program?.id;
+    return id === MY_PROGRAM || samples.some((s) => s.id === id) ? id : samples[0]?.id;
+  });
   const sample = $derived(samples.find((s) => s.id === sampleId));
 
   let fileInput: HTMLInputElement | null = $state(null);

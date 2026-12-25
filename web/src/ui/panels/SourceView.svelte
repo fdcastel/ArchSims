@@ -57,8 +57,23 @@
     await tick();
     programEditor?.focus();
   }
+
+  let copied = $state(false);
+  async function copyLink(): Promise<void> {
+    const link = await editor!.link();
+    try {
+      await navigator.clipboard.writeText(link);
+      copied = true;
+      setTimeout(() => (copied = false), 3000);
+    } catch {
+      prompt('Copy this link:', link); // the browser does not let the page copy
+    }
+  }
+
   const focusButton = (): void => (editButton ?? newButton)?.focus();
 </script>
+
+<svelte:window onhashchange={editor?.openLink} />
 
 <div class="src">
   {#if editor && editing}
@@ -121,9 +136,16 @@
         >
           NEW
         </button>
+        {#if source}
+          <button type="button" class="src-btn" onclick={copyLink}>COPY LINK</button>
+        {/if}
+        <span class="src-status" role="status">{copied ? 'Link copied' : ''}</span>
       </div>
     {/if}
   {/if}
+  <div role="alert">
+    {#if editor?.linkProblem}<p class="src-problem">{editor.linkProblem}</p>{/if}
+  </div>
 </div>
 
 <style>
@@ -140,10 +162,22 @@
     font-size: 11px;
     margin-top: 6px;
   }
+  .src :global(.src-problem) {
+    margin: 8px 0 0;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: #ffd0d0;
+    border-left: 2px solid var(--red);
+  }
   .src-none {
     margin: 0;
     padding: 2px 6px;
     color: var(--silk-dim);
+  }
+  .src-status {
+    align-self: center;
+    font-size: 10px;
+    color: var(--accent);
   }
   .src :global(.src-buttons) {
     display: flex;

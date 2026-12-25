@@ -168,12 +168,12 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
 
   const loadSample = (sample: Sample): void => load(sample.bytes, sample);
 
-  function loadSource(sourceText: string): void {
+  function loadSource(sourceText: string, id: 'mine' | 'shared'): void {
     const { bytes, addrToLine, labels } = spec.assemble!(sourceText);
     breakpoints.clear(); // The addresses may have changed.
     load(bytes, {
-      id: MY_PROGRAM,
-      name: 'My program',
+      id,
+      name: id === MY_PROGRAM ? 'My program' : 'Shared program',
       description: '',
       machine: name,
       sourceText,

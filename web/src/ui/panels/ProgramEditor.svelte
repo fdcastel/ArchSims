@@ -96,7 +96,7 @@
   </div>
 </div>
 <div id="ed-message" role="alert">
-  {#if editor.error}<p class="ed-message">{editor.error.message}</p>{/if}
+  {#if editor.error}<p class="src-problem">{editor.error.message}</p>{/if}
 </div>
 <div class="src-buttons">
   <button type="button" class="src-btn src-btn-go" title="Ctrl+Enter" onclick={assemble}>
@@ -165,13 +165,6 @@
     font: inherit;
     letter-spacing: inherit;
     white-space: pre;
-  }
-  .ed-message {
-    margin: 8px 0 0;
-    padding: 4px 10px;
-    font-size: 11px;
-    color: #ffd0d0;
-    border-left: 2px solid var(--red);
   }
   /* iOS zooms the page when a text box with smaller letters gets the focus. */
   @media (max-width: 640px) {

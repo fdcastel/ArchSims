@@ -38,6 +38,8 @@ This repository contains two complete implementations: the original F# core plus
   - Framework-free TypeScript port of the F# core ([web/src/core/](web/src/core))
   - TypeScript ports of the Ramses and Cesar assemblers ([web/src/assemblers/](web/src/assemblers))
   - Skeuomorphic Svelte front panels for each machine ([web/src/ui/](web/src/ui))
+  - A program editor on Ramses and Cesar: assemble in the browser, keep the program between visits, share it by link
+    - The link holds the whole program after the `#`, so it never reaches a server
   - Bundled sample programs loadable from each panel's Service drawer ([web/src/samples/](web/src/samples))
   - Vitest parity suite mirroring the F# NUnit tests ([web/tests/](web/tests))
   - Static-site output (Astro) — no server, no backend

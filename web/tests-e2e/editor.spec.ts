@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { programToHash } from '../src/stores/link';
 import {
   button,
   cell,
@@ -19,7 +20,7 @@ const newProgram = (page: Page) => button(page, /^NEW$/);
 const assemble = (page: Page) => button(page, /^ASSEMBLE$/);
 const cancel = (page: Page) => button(page, /^CANCEL$/);
 const text = (page: Page) => page.getByRole('textbox', { name: 'Program source' });
-const message = (page: Page) => page.locator('.ed-message');
+const message = (page: Page) => page.locator('.src-problem');
 const title = (page: Page) => page.locator('.src .etch');
 
 const programs = {
@@ -249,6 +250,84 @@ test.describe('My program', () => {
     await page.reload();
     await expect(title(page)).toHaveText('SOURCE · MY PROGRAM');
     await expect(page.locator('.src-row')).toHaveText(/HLT/);
+  });
+});
+
+test.describe('links', () => {
+  async function copiedLink(page: Page): Promise<string> {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await button(page, /^COPY LINK$/).click();
+    await expect(page.locator('.src-status')).toHaveText('Link copied');
+    return page.evaluate(() => navigator.clipboard.readText());
+  }
+
+  for (const machine of ['ramses', 'cesar'] as const) {
+    test(`${machine}: a link opens the program for someone else`, async ({ page, browser }) => {
+      await openMachine(page, machine);
+      await newProgram(page).click();
+      await text(page).fill(programs[machine].source);
+      await assemble(page).click();
+      const link = await copiedLink(page);
+      expect(link).toContain(`/${machine}#p=`);
+
+      const other = await browser.newPage();
+      await other.goto(link);
+      await expect(title(other)).toHaveText('SOURCE · SHARED PROGRAM');
+      await expect(run(other), 'nothing runs by itself').toBeVisible();
+      await runToHalt(other);
+      await expect(cell(other, programs[machine].address)).toHaveText('2A');
+      await other.close();
+    });
+  }
+
+  test('a link leaves "My program" alone until the student edits', async ({ page }) => {
+    await openMachine(page, 'ramses');
+    const link = await copiedLink(page); // the sample
+    await newProgram(page).click();
+    await text(page).fill('HLT');
+    await assemble(page).click();
+
+    await page.goto(link); // only the fragment changes, so the page does not load again
+    await expect(title(page)).toHaveText('SOURCE · SHARED PROGRAM');
+    await page.reload();
+    await expect(title(page)).toHaveText('SOURCE · SHARED PROGRAM');
+    await expect(page.locator('.sd-select option')).toHaveText(['BitShift.Ramses', 'My program']);
+
+    page.once('dialog', (dialog) => dialog.accept());
+    await edit(page).click();
+    expect(page.url()).not.toContain('#');
+    await text(page).fill('NOP');
+    await page.reload();
+    await expect(title(page)).toHaveText('SOURCE · MY PROGRAM');
+    await expect(page.locator('.src-row')).toHaveText(/NOP/);
+  });
+
+  test('says what is wrong with a link that does not work', async ({ page }) => {
+    await page.goto('/ramses#p=damaged');
+    await expect(message(page)).toHaveText('This link is damaged. Copy it again.');
+    await expect(title(page)).toHaveText('SOURCE · BITSHIFT.RAMSES');
+
+    const hash = await programToHash('NOP\nFOO');
+    await page.goto(`/ramses${hash}`);
+    await expect(message(page)).toHaveText(
+      'The program in this link has an error. Line 2: unknown instruction: FOO',
+    );
+    await loadSample(page);
+    await expect(message(page)).toHaveCount(0);
+  });
+
+  test('shows the link when the browser does not let the page copy it', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: undefined }); // as over plain HTTP
+    });
+    await openMachine(page, 'ramses');
+    const shown = page.waitForEvent('dialog').then(async (dialog) => {
+      const link = dialog.defaultValue();
+      await dialog.dismiss();
+      return link;
+    });
+    await button(page, /^COPY LINK$/).click();
+    expect(await shown).toContain('/ramses#p=');
   });
 });
 
