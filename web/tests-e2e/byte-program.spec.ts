@@ -144,7 +144,7 @@ test('a link leaves "My program" alone until the student changes a byte', async 
   await expect(title(page)).toHaveText('MEMORY · SHARED PROGRAM');
   await page.reload();
   await expect(title(page)).toHaveText('MEMORY · SHARED PROGRAM');
-  await expect(page.locator('.sd-select option')).toHaveText(['Sum of memory', 'My program']);
+  await expect(page.locator('.sd-select option').last()).toHaveText('My program');
 
   page.once('dialog', (dialog) => dialog.accept());
   await edit(page, 0x81, '50');
@@ -167,7 +167,7 @@ test('ignores a saved program that it cannot read', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('neander.program', '%%%'));
   await openMachine(page, 'neander');
   await expect(cell(page, 0)).toHaveText('20');
-  await expect(page.locator('.sd-select option')).toHaveText(['Sum of memory']);
+  await expect(page.locator('.sd-select')).not.toContainText('My program');
 });
 
 test('a program from a .mem file can be changed and shared', async ({ page }) => {

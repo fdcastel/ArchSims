@@ -210,7 +210,7 @@ test.describe('My program', () => {
   test('stays in the list when a sample is loaded', async ({ page }) => {
     await openMachine(page, 'ramses');
     await openDrawer(page);
-    await expect(page.locator('.sd-select option')).toHaveText(['BitShift.Ramses']);
+    await expect(page.locator('.sd-select')).not.toContainText('My program');
     await closeDrawer(page);
 
     await newProgram(page).click();
@@ -291,7 +291,7 @@ test.describe('links', () => {
     await expect(title(page)).toHaveText('SOURCE · SHARED PROGRAM');
     await page.reload();
     await expect(title(page)).toHaveText('SOURCE · SHARED PROGRAM');
-    await expect(page.locator('.sd-select option')).toHaveText(['BitShift.Ramses', 'My program']);
+    await expect(page.locator('.sd-select option').last()).toHaveText('My program');
 
     page.once('dialog', (dialog) => dialog.accept());
     await edit(page).click();

@@ -25,6 +25,21 @@ test('Hello writes on the display', async ({ page }) => {
   expect(characters.join('')).toBe('HELLO, CESAR!'.padEnd(36, '·'));
 });
 
+test('the Keyboard sample shows what is typed, up to a full stop', async ({ page }) => {
+  await openMachine(page, 'cesar');
+  await loadSample(page, 'cesar-keyboard');
+  await button(page, /^MAX$/).click();
+  await run(page).click();
+  for (const key of ['H', 'i', '.']) {
+    await page.locator('#kbd-text').fill(key);
+    await page.locator('#kbd-text').press('Enter');
+    await expect(page.locator('.kbd')).not.toContainText('BUSY');
+  }
+  await expect(haltLamp(page)).toHaveClass(/lamp-on/);
+  const characters = await page.locator('.disp-cell').allTextContents();
+  expect(characters.join('')).toBe('Hi'.padEnd(36, '·'));
+});
+
 test('the memory grid marks the addresses of the devices', async ({ page }) => {
   await openMachine(page, 'cesar');
   await expect(page.locator('.mcell-mmio')).toHaveCount(0);

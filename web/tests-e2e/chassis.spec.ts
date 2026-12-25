@@ -65,13 +65,14 @@ for (const machine of machines) {
     const samples = page.locator('.sd-select option');
     await expect(samples).toHaveText(
       {
-        neander: ['Sum of memory'],
-        ahmes: ['SUB + SHR + ROR'],
-        ramses: ['BitShift.Ramses'],
-        cesar: ['BitShift.Cesar', 'Hello.Cesar'],
+        neander: ['Sum of memory', 'Multiply', 'Sum of a list'],
+        ahmes: ['SUB + SHR + ROR', '16-bit addition', 'Multiply by shifting'],
+        ramses: ['BitShift.Ramses', 'Sum of a list', 'Subroutine'],
+        cesar: ['BitShift.Cesar', 'Hello.Cesar', 'Sum of a list', 'Factorial', 'Keyboard'],
       }[machine],
     );
     for (const id of await samples.evaluateAll((all) => all.map((o) => o.getAttribute('value')!))) {
+      if (id === 'cesar-keyboard') continue; // it waits for keys, see cesar-io.spec.ts
       await loadSample(page, id);
       await runToHalt(page);
     }

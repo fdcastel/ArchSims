@@ -1,4 +1,5 @@
 import { SvelteSet } from 'svelte/reactivity';
+import { LONGEST_INSTRUCTION, programFromSource } from '../../assemblers/program';
 import type { AssembledProgram } from '../../assemblers/ramses';
 import { createDebugger, debuggerStep } from '../../core/debugger';
 import { memoryResetCounters, memoryWriteByte, type Memory } from '../../core/memory';
@@ -9,7 +10,6 @@ import { createEditor } from './editor.svelte';
 import type { DisasmItem } from './types';
 
 const STEPS_PER_FRAME = 2000;
-const LONGEST_INSTRUCTION = 6;
 
 /** The id of the student's own program, next to the ids of the samples. */
 export const MY_PROGRAM = 'mine';
@@ -203,20 +203,9 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
   });
 
   function loadSource(sourceText: string, id: 'mine' | 'shared'): void {
-    const { bytes, addrToLine, labels, instrAddrs } = spec.assemble!(sourceText);
-    const code = new Set<number>();
-    for (const start of instrAddrs) {
-      const { size } = spec.disassemble(bytes.subarray(start, start + LONGEST_INSTRUCTION));
-      for (let i = 0; i < size; i += 1) code.add(start + i);
-    }
+    const assembled = programFromSource(sourceText, spec.assemble!, spec.disassemble);
     breakpoints.clear(); // The addresses may have changed.
-    load(bytes, {
-      ...ownProgram(id, bytes),
-      sourceText,
-      addrToLine,
-      labels,
-      data: [...addrToLine.keys()].filter((address) => !code.has(address)),
-    });
+    load(assembled.bytes, { ...ownProgram(id, assembled.bytes), ...assembled });
   }
 
   const editor = spec.assemble
