@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-export type MachineName = 'neander' | 'ahmes' | 'ramses' | 'cesar';
+export const machines = ['neander', 'ahmes', 'ramses', 'cesar'] as const;
+export type MachineName = (typeof machines)[number];
 
 /** Opens a machine page and waits until its buttons respond (Astro drops `ssr` on hydration). */
 export async function openMachine(page: Page, machine: MachineName): Promise<void> {

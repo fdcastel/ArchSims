@@ -112,6 +112,7 @@
     gap: 16px;
   }
   .logo-mark {
+    flex-shrink: 0;
     width: 36px;
     height: 36px;
     position: relative;

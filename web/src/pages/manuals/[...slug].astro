@@ -47,6 +47,7 @@ const displayName = entry.id.toUpperCase();
     }
     .prose {
       line-height: 1.6;
+      overflow-wrap: anywhere;
     }
     .prose :global(h1),
     .prose :global(h2),
@@ -68,9 +69,12 @@ const displayName = entry.id.toUpperCase();
       background: transparent;
       padding: 0;
     }
+    /* A block, so that a wide table scrolls by itself and not the whole page. */
     .prose :global(table) {
+      display: block;
+      overflow-x: auto;
+      overflow-wrap: normal;
       border-collapse: collapse;
-      width: 100%;
       margin: 1rem 0;
     }
     .prose :global(th),

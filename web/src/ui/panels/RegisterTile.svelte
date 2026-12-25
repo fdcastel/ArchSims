@@ -62,7 +62,7 @@
     transition: border-color 160ms ease;
     /* `min-width: 0` lets the tile shrink inside its grid track. Don't add
        `overflow: hidden`: it clips the readouts, so they show wrong values
-       (Cesar 0x1000 as "100"). register-fit.spec.ts guards this. */
+       (Cesar 0x1000 as "100"). layout.spec.ts guards this. */
     min-width: 0;
   }
   .reg-tile.reg-active {

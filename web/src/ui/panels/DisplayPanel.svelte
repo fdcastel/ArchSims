@@ -100,6 +100,17 @@
     letter-spacing: 0;
   }
 
+  /* The 36 characters fit on a 360px screen only without gaps. */
+  @media (max-width: 640px) {
+    .disp-screen {
+      padding: 10px 6px;
+      gap: 0;
+    }
+    .disp-cell {
+      font-size: 12px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .disp-cell {
       transition: none;

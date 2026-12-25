@@ -116,10 +116,13 @@
   }
   .ir-bit-row {
     display: flex;
+    max-width: 100%;
     gap: 3px;
   }
+  /* May shrink: the 16 bits of a two-operand Cesar instruction are 5px too wide. */
   .ir-bit {
     width: 18px;
+    min-width: 0;
     height: 22px;
     display: flex;
     align-items: center;
