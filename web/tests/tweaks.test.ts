@@ -57,7 +57,7 @@ describe('tweaksStore', () => {
   it('restores a fully persisted value', () => {
     const persisted: Tweaks = {
       palette: 'amber',
-      base: 'bin',
+      base: 'dec',
       showAnnotations: false,
     };
     storage.setItem('cesar.tweaks', JSON.stringify(persisted));
@@ -67,12 +67,12 @@ describe('tweaksStore', () => {
   });
 
   it('merges partial persisted values over defaults (forward compatible)', () => {
-    storage.setItem('ahmes.tweaks', JSON.stringify({ palette: 'amber', base: 'bin' }));
+    storage.setItem('ahmes.tweaks', JSON.stringify({ palette: 'amber', base: 'dec' }));
     const store = createTweaksStore('ahmes');
     expect(get(store)).toEqual({
       ...TWEAKS_DEFAULTS,
       palette: 'amber',
-      base: 'bin',
+      base: 'dec',
     });
   });
 
@@ -86,6 +86,8 @@ describe('tweaksStore', () => {
   it('replaces a stored value that no longer exists with the default', () => {
     storage.setItem('ramses.tweaks', JSON.stringify({ palette: 'paper', base: 'dec' }));
     expect(get(createTweaksStore('ramses'))).toEqual({ ...TWEAKS_DEFAULTS, base: 'dec' });
+    storage.setItem('ramses.tweaks', JSON.stringify({ palette: 'amber', base: 'bin' }));
+    expect(get(createTweaksStore('ramses'))).toEqual({ ...TWEAKS_DEFAULTS, palette: 'amber' });
   });
 
   it('falls back to defaults when the persisted value is malformed', () => {
@@ -96,16 +98,16 @@ describe('tweaksStore', () => {
 
   it('.patch merges a subset and persists', () => {
     const store = createTweaksStore('ramses');
-    store.patch({ palette: 'amber', base: 'bin' });
+    store.patch({ palette: 'amber', base: 'dec' });
     expect(get(store)).toEqual({
       ...TWEAKS_DEFAULTS,
       palette: 'amber',
-      base: 'bin',
+      base: 'dec',
     });
     expect(JSON.parse(storage.getItem('ramses.tweaks') ?? '{}')).toEqual({
       ...TWEAKS_DEFAULTS,
       palette: 'amber',
-      base: 'bin',
+      base: 'dec',
     });
   });
 

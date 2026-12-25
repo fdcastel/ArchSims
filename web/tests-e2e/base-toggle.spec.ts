@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Regression guard — toggling Memory base HEX → DEC → BIN → HEX must
+// Regression guard — toggling Memory base HEX → DEC → HEX must
 // return the rendered body text to its initial HEX state (with the drawer
 // open in both snapshots so the drawer's own DOM is identical).
 
@@ -14,7 +14,7 @@ async function openServicePanel(page: Page): Promise<void> {
 }
 
 for (const m of machines) {
-  test(`${m} base toggle HEX→DEC→BIN→HEX is idempotent`, async ({ page }) => {
+  test(`${m} base toggle HEX→DEC→HEX is idempotent`, async ({ page }) => {
     await page.goto(`/${m}`);
     await openServicePanel(page);
 
@@ -23,10 +23,6 @@ for (const m of machines) {
     await page.getByRole('button', { name: /^DEC$/ }).click();
     const afterDec = await page.locator('body').innerText();
     expect(afterDec, 'DEC changes the body').not.toBe(initial);
-
-    await page.getByRole('button', { name: /^BIN$/ }).click();
-    const afterBin = await page.locator('body').innerText();
-    expect(afterBin, 'BIN changes the body').not.toBe(afterDec);
 
     await page.getByRole('button', { name: /^HEX$/ }).click();
     const afterHex = await page.locator('body').innerText();

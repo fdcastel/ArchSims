@@ -20,30 +20,6 @@ export function fmtBin8(value: number): string {
   return (value & 0xff).toString(2).padStart(8, '0');
 }
 
-export function fmtBin16(value: number): string {
-  return (value & 0xffff).toString(2).padStart(16, '0');
-}
-
 export function formatByte(value: number, base: Base): string {
-  const v = value & 0xff;
-  switch (base) {
-    case 'hex':
-      return fmtHex2(v);
-    case 'dec':
-      return String(v).padStart(3, '0');
-    case 'bin':
-      return fmtBin8(v);
-  }
-}
-
-export function formatWord(value: number, base: Base): string {
-  const v = value & 0xffff;
-  switch (base) {
-    case 'hex':
-      return fmtHex4(v);
-    case 'dec':
-      return String(v).padStart(5, '0');
-    case 'bin':
-      return fmtBin16(v);
-  }
+  return base === 'hex' ? fmtHex2(value) : String(value & 0xff).padStart(3, '0');
 }

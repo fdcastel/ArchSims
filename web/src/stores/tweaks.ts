@@ -1,7 +1,7 @@
 import { writable, type Writable } from 'svelte/store';
 
 const PALETTES = ['amber', 'green'] as const;
-const BASES = ['hex', 'dec', 'bin'] as const;
+const BASES = ['hex', 'dec'] as const;
 
 export type Palette = (typeof PALETTES)[number];
 export type Base = (typeof BASES)[number];

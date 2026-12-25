@@ -75,10 +75,9 @@
     { v: 'amber', label: 'Amber', swatch: true },
     { v: 'green', label: 'CRT Green', swatch: true },
   ];
-  const baseOptions: SegOpt<'hex' | 'dec' | 'bin'>[] = [
+  const baseOptions: SegOpt<'hex' | 'dec'>[] = [
     { v: 'hex', label: 'HEX' },
     { v: 'dec', label: 'DEC' },
-    { v: 'bin', label: 'BIN' },
   ];
   const annotationOptions: SegOpt<'on' | 'off'>[] = [
     { v: 'on', label: 'On' },
