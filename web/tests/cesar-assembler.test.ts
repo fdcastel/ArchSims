@@ -286,6 +286,9 @@ describe('cesar assembler parity', () => {
     const errors: Array<[source: string, line: number, message: string]> = [
       ['NOP\n:L1\nNOP\n:L1', 4, 'duplicate label: L1'],
       ['NOP\nMOV R1, :L1\nBR :L1', 2, 'undefined label: L1'],
+      ['@65535 1\n2', 2, 'the program does not fit in memory'],
+      ['@65535\n256', 2, 'the program does not fit in memory'],
+      ['@65535\nBR 1', 2, 'the program does not fit in memory'],
       ['BR :L1\nBR :L2\n:L1\nBR :L3\nBR :L2', 2, 'undefined label: L2'], // the first one
       ['NOP\nBR :L1\n@1000\n:L1', 2, 'label out of reach of the branch: L1'], // the branch, not the label
       [':L1\n@1000\nBR :L1', 3, 'label out of reach of the branch: L1'],

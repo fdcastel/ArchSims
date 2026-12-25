@@ -136,6 +136,8 @@ describe('ramses assembler parity', () => {
     const errors: Array<[source: string, line: number, message: string]> = [
       ['NOP\n:L1\nNOP\n:L1', 4, 'duplicate label: L1'],
       ['NOP\nLDR A :L1\nJMP :L1', 2, 'undefined label: L1'],
+      ['@255 HLT\nHLT', 2, 'the program does not fit in memory'],
+      ['@255\nJMP 1', 2, 'the program does not fit in memory'],
       ['JMP :L1\nJMP :L2\n:L1\nJMP :L3\nJMP :L2', 2, 'undefined label: L2'], // the first one
       ['NOP\nJMP\n\nHLT', 2, 'expected an operand'], // not the line of HLT
       ['NOP\nLDR A #256', 2, 'value out of range 0-255: 256'],

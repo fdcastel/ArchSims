@@ -156,6 +156,9 @@ type CesarAssemblerTests() =
         let errors = [
             "NOP\n:L1\nNOP\n:L1",                             "Linha 4: Label duplicado: L1"
             "NOP\nMOV R1, :L1\nBR :L1",                        "Linha 2: Label indefinido: L1"
+            "@65535 1\n2",                                     "Linha 2: O programa não cabe na memória"
+            "@65535\n256",                                     "Linha 2: O programa não cabe na memória"
+            "@65535\nBR 1",                                    "Linha 2: O programa não cabe na memória"
             "BR :L1\nBR :L2\n:L1\nBR :L3\nBR :L2",             "Linha 2: Label indefinido: L2" // The first one.
             "NOP\nBR :L1\n@1000\n:L1",                        "Linha 2: Label inacessível a partir de um branch: L1" // The branch, not the label.
             ":L1\n@1000\nBR :L1",                             "Linha 3: Label inacessível a partir de um branch: L1"

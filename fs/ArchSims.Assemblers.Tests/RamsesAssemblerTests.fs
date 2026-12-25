@@ -91,10 +91,12 @@ type RamsesAssemblersTests() =
                 .With.Message.EqualTo("Linha 1: Label indefinido: L1"));
 
     [<Test>]
-    member this.``RamsesAssembler: label errors tell the line``() =
+    member this.``RamsesAssembler: errors tell the line``() =
         let errors = [
             "NOP\n:L1\nNOP\n:L1",                             "Linha 4: Label duplicado: L1"
             "NOP\nLDR A :L1\nJMP :L1",                         "Linha 2: Label indefinido: L1"
+            "@255 HLT\nHLT",                                   "Linha 2: O programa não cabe na memória"
+            "@255\nJMP 1",                                     "Linha 2: O programa não cabe na memória"
             "JMP :L1\nJMP :L2\n:L1\nJMP :L3\nJMP :L2",         "Linha 2: Label indefinido: L2" // The first one.
         ]
         for source, message in errors do

@@ -256,9 +256,10 @@ export function assembleProgram(input: string): AssembledProgram {
   let address = 0;
 
   const writeByte = (line: number, value: number): void => {
+    if (address >= bytes.length) s.fail('the program does not fit in memory');
     bytes[address] = value & 0xff;
     addrToLine.set(address, line);
-    address = (address + 1) & 0xff;
+    address += 1;
   };
 
   const recordLabelRef = (label: string, fixupAddr: number): number => {

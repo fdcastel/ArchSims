@@ -138,6 +138,12 @@ module RamsesAssembler =
                     deferredLabels.Remove(label) |> ignore
                 | _ -> ()
 
+        let store (bytes: byte list) =
+            if address + bytes.Length > cpu.Memory.Data.Length then
+                failwith "O programa não cabe na memória"
+            MemoryLoad cpu.Memory address bytes
+            address <- address + bytes.Length
+
         let assembleCommand (commandLine, command) = 
             line <- commandLine
             try
@@ -149,13 +155,10 @@ module RamsesAssembler =
                     setLabelAddress l (byte address)
 
                 | CommandType.Constant c -> 
-                    cpu.Memory.Data.[address] <- c
-                    address <- address + 1
+                    store [c]
 
                 | CommandType.Assemble i -> 
-                    let bytes = EncodeInstruction i getLabelAddress
-                    MemoryLoad cpu.Memory address bytes
-                    address <- address + bytes.Length
+                    store (EncodeInstruction i getLabelAddress)
             with Operators.Failure message -> failwithf "Linha %i: %s" line message
 
         match run pProgram input with

@@ -293,6 +293,12 @@ module CesarAssembler =
                     deferredLabels.Remove(label) |> ignore
                 | _ -> ()
 
+        let store (bytes: byte list) =
+            if address + bytes.Length > cpu.Memory.Data.Length then
+                failwith "O programa não cabe na memória"
+            MemoryLoad cpu.Memory address bytes
+            address <- address + bytes.Length
+
         let assembleCommand (commandLine, command) = 
             line <- commandLine
             try
@@ -304,18 +310,10 @@ module CesarAssembler =
                     setLabelAddress l (uint16 address)
 
                 | CommandType.Constant c -> 
-                    if c >= 0 && c <= 0xFF then
-                        cpu.Memory.Data.[address] <- byte c
-                        address <- address + 1
-                    else
-                        cpu.Memory.Data.[address] <- byte (c >>> 8)
-                        cpu.Memory.Data.[address + 1] <- byte c
-                        address <- address + 2
+                    store (if c >= 0 && c <= 0xFF then [byte c] else [byte (c >>> 8); byte c])
 
                 | CommandType.Assemble i -> 
-                    let bytes = EncodeInstruction i getLabelAddress
-                    MemoryLoad cpu.Memory address bytes
-                    address <- address + bytes.Length
+                    store (EncodeInstruction i getLabelAddress)
             with Operators.Failure message -> failwithf "Linha %i: %s" line message
 
         match run pProgram input with
