@@ -2,6 +2,8 @@
 
 Simulators for use in computer architecture classes.
 
+**Try it online: [archsims.dalcastel.com](https://archsims.dalcastel.com)**
+
 ## Overview
 
 This project is a new implementation of the [hypothetical machines](https://pt.wikipedia.org/wiki/M%C3%A1quinas_hipot%C3%A9ticas_da_Universidade_Federal_do_Rio_Grande_do_Sul) used in computer architecture classes at the [Institute of Informatics](http://www.inf.ufrgs.br) of Universidade Federal do Rio Grande do Sul.
