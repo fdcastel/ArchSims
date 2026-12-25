@@ -56,6 +56,14 @@
   const sourceReg = $derived((((firstOp & 0x01) << 2) | (secondOp >>> 6)) & CesarRegisterMask);
   const targetMode = $derived(secondOp & CesarAddressModeMask);
   const targetReg = $derived(secondOp & CesarRegisterMask);
+  // The keyboard, as in the original: bit 7 of the first byte says that there is
+  // a key in the second byte. The program clears it to accept the next key.
+  const keyboardStatus = $derived(view.bytes[CesarKeyboardMemoryAddress] ?? 0);
+  function pressKey(key: number): void {
+    machine.poke(CesarKeyboardMemoryAddress, keyboardStatus | 0x80);
+    machine.poke(CesarKeyboardMemoryAddress + 1, key);
+  }
+
   const targetAddress = $derived(
     ir.targetOperand.kind === 'addr' ? ir.targetOperand.address : null,
   );
@@ -287,7 +295,7 @@
   {/snippet}
   {#snippet belowMemory()}
     <DisplayPanel bytes={view.bytes} lastWrite={view.lastWrite} />
-    <KeyboardInput onSubmit={(byte) => machine.poke(CesarKeyboardMemoryAddress, byte)} />
+    <KeyboardInput onSubmit={pressKey} busy={(keyboardStatus & 0x80) !== 0} />
   {/snippet}
   {#snippet belowDisassembly()}
     <StackPanel bytes={view.bytes} sp={r[6] ?? 0} depth={8} showEmpty={stackUsed} />

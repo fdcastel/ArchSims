@@ -10,7 +10,7 @@ Highlights:
 - Eight general-purpose 16-bit registers `R0`..`R7`; `R7` **is** the Program Counter; `R6` is the Stack Pointer by convention (used by `JSR`/`RTS`).
 - Eight addressing modes, uniform across instructions (including against `R7`, which gives you "immediate" and "absolute" for free).
 - Flags `N`, `Z`, `V`, `C` plus a `Halted` bit.
-- Memory-mapped I/O: the top 38 bytes of memory (0xFFDA..0xFFFF) are accessed at **byte** granularity; keyboard input is mapped at 0xFFDA, the display starts at 0xFFDC.
+- Memory-mapped I/O: the top 38 bytes of memory (0xFFDA..0xFFFF) are accessed at **byte** granularity; the keyboard is mapped at 0xFFDA..0xFFDB, the display starts at 0xFFDC.
 
 Source of truth: [fs/ArchSims.Core/Cesar.fs](../fs/ArchSims.Core/Cesar.fs), [fs/ArchSims.Core/Memory.fs](../fs/ArchSims.Core/Memory.fs), [fs/ArchSims.Assemblers/CesarAssembler.fs](../fs/ArchSims.Assemblers/CesarAssembler.fs).
 
@@ -68,7 +68,23 @@ This is programmer-visible via the CLI and should be surfaced in any UI: it capt
 
 Addresses < 0xFFDA: reads and writes are 16-bit word operations (the low address byte and the next byte together form one word; the stack and the operand words of an instruction are always words, and one at 0xFFFF continues at 0x0000). Addresses ≥ 0xFFDA: reads and writes degrade to 8-bit byte operations — Cesar zero-extends on read and truncates on write ([Cesar.fs:297-315](../fs/ArchSims.Core/Cesar.fs#L297-L315)).
 
-UI implication: the display area is 36 bytes of ASCII; drawing them as a fixed 36-character strip (or 6×6 / 4×9 grid) gives you a working "screen" that Cesar programs can print to with a single `MOV`. The keyboard pair at 0xFFDA is the conventional place to pipe a typed character into the simulator.
+UI implication: the display area is 36 bytes of ASCII; drawing them as a fixed 36-character strip (or 6×6 / 4×9 grid) gives you a working "screen" that Cesar programs can print to with a single `MOV`.
+
+The two keyboard bytes work as in the original simulator:
+
+- `0xFFDA` (65498) is the status. Bit 7 is set when a key is waiting.
+- `0xFFDB` (65499) is the code of the key.
+
+The program waits for bit 7, reads the key, and clears the status to accept the next one. A key typed while bit 7 is set is refused: the original beeps, the web panel shows `BUSY`. The original also ignores keys while the program is stopped. The web panel accepts them, so that you can step through a program that reads the keyboard.
+
+```asm
+:wait
+    MOV 65498, R0       ; status
+    AND #128, R0        ; is a key waiting?
+    BEQ :wait
+    MOV 65499, R1       ; the key
+    CLR 65498           ; ready for the next key
+```
 
 `R6` (stack pointer) is initialized to 0 after reset, which means the first `JSR` decrements it to 0xFFFE and pushes the link register over the last two bytes of the display area. Real programs normally start with `MOV #something, R6` to set the stack.
 
@@ -349,7 +365,7 @@ Save mode writes a `.mem` file of the original simulator: `0x03 'C' '1' '6'`, th
 3. **Memory view — three zones.** The 64 KiB address space benefits from a zoomable hex dump where:
     - program area (default focus) is shown as disassembled instructions alongside bytes,
     - the stack (memory around `R6`) is shown as a separate "stack" panel sliding upward from 0xFFD9,
-    - the 36-byte display area (0xFFDC..0xFFFF) is a dedicated strip rendered as ASCII. Keyboard area (0xFFDA..0xFFDB) gets an input box that writes that byte on submit.
+    - the 36-byte display area (0xFFDC..0xFFFF) is a dedicated strip rendered as ASCII. The keyboard area (0xFFDA..0xFFDB) gets an input box that sends one key.
 4. **Display as a first-class widget.** Programs "print" by writing bytes to 0xFFDC and up with `MOV`. A text-mode display showing those 36 bytes live, updating on every memory write in that range, is the single most motivating UI element — it is the difference between "calculator simulator" and "computer".
 5. **Disassembly gutter.** `DisassembleInstruction` returns `(text, size)` pairs. Render the program area as a three-column view: address, raw bytes, disassembly. Highlight the instruction currently in the IR (capture `R7` before the step; `R7` minus the IR size is wrong after a taken branch or jump).
 6. **Addressing-mode explainer.** Eight modes are the main conceptual hurdle. On hover over an operand, animate the effective-address derivation: show `(R3)+` decomposing into "read R3", "fetch MEM[R3]", "R3 ← R3 + 2". The `Operand` union (`NoOp` / `Reg` / `Addr`) already carries the answer — just display it.

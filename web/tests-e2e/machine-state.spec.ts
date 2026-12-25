@@ -116,7 +116,7 @@ test('service drawer follows the palette', async ({ page }) => {
   expect(drawer).toBe(chassis);
 });
 
-test('Cesar keyboard sends one key to 0xFFDA', async ({ page }) => {
+test('Cesar keyboard sets the status at 0xFFDA and puts one key in 0xFFDB', async ({ page }) => {
   await openMachine(page, 'cesar');
   await button(page, /^FFxx$/).click();
   const input = page.locator('#kbd-text');
@@ -124,8 +124,9 @@ test('Cesar keyboard sends one key to 0xFFDA', async ({ page }) => {
   await page.keyboard.type('AB');
   await expect(input).toHaveValue('A');
   await page.keyboard.press('Enter');
-  await expect(cell(page, 0xffda)).toHaveText('41');
+  await expect(cell(page, 0xffda)).toHaveText('80');
   await expect(cell(page, 0xffda)).toHaveAttribute('title', /addr FFDA/);
+  await expect(cell(page, 0xffdb)).toHaveText('41');
 });
 
 test('Cesar hides the addressing arrow when its cells are on another page', async ({ page }) => {

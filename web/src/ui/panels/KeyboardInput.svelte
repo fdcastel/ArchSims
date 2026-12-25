@@ -4,11 +4,13 @@
   import { fmtHex2, fmtHex4 } from './format';
 
   interface Props {
-    /** Receives the byte (0..255) to write to the keyboard address. */
+    /** Receives the key (0..255). */
     onSubmit: (byte: number) => void;
+    /** The program has not taken the last key yet, so no other key can go in. */
+    busy: boolean;
   }
 
-  let { onSubmit }: Props = $props();
+  let { onSubmit, busy }: Props = $props();
 
   let textValue = $state('');
   let hexValue = $state('');
@@ -40,7 +42,13 @@
 <div class="kbd">
   <div class="kbd-head">
     <Etch>KEYBOARD</Etch>
-    <span class="kbd-target">&rarr; MEM[{fmtHex4(CesarKeyboardMemoryAddress)}]</span>
+    <span class="kbd-target" role="status">
+      {#if busy}
+        BUSY UNTIL {fmtHex4(CesarKeyboardMemoryAddress)} IS CLEARED
+      {:else}
+        &rarr; MEM[{fmtHex4(CesarKeyboardMemoryAddress + 1)}]
+      {/if}
+    </span>
   </div>
 
   <form class="kbd-form" onsubmit={handleTextSubmit}>
@@ -54,7 +62,7 @@
       maxlength="1"
       autocomplete="off"
     />
-    <button type="submit" class="kbd-btn" disabled={textValue.length === 0}> SEND </button>
+    <button type="submit" class="kbd-btn" disabled={busy || textValue.length === 0}> SEND </button>
   </form>
 
   <form class="kbd-form" onsubmit={handleHexSubmit}>
@@ -68,7 +76,9 @@
       maxlength="2"
       autocomplete="off"
     />
-    <button type="submit" class="kbd-btn" disabled={hexValue.trim().length === 0}> SEND </button>
+    <button type="submit" class="kbd-btn" disabled={busy || hexValue.trim().length === 0}>
+      SEND
+    </button>
   </form>
 
   {#if recent.length > 0}

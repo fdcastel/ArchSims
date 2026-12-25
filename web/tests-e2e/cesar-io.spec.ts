@@ -1,7 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
-import { closeDrawer, loadMemFile, openDrawer, openMachine, step } from './helpers';
+import {
+  cell,
+  closeDrawer,
+  haltLamp,
+  loadMemFile,
+  openDrawer,
+  openMachine,
+  register,
+  run,
+  step,
+} from './helpers';
 
-// Cesar-specific I/O panels: KeyboardInput (writes to 0xFFDA),
+// Cesar-specific I/O panels: KeyboardInput (0xFFDA status, 0xFFDB key),
 // DisplayPanel (reads from 0xFFDC..), StackPanel (R6 + words).
 
 async function loadHelloSample(page: Page): Promise<void> {
@@ -20,12 +30,12 @@ async function loadHelloSample(page: Page): Promise<void> {
 }
 
 test.describe('Cesar I/O panels', () => {
-  test('KEYBOARD panel exposes text + hex inputs both targeting 0xFFDA', async ({ page }) => {
+  test('KEYBOARD panel exposes text + hex inputs both targeting 0xFFDB', async ({ page }) => {
     await page.goto('/cesar');
     const kbd = page.locator('.kbd');
     await expect(kbd, 'keyboard panel rendered').toHaveCount(1);
-    // Title strip calls out MEM[FFDA]
-    await expect(kbd).toContainText('FFDA');
+    // Title strip calls out MEM[FFDB]
+    await expect(kbd).toContainText('FFDB');
     // Two visible inputs: text + hex byte
     const inputs = kbd.locator('input:visible');
     await expect(inputs, 'two inputs in keyboard panel').toHaveCount(2);
@@ -35,23 +45,55 @@ test.describe('Cesar I/O panels', () => {
     await page.goto('/cesar');
     const kbd = page.locator('.kbd');
     const hexInput = kbd.locator('input[placeholder="00..FF"]').first();
-    await hexInput.fill('7E');
-    await kbd
-      .getByRole('button', { name: /^SEND$/ })
-      .nth(1)
-      .click();
-    await page.waitForTimeout(100);
-    // Input clears after valid send
-    await expect(hexInput, 'hex input cleared after submit').toHaveValue('');
-
+    const send = kbd.getByRole('button', { name: /^SEND$/ }).nth(1);
     await hexInput.fill('ZZ');
-    await kbd
-      .getByRole('button', { name: /^SEND$/ })
-      .nth(1)
-      .click();
-    await page.waitForTimeout(100);
+    await send.click();
     // Invalid hex stays in the field (no submit)
     await expect(hexInput, 'invalid hex stays in input').toHaveValue('ZZ');
+    await expect(kbd).not.toContainText('BUSY');
+
+    await hexInput.fill('7E');
+    await send.click();
+    // Input clears after valid send
+    await expect(hexInput, 'hex input cleared after submit').toHaveValue('');
+    await expect(kbd).toContainText('BUSY');
+  });
+
+  test('a program reads the keys the way the original simulator gives them', async ({ page }) => {
+    await openMachine(page, 'cesar');
+    await openDrawer(page);
+    // 0: MOV 65498, R0 ; AND #128, R0 ; BEQ 0 ; MOV 65499, R1 ; CLR 65498
+    // then the same loop again with the key in R2, and HLT
+    const waitForKey = (r: number): number[] => [
+      ...[0x9b, 0xc0, 0xff, 0xda, 0xd3, 0xc0, 0x00, 0x80, 0x32, 0xf6],
+      ...[0x9b, 0xc0 | r, 0xff, 0xdb, 0x80, 0x2f, 0xff, 0xda],
+    ];
+    await loadMemFile(page, 'C16', { ...[...waitForKey(1), ...waitForKey(2), 0xf0] });
+    await closeDrawer(page);
+
+    const kbd = page.locator('.kbd');
+    const text = kbd.locator('#kbd-text');
+    await text.fill('A');
+    await text.press('Enter');
+    await expect(text, 'the key was sent').toHaveValue('');
+    await expect(kbd).toContainText('BUSY');
+
+    // The original refuses a key while the last one is waiting.
+    await text.fill('B');
+    await text.press('Enter');
+    await expect(text, 'the second key was refused').toHaveValue('B');
+    await expect(kbd.getByRole('button', { name: 'SEND' }).first()).toBeDisabled();
+
+    await page.getByRole('button', { name: /^MAX$/ }).click();
+    await run(page).click();
+    await expect(kbd, 'the program took the first key').not.toContainText('BUSY');
+    await expect(register(page, 'R1')).toContainText('0041');
+    await expect(haltLamp(page), 'waiting for the second key').not.toHaveClass(/lamp-on/);
+
+    await text.press('Enter');
+    await expect(haltLamp(page)).toHaveClass(/lamp-on/);
+    await expect(register(page, 'R2')).toContainText('0042');
+    await expect(kbd).not.toContainText('BUSY');
   });
 
   test('DISPLAY panel renders 36 cells starting at 0xFFDC', async ({ page }) => {
