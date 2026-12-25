@@ -185,7 +185,7 @@
     background: rgba(76, 122, 223, 0.12);
     border-color: rgba(76, 122, 223, 0.4);
   }
-  .disasm-pc .disasm-addr,
+  :is(.disasm-pc, .disasm-ir) :is(.disasm-addr, .disasm-byte),
   .disasm-pc .disasm-mnem {
     color: var(--silk);
   }

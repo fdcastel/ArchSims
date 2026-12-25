@@ -251,6 +251,9 @@
     background: rgba(244, 167, 40, 0.08);
     border-color: rgba(244, 167, 40, 0.35);
   }
+  :is(.src-pc, .src-ir) .src-ln {
+    color: var(--silk);
+  }
   .src-ir {
     background: rgba(76, 122, 223, 0.12);
     border-color: rgba(76, 122, 223, 0.4);

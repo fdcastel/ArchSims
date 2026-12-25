@@ -352,6 +352,7 @@
     font-family: inherit;
     font-size: 9px;
     letter-spacing: 0.12em;
+    min-height: 24px;
     padding: 3px 6px;
     border-radius: 3px;
     cursor: pointer;

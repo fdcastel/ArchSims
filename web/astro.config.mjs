@@ -17,6 +17,8 @@ export default defineConfig({
   site,
   output: 'static',
   integrations: [svelte()],
+  // The comments of the default theme are too dark (contrast 3.04).
+  markdown: { shikiConfig: { theme: 'github-dark-default' } },
   vite: {
     resolve: {
       alias: {
