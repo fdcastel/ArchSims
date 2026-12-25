@@ -21,7 +21,7 @@ module CesarAssembler =
     | RegisterModeIndex of Register * AddressMode * sWord
     | Direct of sWord
     | Immediate of sWord
-    | ReferenceLabel of string
+    | ReferenceLabel of string * AddressMode
 
     type InstructionType =
     | Simple of Instruction
@@ -61,7 +61,8 @@ module CesarAssembler =
     let pBranchOperand = attempt (pLabel |>> (fun l -> BranchLabel l)) <|>
                                  (pint16 |>> (fun a -> BranchLiteral a))
 
-    let pOperand = attempt (pLabel                                                                            |>> (fun l     -> ReferenceLabel l)) <|>                                      // :Label
+    let pOperand = attempt (pLabel                                                                            |>> (fun l     -> ReferenceLabel (l, AddressMode.RegPostIncIndirect))) <|>    // :Label
+                   attempt (skipString "#" >>. pLabel                                                         |>> (fun l     -> ReferenceLabel (l, AddressMode.RegPostInc))) <|>            // #:Label
                    attempt (skipString "((" >>. pRegister .>> skipString ")+)"                                |>> (fun r     -> RegisterMode (r, AddressMode.RegPostIncIndirect))) <|>      // ((R7)+)
                    attempt (skipString "(-(" >>. pRegister .>> skipString "))"                                |>> (fun r     -> RegisterMode (r, AddressMode.RegPreDecIndirect))) <|>       // (-(R7))
                    attempt (skipString "(" >>. pint32 .>>. (skipString "(" >>. pRegister .>> skipString "))") |>> (fun (i,r) -> RegisterModeIndex (r, AddressMode.IndexedIndirect, i))) <|> // (2(R7))
@@ -177,7 +178,7 @@ module CesarAssembler =
             | RegisterModeIndex (r, m, ind) -> r, m, Some (uint16 ind)
             | Direct a -> Register.R7, AddressMode.RegPostIncIndirect, Some (uint16 a)
             | Immediate c -> Register.R7, AddressMode.RegPostInc, Some (uint16 c)
-            | ReferenceLabel l -> Register.R7, AddressMode.RegPostIncIndirect, Some (getReferenceFunc l labelOffset false)
+            | ReferenceLabel (l, m) -> Register.R7, m, Some (getReferenceFunc l labelOffset false)
 
         match instructionType with
         | InstructionType.Simple i -> [byte i]

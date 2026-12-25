@@ -144,6 +144,24 @@ type CesarAssemblerTests() =
         this.AssertCesarState [R1 10us; R2 123us; R3 61440us; R4 1234us; R5 1234us; ProgramCounter 21us; FlagsHalted true]
 
     [<Test>]
+    member this.``CesarAssembler: #:Label is the address of the label as a number``() =
+        let assembled source =
+            let cpu = CreateCpu()
+            AssembleProgram cpu source
+            cpu.Memory.Data
+        let labels = "MOV #:List, R1\n:L1\nMOV (R1)+, R0\nCMP R1, #:L1\nHLT\n@1000\n:List\n1234"
+        let numbers = "MOV #1000, R1\nMOV (R1)+, R0\nCMP R1, #4\nHLT\n@1000\n1234"
+        assembled numbers |> equalsArr (assembled labels)
+
+        AssembleProgram this.Cpu labels
+        Step this.Cpu
+        Step this.Cpu
+        this.AssertCesarState [R0 1234us; R1 1002us; ProgramCounter 6us]
+        Assert.That(System.Action(fun () -> AssembleProgram this.Cpu "NOP\nMOV #:L1, R1"),
+            Throws.TypeOf<System.Exception>()
+                .With.Message.EqualTo("Linha 2: Label indefinido: L1"))
+
+    [<Test>]
     member this.``CesarAssembler: AssembleProgram fails with undeclared label``() =
         let test() = 
             AssembleProgram this.Cpu "JMP :L1"

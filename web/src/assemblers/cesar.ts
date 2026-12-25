@@ -19,7 +19,7 @@ type Operand =
   | { kind: 'regIndex'; register: number; mode: number; index: number }
   | { kind: 'direct'; address: number }
   | { kind: 'immediate'; value: number }
-  | { kind: 'labelRef'; label: string };
+  | { kind: 'labelRef'; label: string; mode: number };
 
 const SIMPLE: Record<string, number> = {
   NOP: CesarInstruction.Nop,
@@ -187,16 +187,18 @@ function tryPattern<T>(s: Scanner, fn: () => T | null): T | null {
 function parseOperand(s: Scanner): Operand {
   s.skipSpacesAndComments();
 
-  // 1. :LABEL
-  if (s.peek() === ':') {
-    const label = tryPattern(s, () => {
-      s.advance();
-      return s.matchIdent();
-    });
-    if (label !== null) {
-      return { kind: 'labelRef', label };
-    }
-  }
+  // 1. :LABEL — Direct, and #:LABEL — Immediate
+  const p1 = tryPattern<Operand>(s, () => {
+    const immediate = s.peek() === '#';
+    if (immediate) s.advance();
+    if (s.peek() !== ':') return null;
+    s.advance();
+    const label = s.matchIdent();
+    if (label === null) return null;
+    const mode = immediate ? CesarAddressMode.RegPostInc : CesarAddressMode.RegPostIncIndirect;
+    return { kind: 'labelRef', label, mode };
+  });
+  if (p1 !== null) return p1;
 
   // 2. ((R)+) — RegPostIncIndirect
   const p2 = tryPattern<Operand>(s, () => {
@@ -447,7 +449,7 @@ function decodeOperand(op: Operand): DecodedOperand {
     case 'labelRef':
       return {
         register: 7,
-        mode: CesarAddressMode.RegPostIncIndirect,
+        mode: op.mode,
         address: 0,
         label: op.label,
       };

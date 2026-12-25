@@ -278,6 +278,20 @@ describe('cesar assembler parity', () => {
     });
   });
 
+  it('#:Label is the address of the label as a number', () => {
+    const labels = 'MOV #:List, R1\n:L1\nMOV (R1)+, R0\nCMP R1, #:L1\nHLT\n@1000\n:List\n1234';
+    const numbers = 'MOV #1000, R1\nMOV (R1)+, R0\nCMP R1, #4\nHLT\n@1000\n1234';
+    const { bytes } = assembleProgram(labels);
+    expect(bytes).toEqual(assembleProgram(numbers).bytes);
+
+    const cpu = createCesarCpu();
+    cpu.memory.data.set(bytes);
+    cesarStep(cpu);
+    cesarStep(cpu);
+    expectCesarState(cpu, { r0: 1234, r1: 1002, programCounter: 6 });
+    expect(() => assembleProgram('NOP\nMOV #:L1, R1')).toThrow('Line 2: undefined label: L1');
+  });
+
   it('AssembleProgram fails with undeclared label', () => {
     expect(() => assembleProgram('JMP :L1')).toThrow('Line 1: undefined label: L1');
   });

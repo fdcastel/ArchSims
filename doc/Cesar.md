@@ -316,7 +316,7 @@ ADD src, dst | SUB src, dst | CMP src, dst
 AND src, dst | OR  src, dst
 ```
 
-Parsing is case-insensitive for mnemonics and register names; labels and comments follow the same rules as Ramses.
+Parsing is case-insensitive for mnemonics and register names; labels and comments follow the same rules as Ramses. As an operand, `:Label` is the word at the label and `#:Label` is its address: `MOV #:List, R1` makes `R1` point to the list.
 
 Negative numbers are accepted in operands and data constants (but not in `@N`), but constants outside 0..255 are emitted as full words. Example: `-1` as a one-operand target in a `MOV` becomes the 16-bit word `0xFFFF`.
 
