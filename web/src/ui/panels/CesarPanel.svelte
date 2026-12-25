@@ -95,8 +95,8 @@
 
   const isSob = $derived(instruction === CesarInstruction.Sob);
   const isBranch = $derived(isSob || instruction === CesarInstruction.Br);
-  // Bytes from the next instruction to the target. SOB subtracts an unsigned offset.
-  const displacement = $derived(isSob ? -secondOp : (secondOp << 24) >> 24);
+  // Bytes from the next instruction to the target. SOB subtracts its offset.
+  const displacement = $derived(((secondOp << 24) >> 24) * (isSob ? -1 : 1));
 
   const isTwoOperand = $derived(
     instruction === CesarInstruction.Mov ||

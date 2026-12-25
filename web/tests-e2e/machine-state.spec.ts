@@ -151,6 +151,17 @@ test('SOB note reports the register after the decrement', async ({ page }) => {
   await expect(page.locator('.note')).toContainText('decremented R1 to 1.');
 });
 
+test('Cesar shows the offset of a SOB as signed', async ({ page }) => {
+  await openMachine(page, 'cesar');
+  await loadMemFile(page, 'C16', { 0: 0x51, 1: 0xf6, 12: 0x51, 13: 0x0e }); // SOB R1, -10 goes ahead
+  await step(page).click();
+  await expect(register(page, 'R7')).toHaveText('000C');
+  await expect(page.locator('.ir-group-sub').last()).toHaveText('10');
+  await step(page).click();
+  await expect(register(page, 'R7')).toHaveText('0000');
+  await expect(page.locator('.ir-group-sub').last()).toHaveText('-14');
+});
+
 test('Cesar decodes a branch offset as an offset, inside the card', async ({ page }) => {
   await openMachine(page, 'cesar');
   for (let i = 0; i < 3; i++) await step(page).click(); // MOV, ROR R0, BNE :Loop
