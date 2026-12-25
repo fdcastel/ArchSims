@@ -116,6 +116,8 @@ Share cards are generated from the real front panels rather than drawn by hand, 
 
 The simulated architectures themselves are the work of professors Raul Fernando Weber and Taisy Silva Weber at UFRGS; this is an independent implementation. The original simulators in [legacy/](legacy/) are kept for the record and to test against, and none of their code is part of ArchSims.
 
+The site serves [IBM Plex Mono](https://github.com/IBM/plex), copyright IBM Corp., under the [SIL Open Font License 1.1](https://openfontlicense.org).
+
 ## Special thanks
 
   - Prof. Raul Fernando Weber (_in memoriam_)

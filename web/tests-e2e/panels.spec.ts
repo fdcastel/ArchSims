@@ -30,7 +30,7 @@ for (const width of [1440, 1024]) {
         await document.fonts.ready;
         return [...document.fonts].some((font) => font.status === 'loaded');
       });
-      expect(fontLoaded, 'IBM Plex Mono came from Google Fonts').toBe(true);
+      expect(fontLoaded, 'IBM Plex Mono is loaded').toBe(true);
       // The default threshold (0.2) misses changes between dark colours. Two CI
       // machines can differ in a few pixels of a rounded corner (9 seen).
       const options = { fullPage: true, threshold: 0.02, maxDiffPixels: 40 };
