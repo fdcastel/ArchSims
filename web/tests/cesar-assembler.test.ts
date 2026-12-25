@@ -318,4 +318,21 @@ describe('cesar assembler parity', () => {
     );
     expect([...assembleProgram('SOB R1, :L1\n:L1').bytes.slice(0, 2)]).toEqual([0x51, 0]);
   });
+
+  it('AssembleProgram fails with duplicate label', () => {
+    expect(() => assembleProgram(':L1\n:L1')).toThrowError(/Duplicate label: L1/);
+  });
+
+  it('records per-byte source-line mapping and instruction addresses', () => {
+    const program = `BR 10
+HLT
+@5
+42`;
+    const result = assembleProgram(program);
+    expect(result.addrToLine.get(0)).toBe(1);
+    expect(result.addrToLine.get(1)).toBe(1);
+    expect(result.addrToLine.get(2)).toBe(2);
+    expect(result.addrToLine.get(5)).toBe(4);
+    expect(result.instrAddrs).toEqual([0, 2]);
+  });
 });

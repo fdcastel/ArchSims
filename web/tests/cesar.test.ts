@@ -9,6 +9,7 @@ import {
   cesarReset,
   cesarStep,
   createCesarCpu,
+  encodeCesarInstructionOneOperand,
   encodeCesarInstructionTwoOperand,
   type CesarCpu,
 } from '@/core/cesar';
@@ -1222,5 +1223,24 @@ describe('cesar', () => {
       { text: 'NOP', size: 1 },
       { text: 'JMP ((R7)+)', size: 4 },
     ]);
+  });
+
+  it('JSR R7, addr / RTS R7 round-trips through the stack', () => {
+    const cpu = createCesarCpu();
+    cpu.registers.r[6] = 0x100;
+    // ((R7)+) = "Direct" mode in Cesar — operand is the inline 16-bit address.
+    const jsr = encodeCesarInstructionOneOperand(
+      CesarInstruction.Jsr | CesarRegister.R7,
+      CesarAddressMode.RegPostIncIndirect,
+      CesarRegister.R7,
+    );
+    cpu.memory.data.set([jsr >>> 8, jsr & 0xff, 0, 0x50]);
+    cpu.memory.data[0x50] = CesarInstruction.Rts | CesarRegister.R7;
+    cesarStep(cpu); // JSR
+    expect(cpu.registers.r[7]).toBe(0x50);
+    expect(cpu.registers.r[6]).toBe(0xfe);
+    cesarStep(cpu); // RTS
+    expect(cpu.registers.r[7]).toBe(4);
+    expect(cpu.registers.r[6]).toBe(0x100);
   });
 });

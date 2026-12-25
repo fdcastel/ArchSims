@@ -128,4 +128,21 @@ describe('ramses assembler parity', () => {
     expect(assembleInstruction('LDR A #0x1F')).toEqual(assembleInstruction('LDR A #31'));
     expect(() => assembleInstruction('LDR A #0x100')).toThrowError(/out of range 0-255: 0x100/);
   });
+
+  it('AssembleProgram fails with duplicate label', () => {
+    expect(() => assembleProgram(':L1\n:L1')).toThrowError(/Duplicate label: L1/);
+  });
+
+  it('records per-byte source-line mapping and instruction addresses', () => {
+    const program = `LDR A 10
+HLT
+@5
+42`;
+    const result = assembleProgram(program);
+    expect(result.addrToLine.get(0)).toBe(1);
+    expect(result.addrToLine.get(1)).toBe(1);
+    expect(result.addrToLine.get(2)).toBe(2);
+    expect(result.addrToLine.get(5)).toBe(4);
+    expect(result.instrAddrs).toEqual([0, 2]);
+  });
 });

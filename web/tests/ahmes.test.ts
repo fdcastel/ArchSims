@@ -552,4 +552,34 @@ describe('ahmes', () => {
     ahmesStep(cpu);
     expectAhmesState(cpu, { halted: false });
   });
+
+  it('ROR rotates through carry across 9 steps and returns to start', () => {
+    const cpu = createAhmesCpu();
+    cpu.registers.accumulator = 0xb5;
+    cpu.registers.flags.carry = false;
+    for (let i = 0; i < 9; i++) {
+      cpu.memory.data[i] = AhmesInstruction.Ror;
+    }
+    for (let i = 0; i < 9; i++) {
+      ahmesStep(cpu);
+    }
+    expect(cpu.registers.accumulator).toBe(0xb5);
+    expect(cpu.registers.flags.carry).toBe(false);
+  });
+
+  it('Logical OR leaves C, V, B untouched', () => {
+    const cpu = createAhmesCpu();
+    cpu.registers.accumulator = 0x0f;
+    cpu.registers.flags.carry = true;
+    cpu.registers.flags.overflow = true;
+    cpu.registers.flags.borrow = true;
+    cpu.memory.data[0] = AhmesInstruction.Or;
+    cpu.memory.data[1] = 10;
+    cpu.memory.data[10] = 0xf0;
+    ahmesStep(cpu);
+    expect(cpu.registers.accumulator).toBe(0xff);
+    expect(cpu.registers.flags.carry).toBe(true);
+    expect(cpu.registers.flags.overflow).toBe(true);
+    expect(cpu.registers.flags.borrow).toBe(true);
+  });
 });
