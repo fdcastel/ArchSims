@@ -1,18 +1,15 @@
 <script lang="ts">
   import Segmented from '../primitives/Segmented.svelte';
 
-  type Accent = 'amber' | 'green' | 'ink' | 'dim';
-
   interface Props {
     name: string;
     value: number;
     width?: 8 | 16;
     active?: boolean;
-    accent?: Accent;
     hint?: string;
   }
 
-  let { name, value, width = 8, active = false, accent = 'amber', hint = '' }: Props = $props();
+  let { name, value, width = 8, active = false, hint = '' }: Props = $props();
 
   const mask = $derived(width === 16 ? 0xffff : 0xff);
   const masked = $derived(value & mask);
@@ -36,20 +33,20 @@
     {/if}
   </div>
   <div class="reg-value">
-    <Segmented text={hex} size="xl" color={accent} />
+    <Segmented text={hex} size="xl" />
   </div>
   <div class="reg-sub-row">
     <div class="reg-sub">
       <span class="reg-sub-key">DEC</span>
-      <Segmented text={dec} size="sm" color="dim" />
+      <Segmented text={dec} size="sm" dim />
     </div>
     <div class="reg-sub">
       {#if width === 16}
         <span class="reg-sub-key">±</span>
-        <Segmented text={signed} size="sm" color="dim" />
+        <Segmented text={signed} size="sm" dim />
       {:else}
         <span class="reg-sub-key">BIN</span>
-        <Segmented text={bin} size="sm" color="dim" />
+        <Segmented text={bin} size="sm" dim />
       {/if}
     </div>
   </div>

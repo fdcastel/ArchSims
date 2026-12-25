@@ -169,9 +169,6 @@
     stroke: currentColor;
     stroke-width: 1;
   }
-  :global(.chassis-paper) .amo-label-bg {
-    fill: rgba(255, 255, 255, 0.92);
-  }
 
   @media (prefers-reduced-motion: reduce) {
     .amo {

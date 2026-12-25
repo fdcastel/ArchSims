@@ -113,21 +113,4 @@
     color: #ffe0a0;
     text-shadow: 0 0 8px var(--phosphor-glow);
   }
-
-  :global(.chassis-paper) .panel-btn {
-    background: linear-gradient(180deg, #f0e6cf, #c9bd9e);
-  }
-  :global(.chassis-paper) .panel-btn-label {
-    color: #2b2722;
-    text-shadow: none;
-  }
-  :global(.chassis-paper) .panel-btn-green {
-    background: linear-gradient(180deg, #a4d8b0, #6ba87e);
-  }
-  :global(.chassis-paper) .panel-btn-red {
-    background: linear-gradient(180deg, #e2a0a0, #b26464);
-  }
-  :global(.chassis-paper) .panel-btn-amber {
-    background: linear-gradient(180deg, #efc88a, #b88b3a);
-  }
 </style>

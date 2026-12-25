@@ -135,9 +135,6 @@
     color: var(--accent);
     text-shadow: 0 0 6px var(--phosphor-glow);
   }
-  :global(.chassis-paper) .src-caret {
-    text-shadow: none;
-  }
   .src-bp-dot {
     color: #ef4482;
     text-shadow: 0 0 4px #ef4482;

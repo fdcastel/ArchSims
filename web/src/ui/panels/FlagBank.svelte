@@ -1,22 +1,21 @@
 <script lang="ts">
   import Etch from '../primitives/Etch.svelte';
   import Lamp from '../primitives/Lamp.svelte';
-  import type { FlagSpec, LampColor } from './types';
+  import type { FlagSpec } from './types';
 
   interface Props {
     flags: FlagSpec[];
-    accent?: Exclude<LampColor, 'red'>;
     title?: string;
   }
 
-  let { flags, accent = 'amber', title = 'FLAGS' }: Props = $props();
+  let { flags, title = 'FLAGS' }: Props = $props();
 </script>
 
 <div class="flag-bank">
   <Etch>{title}</Etch>
   <div class="flag-row">
     {#each flags as f (f.label)}
-      <Lamp on={f.on} color={f.color ?? accent} label={f.label} sub={f.sub ?? ''} />
+      <Lamp on={f.on} red={f.red ?? false} label={f.label} sub={f.sub ?? ''} />
     {/each}
   </div>
 </div>

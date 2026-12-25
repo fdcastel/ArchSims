@@ -1,10 +1,8 @@
-export type LampColor = 'amber' | 'green' | 'red' | 'ink';
-
 export interface FlagSpec {
   label: string;
   sub?: string;
   on: boolean;
-  color?: LampColor;
+  red?: boolean;
 }
 
 export type BitGroupColor = 'I' | 'R' | 'M' | 'S' | 'T';
@@ -17,13 +15,10 @@ export interface BitGroup {
   color: BitGroupColor;
 }
 
-export type OperandColor = 'amber' | 'green' | 'ink' | 'dim';
-
 export interface OperandRow {
   key: string;
   value: string;
   hint?: string;
-  color?: OperandColor;
 }
 
 export interface DisasmItem {
@@ -37,7 +32,7 @@ export interface DisasmItem {
 export interface Counter {
   label: string;
   value: number | string;
-  color?: OperandColor;
+  dim?: boolean;
   digits?: number;
 }
 

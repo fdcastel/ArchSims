@@ -10,7 +10,6 @@
     speed: number;
     speeds?: SpeedOption[];
     counters?: Counter[];
-    accent?: 'amber' | 'green' | 'ink';
     onStep: () => void;
     onRun: () => void;
     onBreak: () => void;
@@ -31,7 +30,6 @@
     speed,
     speeds = DEFAULT_SPEEDS,
     counters = [],
-    accent = 'amber',
     onStep,
     onRun,
     onBreak,
@@ -78,7 +76,7 @@
       {#each counters as c (c.label)}
         <div class="ctr">
           <span class="ctr-k">{c.label}</span>
-          <Segmented text={counterText(c)} size="sm" color={c.color ?? accent} />
+          <Segmented text={counterText(c)} size="sm" dim={c.dim ?? false} />
         </div>
       {/each}
     </div>

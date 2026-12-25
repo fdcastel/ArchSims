@@ -8,11 +8,10 @@
     addrDigits?: number;
     groups: BitGroup[];
     operands: OperandRow[];
-    accent?: 'amber' | 'green' | 'ink';
     minRows?: number;
   }
 
-  let { addr, addrDigits = 2, groups, operands, accent = 'amber', minRows = 0 }: Props = $props();
+  let { addr, addrDigits = 2, groups, operands, minRows = 0 }: Props = $props();
 
   const fillerCount = $derived(Math.max(0, minRows - operands.length));
   const fillers = $derived(Array.from({ length: fillerCount }, (_, i) => i));
@@ -32,7 +31,7 @@
   <div class="ir-head">
     <Etch>INSTRUCTION REGISTER</Etch>
     <div class="ir-addr">
-      @ <Segmented text={addrText} size="sm" color={accent} />
+      @ <Segmented text={addrText} size="sm" />
     </div>
   </div>
 
@@ -57,7 +56,7 @@
     {#each operands as row (row.key)}
       <div class="ir-operand-row">
         <span class="ir-operand-key">{row.key}</span>
-        <Segmented text={row.value} size="md" color={row.color ?? accent} />
+        <Segmented text={row.value} size="md" />
         {#if row.hint}
           <span class="ir-operand-bin">{row.hint}</span>
         {/if}
@@ -66,7 +65,7 @@
     {#each fillers as i (`filler-${i}`)}
       <div class="ir-operand-row ir-operand-filler" aria-hidden="true">
         <span class="ir-operand-key">—</span>
-        <Segmented text={'0'} size="md" color={accent} />
+        <Segmented text={'0'} size="md" />
       </div>
     {/each}
   </div>

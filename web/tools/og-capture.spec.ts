@@ -43,7 +43,7 @@ for (const t of targets) {
       });
     }
 
-    // Let fonts settle and the fetch-cycle sweep finish so captures are stable.
+    // Let fonts settle so captures are stable.
     await page.waitForTimeout(700);
 
     await page.screenshot({

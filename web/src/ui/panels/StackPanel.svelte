@@ -11,19 +11,10 @@
     depth?: number;
     /** Show even when SP is 0 and nothing has been pushed. */
     showEmpty?: boolean;
-    /** Accent for the top-of-stack highlight. */
-    accent?: 'amber' | 'green' | 'ink';
     title?: string;
   }
 
-  let {
-    bytes,
-    sp,
-    depth = 8,
-    showEmpty = false,
-    accent = 'amber',
-    title = 'STACK · R6',
-  }: Props = $props();
+  let { bytes, sp, depth = 8, showEmpty = false, title = 'STACK · R6' }: Props = $props();
 
   // SP points at the top-of-stack word (lower address = deeper).
   // Build a list of words from SP upwards (higher addresses) for visual "upward-growing" rendering.
@@ -53,7 +44,7 @@
           <Segmented
             text={item.word.toString(16).toUpperCase().padStart(4, '0')}
             size="sm"
-            color={item.isTop ? accent : 'dim'}
+            dim={!item.isTop}
           />
         </div>
       {/each}
@@ -93,9 +84,6 @@
     background: rgba(0, 0, 0, 0.25);
     border: 1px solid transparent;
     border-radius: 3px;
-  }
-  :global(.chassis-paper) .stack-row {
-    background: rgba(0, 0, 0, 0.04);
   }
   .stack-top {
     background: var(--phosphor-glow);

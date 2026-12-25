@@ -15,17 +15,13 @@ describe('Lamp', () => {
     expect(container.querySelector('.lamp')).toHaveClass('lamp-on');
   });
 
-  it('applies the colour class for each accent', () => {
-    for (const [color, cls] of [
-      ['amber', 'lamp-amber'],
-      ['green', 'lamp-green'],
-      ['red', 'lamp-red'],
-      ['ink', 'lamp-ink'],
-    ] as const) {
-      const { container, unmount } = render(Lamp, { props: { on: true, color, label: 'X' } });
-      expect(container.querySelector('.lamp'), `${color} -> ${cls}`).toHaveClass(cls);
-      unmount();
-    }
+  it('is red only when asked', () => {
+    expect(render(Lamp, { props: { red: true } }).container.querySelector('.lamp')).toHaveClass(
+      'lamp-red',
+    );
+    expect(render(Lamp, { props: {} }).container.querySelector('.lamp')).not.toHaveClass(
+      'lamp-red',
+    );
   });
 
   it('renders the label and sub captions', () => {

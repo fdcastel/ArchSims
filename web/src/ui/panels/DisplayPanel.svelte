@@ -98,9 +98,6 @@
     gap: 2px;
     box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.6);
   }
-  :global(.chassis-paper) .disp-screen {
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
-  }
   .disp-cell {
     display: flex;
     align-items: center;
@@ -113,10 +110,6 @@
     border-radius: 2px;
     background: rgba(255, 255, 255, 0.02);
     transition: background 180ms ease;
-  }
-  :global(.chassis-paper) .disp-cell {
-    text-shadow: none;
-    background: transparent;
   }
   .disp-cell.just-written {
     background: var(--phosphor-glow);

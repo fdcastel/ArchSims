@@ -88,9 +88,6 @@
     color: var(--accent);
     text-shadow: 0 0 6px var(--phosphor-glow);
   }
-  :global(.chassis-paper) .sra-op {
-    text-shadow: none;
-  }
   .sra-op-idle {
     color: var(--silk-dim);
     text-shadow: none;
@@ -112,9 +109,6 @@
     min-width: 28px;
     transition: all 140ms ease;
   }
-  :global(.chassis-paper) .sra-carry {
-    background: rgba(0, 0, 0, 0.04);
-  }
   .sra-carry-k {
     font-size: 9px;
     letter-spacing: 0.22em;
@@ -133,9 +127,6 @@
   .sra-carry-on .sra-carry-v {
     color: var(--accent);
     text-shadow: 0 0 6px var(--phosphor-glow);
-  }
-  :global(.chassis-paper) .sra-carry-on .sra-carry-v {
-    text-shadow: none;
   }
 
   .sra-arrow {
@@ -176,9 +167,6 @@
     color: var(--silk-dim);
     transition: all 140ms ease;
   }
-  :global(.chassis-paper) .sra-cell {
-    background: rgba(0, 0, 0, 0.04);
-  }
   .sra-cell.on {
     background: var(--phosphor-glow);
     border-color: var(--accent);
@@ -191,9 +179,6 @@
   }
   .sra-cell.on .sra-bit {
     text-shadow: 0 0 6px var(--phosphor-glow);
-  }
-  :global(.chassis-paper) .sra-cell.on .sra-bit {
-    text-shadow: none;
   }
   .sra-idx {
     font-size: 8px;

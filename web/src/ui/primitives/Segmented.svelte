@@ -1,14 +1,13 @@
 <script lang="ts">
   export type SegmentedSize = 'xl' | 'md' | 'sm';
-  export type SegmentedTone = 'amber' | 'green' | 'ink' | 'dim';
 
   interface Props {
     text: string;
     size?: SegmentedSize;
-    color?: SegmentedTone;
+    dim?: boolean;
   }
 
-  let { text, size = 'md', color = 'amber' }: Props = $props();
+  let { text, size = 'md', dim = false }: Props = $props();
 
   const chars = $derived(text.split(''));
 </script>
@@ -18,10 +17,7 @@
   class:seg-xl={size === 'xl'}
   class:seg-md={size === 'md'}
   class:seg-sm={size === 'sm'}
-  class:seg-amber={color === 'amber'}
-  class:seg-green={color === 'green'}
-  class:seg-ink={color === 'ink'}
-  class:seg-dim={color === 'dim'}
+  class:seg-dim={dim}
 >
   {#each chars as c, i (i)}
     <span class="seg-char" class:seg-blank={c === ' '}>{c}</span>
@@ -67,10 +63,6 @@
     }
   }
 
-  .seg-ink {
-    color: var(--phosphor);
-    text-shadow: none;
-  }
   .seg-dim {
     color: var(--silk-dim);
     text-shadow: none;

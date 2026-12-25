@@ -1,16 +1,15 @@
 import { writable, type Writable } from 'svelte/store';
 
-export type Palette = 'amber' | 'green' | 'paper';
-export type Base = 'hex' | 'dec' | 'bin';
-export type Density = 'comfortable' | 'compact';
+const PALETTES = ['amber', 'green'] as const;
+const BASES = ['hex', 'dec', 'bin'] as const;
+
+export type Palette = (typeof PALETTES)[number];
+export type Base = (typeof BASES)[number];
 
 export interface Tweaks {
   palette: Palette;
   base: Base;
-  density: Density;
   showAnnotations: boolean;
-  /** Show fetch/decode/execute/flags sub-step animator (P4-06). */
-  showFetchCycle: boolean;
 }
 
 export type Machine = 'neander' | 'ahmes' | 'ramses' | 'cesar';
@@ -18,9 +17,7 @@ export type Machine = 'neander' | 'ahmes' | 'ramses' | 'cesar';
 export const TWEAKS_DEFAULTS: Tweaks = {
   palette: 'green',
   base: 'hex',
-  density: 'compact',
   showAnnotations: true,
-  showFetchCycle: false,
 };
 
 export const tweaksStorageKey = (machine: Machine): string => `${machine}.tweaks`;
@@ -30,12 +27,16 @@ function readFromStorage(machine: Machine): Tweaks | null {
   try {
     const raw = localStorage.getItem(tweaksStorageKey(machine));
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    const result = { ...TWEAKS_DEFAULTS };
-    for (const key of Object.keys(TWEAKS_DEFAULTS) as (keyof Tweaks)[]) {
-      if (key in parsed) (result as Record<string, unknown>)[key] = parsed[key];
-    }
-    return result;
+    const stored = JSON.parse(raw) as Partial<Record<keyof Tweaks, unknown>>;
+    // A value saved by an older version may no longer exist (the `paper` palette).
+    return {
+      palette: PALETTES.find((p) => p === stored.palette) ?? TWEAKS_DEFAULTS.palette,
+      base: BASES.find((b) => b === stored.base) ?? TWEAKS_DEFAULTS.base,
+      showAnnotations:
+        typeof stored.showAnnotations === 'boolean'
+          ? stored.showAnnotations
+          : TWEAKS_DEFAULTS.showAnnotations,
+    };
   } catch {
     return null;
   }

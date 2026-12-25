@@ -25,7 +25,6 @@
   import Controls from './Controls.svelte';
   import Disassembly from './Disassembly.svelte';
   import DisplayPanel from './DisplayPanel.svelte';
-  import FetchCycle from './FetchCycle.svelte';
   import FlagBank from './FlagBank.svelte';
   import IRDecoder from './IRDecoder.svelte';
   import KeyboardInput from './KeyboardInput.svelte';
@@ -391,7 +390,7 @@
     { label: 'Z', sub: 'zero', on: regs.flags.zero },
     { label: 'V', sub: 'ovfl', on: regs.flags.overflow },
     { label: 'C', sub: 'carry', on: regs.flags.carry },
-    { label: 'HLT', sub: 'halt', on: regs.flags.halted, color: 'red' },
+    { label: 'HLT', sub: 'halt', on: regs.flags.halted, red: true },
   ]);
 
   // Disassembly: walk bytes starting at page boundary to keep list size bounded.
@@ -426,10 +425,6 @@
     }
     return items;
   });
-
-  const accentAll = $derived<'amber' | 'green' | 'ink'>(
-    $tweaks.palette === 'green' ? 'green' : $tweaks.palette === 'paper' ? 'ink' : 'amber',
-  );
 
   const diagnostics = $derived({
     steps: $cpuStore.tick,
@@ -509,7 +504,6 @@
             value={r[idx] ?? 0}
             width={16}
             active={activeRegs().has(idx)}
-            accent={accentAll}
           />
         {/each}
         <RegisterTile
@@ -517,24 +511,12 @@
           value={r[6] ?? 0}
           width={16}
           active={activeRegs().has(6)}
-          accent={accentAll}
           hint="SP"
         />
-        <RegisterTile
-          name="R7"
-          value={r[7] ?? 0}
-          width={16}
-          active={true}
-          accent={accentAll}
-          hint="PC"
-        />
+        <RegisterTile name="R7" value={r[7] ?? 0} width={16} active={true} hint="PC" />
       </div>
 
-      <FlagBank {flags} accent={accentAll} title="FLAGS · N Z V C" />
-
-      {#if $tweaks.showFetchCycle}
-        <FetchCycle steps={$cpuStore.tick} hasSource={isTwoOperand} />
-      {/if}
+      <FlagBank {flags} title="FLAGS · N Z V C" />
 
       {#if sobRemaining() !== null && $tweaks.showAnnotations}
         <div class="sob-note">
@@ -543,13 +525,12 @@
         </div>
       {/if}
 
-      <IRDecoder addr={irStart} addrDigits={4} {groups} {operands} accent={accentAll} minRows={4} />
+      <IRDecoder addr={irStart} addrDigits={4} {groups} {operands} minRows={4} />
 
       <Controls
         halted={regs.flags.halted}
         {running}
         {speed}
-        accent={accentAll}
         onStep={doStep}
         onRun={doRun}
         onBreak={doBreak}
@@ -557,8 +538,8 @@
         {onSpeed}
         counters={[
           { label: 'STEPS', value: $cpuStore.tick, digits: 5 },
-          { label: 'READS', value: cpu.memory.readCount, digits: 5, color: 'dim' },
-          { label: 'WRITES', value: cpu.memory.writeCount, digits: 5, color: 'dim' },
+          { label: 'READS', value: cpu.memory.readCount, digits: 5, dim: true },
+          { label: 'WRITES', value: cpu.memory.writeCount, digits: 5, dim: true },
         ]}
       />
     </section>
@@ -634,13 +615,7 @@
         title={`DISASSEMBLY · ${currentSample.name.toUpperCase()}`}
       />
 
-      <StackPanel
-        bytes={cpu.memory.data}
-        sp={r[6] ?? 0}
-        depth={8}
-        showEmpty={r6EverWritten}
-        accent={accentAll}
-      />
+      <StackPanel bytes={cpu.memory.data} sp={r[6] ?? 0} depth={8} showEmpty={r6EverWritten} />
 
       {#if currentSample.sourceText && currentSample.addrToLine}
         <SourceView

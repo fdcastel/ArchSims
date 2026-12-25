@@ -139,9 +139,6 @@
     font-size: 11px;
     letter-spacing: 0.06em;
   }
-  :global(.chassis-paper) .kbd-input {
-    color: var(--accent);
-  }
   .kbd-input:focus {
     outline: none;
     border-color: var(--accent);
@@ -162,10 +159,6 @@
     font-weight: 700;
     cursor: pointer;
   }
-  :global(.chassis-paper) .kbd-btn {
-    background: linear-gradient(180deg, #f0e6cf, #d6c9a7);
-    color: #2b2722;
-  }
   .kbd-btn:hover:not(:disabled) {
     border-color: var(--accent);
     color: var(--accent);
@@ -184,9 +177,6 @@
     padding-top: 4px;
     border-top: 1px dashed rgba(255, 255, 255, 0.05);
   }
-  :global(.chassis-paper) .kbd-recent {
-    border-top-color: rgba(0, 0, 0, 0.08);
-  }
   .kbd-recent-v {
     display: flex;
     gap: 4px;
@@ -198,8 +188,5 @@
     border: 1px solid var(--chassis-edge);
     border-radius: 2px;
     color: var(--silk);
-  }
-  :global(.chassis-paper) .kbd-recent-byte {
-    background: rgba(0, 0, 0, 0.05);
   }
 </style>

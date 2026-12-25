@@ -2,7 +2,6 @@
   import type { Snippet } from 'svelte';
   import type { Machine, TweaksStore } from '../../stores/tweaks';
   import Lamp from '../primitives/Lamp.svelte';
-  import Scanlines from '../primitives/Scanlines.svelte';
 
   interface Props {
     machine: Machine;
@@ -29,23 +28,16 @@
   }: Props = $props();
 
   const MACHINE_ORDER: Machine[] = ['neander', 'ahmes', 'ramses', 'cesar'];
-
-  const accentLamp = $derived<'amber' | 'green' | 'ink'>(
-    $tweaks.palette === 'green' ? 'green' : $tweaks.palette === 'paper' ? 'ink' : 'amber',
-  );
 </script>
 
 <div
   class="chassis"
   class:chassis-amber={$tweaks.palette === 'amber'}
   class:chassis-green={$tweaks.palette === 'green'}
-  class:chassis-paper={$tweaks.palette === 'paper'}
-  class:density-comfortable={$tweaks.density === 'comfortable'}
-  class:density-compact={$tweaks.density === 'compact'}
   class:ann-on={$tweaks.showAnnotations}
   class:ann-off={!$tweaks.showAnnotations}
 >
-  <Scanlines palette={$tweaks.palette} />
+  <div class="scanlines" aria-hidden="true"></div>
 
   <header class="chassis-head">
     <div class="chassis-head-left">
@@ -62,9 +54,9 @@
     </div>
     <div class="chassis-head-right">
       <div class="power">
-        <Lamp on={true} color="red" label="PWR" />
-        <Lamp on={running && !halted} color={accentLamp} label="RUN" />
-        <Lamp on={halted} color="amber" label="HLT" />
+        <Lamp on={true} red label="PWR" />
+        <Lamp on={running && !halted} label="RUN" />
+        <Lamp on={halted} label="HLT" />
       </div>
       {#if serial}
         <div class="serial">{serial}</div>
@@ -117,13 +109,6 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.05),
       0 2px 0 var(--chassis-edge);
     margin-bottom: 16px;
-  }
-  :global(.chassis-paper) .chassis-head {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.6),
-      0 2px 0 var(--chassis-edge);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(0, 0, 0, 0.02)), var(--chassis-2);
   }
 
   .chassis-head-left {
@@ -215,9 +200,6 @@
     color: var(--silk-dim);
     border-top: 1px dashed rgba(255, 255, 255, 0.08);
   }
-  :global(.chassis-paper) .chassis-foot {
-    border-top-color: rgba(0, 0, 0, 0.1);
-  }
   .chassis-foot-mid b {
     color: var(--accent);
     letter-spacing: 0.24em;
@@ -254,10 +236,6 @@
     border-style: solid;
     border-color: var(--accent);
     background: rgba(255, 255, 255, 0.03);
-  }
-  :global(.chassis-paper) .foot-service-btn:hover,
-  :global(.chassis-paper) .foot-service-btn.foot-service-on {
-    background: rgba(0, 0, 0, 0.04);
   }
   .foot-service-icon {
     display: inline-flex;

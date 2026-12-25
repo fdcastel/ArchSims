@@ -92,7 +92,7 @@ pnpm -C web perf            # assert the per-page transfer budget
 pnpm -C web og              # regenerate the Open Graph share cards
 ```
 
-The dev server auto-opens the landing page with machine cards; each card links to its front panel (`/neander`, `/ahmes`, `/ramses`, `/cesar`) and its manual (`/manuals/<name>`). Every panel exposes a Service drawer (right-edge button) with palette, base, density, sample-loader, and `.mem` image save/load controls.
+The dev server auto-opens the landing page with machine cards; each card links to its front panel (`/neander`, `/ahmes`, `/ramses`, `/cesar`) and its manual (`/manuals/<name>`). Every panel exposes a Service drawer (right-edge button) with palette, base, annotations, sample-loader, and `.mem` image save/load controls.
 
 ### Deploying your own copy
 

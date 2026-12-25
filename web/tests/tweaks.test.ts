@@ -56,11 +56,9 @@ describe('tweaksStore', () => {
 
   it('restores a fully persisted value', () => {
     const persisted: Tweaks = {
-      palette: 'paper',
+      palette: 'amber',
       base: 'bin',
-      density: 'comfortable',
       showAnnotations: false,
-      showFetchCycle: true,
     };
     storage.setItem('cesar.tweaks', JSON.stringify(persisted));
 
@@ -83,6 +81,11 @@ describe('tweaksStore', () => {
     const store = createTweaksStore('ramses');
     expect(get(store)).toEqual({ ...TWEAKS_DEFAULTS, palette: 'amber' });
     expect((get(store) as unknown as { frame?: unknown }).frame).toBeUndefined();
+  });
+
+  it('replaces a stored value that no longer exists with the default', () => {
+    storage.setItem('ramses.tweaks', JSON.stringify({ palette: 'paper', base: 'dec' }));
+    expect(get(createTweaksStore('ramses'))).toEqual({ ...TWEAKS_DEFAULTS, base: 'dec' });
   });
 
   it('falls back to defaults when the persisted value is malformed', () => {
@@ -108,7 +111,7 @@ describe('tweaksStore', () => {
 
   it('.reset restores defaults and persists them', () => {
     const store = createTweaksStore('cesar');
-    store.patch({ palette: 'paper', showAnnotations: false });
+    store.patch({ palette: 'amber', showAnnotations: false });
     store.reset();
     expect(get(store)).toEqual(TWEAKS_DEFAULTS);
     expect(JSON.parse(storage.getItem('cesar.tweaks') ?? '{}')).toEqual(TWEAKS_DEFAULTS);
@@ -119,9 +122,7 @@ describe('tweaksStore', () => {
     const next: Tweaks = {
       palette: 'amber',
       base: 'dec',
-      density: 'compact',
       showAnnotations: false,
-      showFetchCycle: false,
     };
     store.set(next);
     expect(get(store)).toEqual(next);
@@ -132,28 +133,28 @@ describe('tweaksStore', () => {
     const store = createTweaksStore('ramses');
     const seen: Palette[] = [];
     const unsub = store.subscribe((t) => seen.push(t.palette));
-    store.patch({ palette: 'paper' });
     store.patch({ palette: 'amber' });
+    store.patch({ palette: 'green' });
     unsub();
-    expect(seen).toEqual([TWEAKS_DEFAULTS.palette, 'paper', 'amber']);
+    expect(seen).toEqual([TWEAKS_DEFAULTS.palette, 'amber', 'green']);
   });
 
   it('each machine key is isolated', () => {
     const neander = createTweaksStore('neander');
     const cesar = createTweaksStore('cesar');
     neander.patch({ palette: 'amber' });
-    cesar.patch({ palette: 'paper' });
+    cesar.patch({ palette: 'green' });
     expect(get(neander).palette).toBe('amber');
-    expect(get(cesar).palette).toBe('paper');
+    expect(get(cesar).palette).toBe('green');
     expect(JSON.parse(storage.getItem('neander.tweaks') ?? '{}').palette).toBe('amber');
-    expect(JSON.parse(storage.getItem('cesar.tweaks') ?? '{}').palette).toBe('paper');
+    expect(JSON.parse(storage.getItem('cesar.tweaks') ?? '{}').palette).toBe('green');
   });
 
   it('falls back to defaults without a localStorage global (SSR-safe)', () => {
     delete (globalThis as { localStorage?: StorageLike }).localStorage;
     const store = createTweaksStore('ramses');
     expect(get(store)).toEqual(TWEAKS_DEFAULTS);
-    store.patch({ palette: 'paper' });
-    expect(get(store).palette).toBe('paper');
+    store.patch({ palette: 'amber' });
+    expect(get(store).palette).toBe('amber');
   });
 });

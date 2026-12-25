@@ -26,22 +26,6 @@ test.describe('Service Drawer — tweaks wiring', () => {
     await page.getByRole('button', { name: /^CRT Green$/ }).click();
     await expect(chassis).toHaveClass(/chassis-green/);
     await expect(chassis).not.toHaveClass(/chassis-amber/);
-
-    await page.getByRole('button', { name: /^Paper$/ }).click();
-    await expect(chassis).toHaveClass(/chassis-paper/);
-  });
-
-  test('density buttons swap the density class', async ({ page }) => {
-    await page.goto('/neander');
-    await openDrawer(page);
-    const chassis = page.locator('.chassis').first();
-
-    await page.getByRole('button', { name: /^Comfy$/ }).click();
-    await expect(chassis).toHaveClass(/density-comfortable/);
-
-    await page.getByRole('button', { name: /^Compact$/ }).click();
-    await expect(chassis).toHaveClass(/density-compact/);
-    await expect(chassis).not.toHaveClass(/density-comfortable/);
   });
 
   test('annotations on/off toggle the chassis class', async ({ page }) => {
@@ -49,26 +33,12 @@ test.describe('Service Drawer — tweaks wiring', () => {
     await openDrawer(page);
     const chassis = page.locator('.chassis').first();
 
-    // Annotations row has two "Off" buttons on the page (also fetch-cycle).
-    // Target by walking from the "Annotations" label.
     const annotationsRow = page.locator('.sd-row', { hasText: 'Annotations' });
     await annotationsRow.getByRole('button', { name: /^Off$/ }).click();
     await expect(chassis).toHaveClass(/ann-off/);
 
     await annotationsRow.getByRole('button', { name: /^On$/ }).click();
     await expect(chassis).toHaveClass(/ann-on/);
-  });
-
-  test('fetch-cycle toggle mounts/unmounts the FetchCycle panel', async ({ page }) => {
-    await page.goto('/neander');
-    await openDrawer(page);
-
-    const fetchRow = page.locator('.sd-row', { hasText: 'Fetch-cycle widget' });
-    await fetchRow.getByRole('button', { name: /^On$/ }).click();
-    await expect(page.locator('[class*="fetch-cycle"], [class*="fc-cell"]').first()).toBeVisible();
-
-    await fetchRow.getByRole('button', { name: /^Off$/ }).click();
-    await expect(page.locator('[class*="fetch-cycle"], [class*="fc-cell"]')).toHaveCount(0);
   });
 
   test('active option carries the sd-on class for visual feedback', async ({ page }) => {
@@ -88,28 +58,28 @@ test.describe('Service Drawer — tweaks wiring', () => {
   test('tweaks persist to localStorage under the per-machine key', async ({ page }) => {
     await page.goto('/neander');
     await openDrawer(page);
-    await page.getByRole('button', { name: /^Paper$/ }).click();
+    await page.getByRole('button', { name: /^Amber$/ }).click();
     await page.getByRole('button', { name: /^DEC$/ }).click();
 
     // Read localStorage directly and survive a reload.
     const stored = await page.evaluate(() => localStorage.getItem('neander.tweaks'));
     expect(stored, 'neander.tweaks key written').not.toBeNull();
     const parsed = JSON.parse(stored ?? '{}');
-    expect(parsed.palette).toBe('paper');
+    expect(parsed.palette).toBe('amber');
     expect(parsed.base).toBe('dec');
 
     await page.reload({ waitUntil: 'networkidle' });
-    await expect(page.locator('.chassis').first()).toHaveClass(/chassis-paper/);
+    await expect(page.locator('.chassis').first()).toHaveClass(/chassis-amber/);
   });
 
   test('each machine has its own isolated tweaks key', async ({ page }) => {
     await page.goto('/neander');
     await openDrawer(page);
-    await page.getByRole('button', { name: /^Amber$/ }).click();
+    await page.getByRole('button', { name: /^CRT Green$/ }).click();
 
     await page.goto('/ahmes');
     await openDrawer(page);
-    await page.getByRole('button', { name: /^Paper$/ }).click();
+    await page.getByRole('button', { name: /^Amber$/ }).click();
 
     const neander = await page.evaluate(() =>
       JSON.parse(localStorage.getItem('neander.tweaks') ?? '{}'),
@@ -117,8 +87,8 @@ test.describe('Service Drawer — tweaks wiring', () => {
     const ahmes = await page.evaluate(() =>
       JSON.parse(localStorage.getItem('ahmes.tweaks') ?? '{}'),
     );
-    expect(neander.palette).toBe('amber');
-    expect(ahmes.palette).toBe('paper');
+    expect(neander.palette).toBe('green');
+    expect(ahmes.palette).toBe('amber');
   });
 
   test('SAVE .MEM triggers a browser download', async ({ page }) => {

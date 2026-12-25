@@ -39,25 +39,15 @@ describe('Segmented', () => {
     }
   });
 
-  it('applies the tone class per colour', () => {
-    for (const [color, cls] of [
-      ['amber', 'seg-amber'],
-      ['green', 'seg-green'],
-      ['ink', 'seg-ink'],
-      ['dim', 'seg-dim'],
-    ] as const) {
-      const { container, unmount } = render(Segmented, {
-        props: { text: '42', color },
-      });
-      expect(container.querySelector('.segmented')).toHaveClass(cls);
-      unmount();
-    }
-  });
-
-  it('defaults to md size + amber colour', () => {
+  it('defaults to md size, not dimmed', () => {
     const { container } = render(Segmented, { props: { text: 'A' } });
     const seg = container.querySelector('.segmented');
     expect(seg).toHaveClass('seg-md');
-    expect(seg).toHaveClass('seg-amber');
+    expect(seg).not.toHaveClass('seg-dim');
+  });
+
+  it('dims on request', () => {
+    const { container } = render(Segmented, { props: { text: 'A', dim: true } });
+    expect(container.querySelector('.segmented')).toHaveClass('seg-dim');
   });
 });

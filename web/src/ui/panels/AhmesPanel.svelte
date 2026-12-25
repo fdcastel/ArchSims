@@ -16,7 +16,6 @@
   import ServiceDrawer from '../chassis/ServiceDrawer.svelte';
   import Controls from './Controls.svelte';
   import Disassembly from './Disassembly.svelte';
-  import FetchCycle from './FetchCycle.svelte';
   import FlagBank from './FlagBank.svelte';
   import IRDecoder from './IRDecoder.svelte';
   import MemoryGrid from './MemoryGrid.svelte';
@@ -292,7 +291,7 @@
     { label: 'V', sub: 'ovfl', on: regs.flags.overflow },
     { label: 'C', sub: 'carry', on: regs.flags.carry },
     { label: 'B', sub: 'borrow', on: regs.flags.borrow },
-    { label: 'HLT', sub: 'halt', on: regs.flags.halted, color: 'red' },
+    { label: 'HLT', sub: 'halt', on: regs.flags.halted, red: true },
   ]);
 
   // Categorize disassembly entries so the panel can color them per Ahmes manual §7.2.
@@ -324,10 +323,6 @@
     }
     return items;
   });
-
-  const accentAll = $derived<'amber' | 'green' | 'ink'>(
-    $tweaks.palette === 'green' ? 'green' : $tweaks.palette === 'paper' ? 'ink' : 'amber',
-  );
 
   const diagnostics = $derived({
     steps: $cpuStore.tick,
@@ -369,31 +364,20 @@
   <div class="panel-grid">
     <section class="col col-left">
       <div class="tiles">
-        <RegisterTile
-          name="AC"
-          value={regs.accumulator}
-          active={true}
-          accent={accentAll}
-          hint="accumulator"
-        />
+        <RegisterTile name="AC" value={regs.accumulator} active={true} hint="accumulator" />
         <RegisterTile name="PC" value={regs.programCounter} hint="program counter" />
       </div>
 
-      <FlagBank {flags} accent={accentAll} title="FLAGS · N Z V C B" />
-
-      {#if $tweaks.showFetchCycle}
-        <FetchCycle steps={$cpuStore.tick} hasSource={false} />
-      {/if}
+      <FlagBank {flags} title="FLAGS · N Z V C B" />
 
       <ShiftRotateAnimation ac={regs.accumulator} carry={regs.flags.carry} op={lastShiftOp} />
 
-      <IRDecoder addr={irStart} {groups} {operands} accent={accentAll} minRows={2} />
+      <IRDecoder addr={irStart} {groups} {operands} minRows={2} />
 
       <Controls
         halted={regs.flags.halted}
         {running}
         {speed}
-        accent={accentAll}
         onStep={doStep}
         onRun={doRun}
         onBreak={doBreak}
@@ -401,8 +385,8 @@
         {onSpeed}
         counters={[
           { label: 'STEPS', value: $cpuStore.tick, digits: 5 },
-          { label: 'READS', value: cpu.memory.readCount, digits: 5, color: 'dim' },
-          { label: 'WRITES', value: cpu.memory.writeCount, digits: 5, color: 'dim' },
+          { label: 'READS', value: cpu.memory.readCount, digits: 5, dim: true },
+          { label: 'WRITES', value: cpu.memory.writeCount, digits: 5, dim: true },
         ]}
       />
     </section>

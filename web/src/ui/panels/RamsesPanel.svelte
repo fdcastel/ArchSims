@@ -21,7 +21,6 @@
   import AddressingModeArrow from './AddressingModeArrow.svelte';
   import Controls from './Controls.svelte';
   import Disassembly from './Disassembly.svelte';
-  import FetchCycle from './FetchCycle.svelte';
   import FlagBank from './FlagBank.svelte';
   import IRDecoder from './IRDecoder.svelte';
   import MemoryGrid from './MemoryGrid.svelte';
@@ -283,7 +282,7 @@
     { label: 'N', sub: 'neg', on: regs.flags.negative },
     { label: 'Z', sub: 'zero', on: regs.flags.zero },
     { label: 'C', sub: 'carry', on: regs.flags.carry },
-    { label: 'HLT', sub: 'halt', on: regs.flags.halted, color: 'red' },
+    { label: 'HLT', sub: 'halt', on: regs.flags.halted, red: true },
   ]);
 
   const disasm = $derived.by<DisasmItem[]>(() => {
@@ -319,10 +318,6 @@
       label: modeMnemonic[irMode] ?? '',
     };
   });
-
-  const accentAll = $derived<'amber' | 'green' | 'ink'>(
-    $tweaks.palette === 'green' ? 'green' : $tweaks.palette === 'paper' ? 'ink' : 'amber',
-  );
 
   const diagnostics = $derived({
     steps: $cpuStore.tick,
@@ -366,46 +361,25 @@
   <div class="panel-grid">
     <section class="col col-left">
       <div class="tiles tiles-4">
-        <RegisterTile
-          name="RA"
-          value={regs.ra}
-          active={activeReg === RamsesRegister.Ra}
-          accent={accentAll}
-        />
-        <RegisterTile
-          name="RB"
-          value={regs.rb}
-          active={activeReg === RamsesRegister.Rb}
-          accent={accentAll}
-        />
+        <RegisterTile name="RA" value={regs.ra} active={activeReg === RamsesRegister.Ra} />
+        <RegisterTile name="RB" value={regs.rb} active={activeReg === RamsesRegister.Rb} />
         <RegisterTile
           name="RX"
           value={regs.rx}
           active={activeReg === RamsesRegister.Rx || irMode === RamsesAddressMode.Indexed}
-          accent={accentAll}
           hint="index"
         />
-        <RegisterTile
-          name="PC"
-          value={regs.programCounter}
-          accent={accentAll}
-          hint="program counter"
-        />
+        <RegisterTile name="PC" value={regs.programCounter} hint="program counter" />
       </div>
 
-      <FlagBank {flags} accent={accentAll} title="FLAGS" />
+      <FlagBank {flags} title="FLAGS" />
 
-      {#if $tweaks.showFetchCycle}
-        <FetchCycle steps={$cpuStore.tick} hasSource={false} />
-      {/if}
-
-      <IRDecoder addr={irStart} {groups} {operands} accent={accentAll} minRows={3} />
+      <IRDecoder addr={irStart} {groups} {operands} minRows={3} />
 
       <Controls
         halted={regs.flags.halted}
         {running}
         {speed}
-        accent={accentAll}
         onStep={doStep}
         onRun={doRun}
         onBreak={doBreak}
@@ -413,8 +387,8 @@
         {onSpeed}
         counters={[
           { label: 'STEPS', value: $cpuStore.tick, digits: 5 },
-          { label: 'READS', value: cpu.memory.readCount, digits: 5, color: 'dim' },
-          { label: 'WRITES', value: cpu.memory.writeCount, digits: 5, color: 'dim' },
+          { label: 'READS', value: cpu.memory.readCount, digits: 5, dim: true },
+          { label: 'WRITES', value: cpu.memory.writeCount, digits: 5, dim: true },
         ]}
       />
     </section>

@@ -114,19 +114,14 @@
 
   type SegOpt<V extends string> = { v: V; label: string; swatch?: boolean };
 
-  const paletteOptions: SegOpt<'amber' | 'green' | 'paper'>[] = [
+  const paletteOptions: SegOpt<'amber' | 'green'>[] = [
     { v: 'amber', label: 'Amber', swatch: true },
     { v: 'green', label: 'CRT Green', swatch: true },
-    { v: 'paper', label: 'Paper', swatch: true },
   ];
   const baseOptions: SegOpt<'hex' | 'dec' | 'bin'>[] = [
     { v: 'hex', label: 'HEX' },
     { v: 'dec', label: 'DEC' },
     { v: 'bin', label: 'BIN' },
-  ];
-  const densityOptions: SegOpt<'comfortable' | 'compact'>[] = [
-    { v: 'comfortable', label: 'Comfy' },
-    { v: 'compact', label: 'Compact' },
   ];
   const annotationOptions: SegOpt<'on' | 'off'>[] = [
     { v: 'on', label: 'On' },
@@ -208,27 +203,6 @@
 
     <div class="sd-row">
       <div class="sd-row-meta">
-        <div class="sd-row-label">Density</div>
-        <div class="sd-row-hint">Panel spacing</div>
-      </div>
-      <div class="sd-row-ctrls">
-        <div class="sd-seg">
-          {#each densityOptions as o (o.v)}
-            <button
-              type="button"
-              class="sd-seg-btn"
-              class:sd-on={$tweaks.density === o.v}
-              onclick={() => tweaks.patch({ density: o.v })}
-            >
-              <span>{o.label}</span>
-            </button>
-          {/each}
-        </div>
-      </div>
-    </div>
-
-    <div class="sd-row">
-      <div class="sd-row-meta">
         <div class="sd-row-label">Annotations</div>
         <div class="sd-row-hint">Educational overlays &amp; labels</div>
       </div>
@@ -240,27 +214,6 @@
               class="sd-seg-btn"
               class:sd-on={($tweaks.showAnnotations ? 'on' : 'off') === o.v}
               onclick={() => tweaks.patch({ showAnnotations: o.v === 'on' })}
-            >
-              <span>{o.label}</span>
-            </button>
-          {/each}
-        </div>
-      </div>
-    </div>
-
-    <div class="sd-row">
-      <div class="sd-row-meta">
-        <div class="sd-row-label">Fetch-cycle widget</div>
-        <div class="sd-row-hint">Animate fetch / decode / execute / flags on each step</div>
-      </div>
-      <div class="sd-row-ctrls">
-        <div class="sd-seg">
-          {#each annotationOptions as o (o.v)}
-            <button
-              type="button"
-              class="sd-seg-btn"
-              class:sd-on={($tweaks.showFetchCycle ? 'on' : 'off') === o.v}
-              onclick={() => tweaks.patch({ showFetchCycle: o.v === 'on' })}
             >
               <span>{o.label}</span>
             </button>
@@ -403,9 +356,6 @@
     opacity: 1;
     pointer-events: auto;
   }
-  :global(.chassis-paper) .sd-backdrop {
-    background: rgba(40, 30, 10, 0.35);
-  }
 
   .service-drawer {
     position: fixed;
@@ -424,10 +374,6 @@
     color: var(--silk);
     overflow-y: auto;
   }
-  :global(.chassis-paper) .service-drawer {
-    background: linear-gradient(180deg, #faf4e4, #efe7d6);
-    color: #2b2722;
-  }
   .service-drawer.sd-open {
     transform: translateX(0);
   }
@@ -440,10 +386,6 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
     flex-shrink: 0;
-  }
-  :global(.chassis-paper) .sd-head {
-    border-bottom-color: rgba(0, 0, 0, 0.1);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent);
   }
   .sd-head-left {
     display: flex;
@@ -490,9 +432,6 @@
     padding: 16px 20px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
   }
-  :global(.chassis-paper) .sd-section {
-    border-bottom-color: rgba(0, 0, 0, 0.06);
-  }
   .sd-section-title {
     font-size: 10px;
     letter-spacing: 0.3em;
@@ -501,9 +440,6 @@
     margin-bottom: 12px;
     padding-bottom: 4px;
     border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
-  }
-  :global(.chassis-paper) .sd-section-title {
-    border-bottom-color: rgba(0, 0, 0, 0.1);
   }
 
   .sd-row {
@@ -540,9 +476,6 @@
     border-radius: 4px;
     padding: 2px;
   }
-  :global(.chassis-paper) .sd-seg {
-    background: rgba(0, 0, 0, 0.06);
-  }
   .sd-seg-btn {
     display: inline-flex;
     align-items: center;
@@ -566,9 +499,6 @@
     color: #0a0806;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   }
-  :global(.chassis-paper) .sd-seg-btn.sd-on {
-    color: #faf4e4;
-  }
   .sd-swatch {
     display: inline-block;
     width: 10px;
@@ -581,10 +511,6 @@
   }
   .swatch-green {
     background: radial-gradient(circle at 35% 30%, #c2ffde, #5dfb9b 60%, #14723d);
-  }
-  .swatch-paper {
-    background: radial-gradient(circle at 35% 30%, #fffdf4, #d8cda9 70%, #9f9472);
-    border-color: #7a7262;
   }
 
   .sd-btn {
@@ -611,13 +537,6 @@
   .sd-btn:active {
     transform: translateY(1px);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-  }
-  :global(.chassis-paper) .sd-btn {
-    background: linear-gradient(180deg, #f0e6cf, #d6c9a7);
-    color: #2b2722;
-  }
-  :global(.chassis-paper) .sd-btn:hover {
-    background: linear-gradient(180deg, #faf0d8, #e6dbba);
   }
   .sd-btn-icon {
     font-size: 13px;
@@ -655,10 +574,6 @@
     border-radius: 4px;
     cursor: pointer;
   }
-  :global(.chassis-paper) .sd-select {
-    background: rgba(0, 0, 0, 0.06);
-    color: #2b2722;
-  }
   .sd-sample-desc {
     font-size: 10px;
     letter-spacing: 0.04em;
@@ -689,9 +604,6 @@
     border-radius: 4px;
     padding: 8px 10px;
   }
-  :global(.chassis-paper) .sd-diag {
-    background: rgba(0, 0, 0, 0.04);
-  }
   .sd-diag-k {
     font-size: 9px;
     letter-spacing: 0.22em;
@@ -704,9 +616,6 @@
     text-shadow: 0 0 6px var(--phosphor-glow);
     margin-top: 2px;
   }
-  :global(.chassis-paper) .sd-diag-v {
-    text-shadow: none;
-  }
 
   .sd-foot {
     margin-top: auto;
@@ -718,8 +627,5 @@
     display: flex;
     justify-content: space-between;
     flex-shrink: 0;
-  }
-  :global(.chassis-paper) .sd-foot {
-    border-top-color: rgba(0, 0, 0, 0.1);
   }
 </style>
