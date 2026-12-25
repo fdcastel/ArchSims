@@ -12,7 +12,7 @@ export const button = (page: Page, name: RegExp): Locator =>
   page.getByRole('button', { name }).first();
 export const step = (page: Page): Locator => button(page, /^STEP/);
 export const run = (page: Page): Locator => button(page, /^RUN\s+CONTINUOUS/);
-export const breakButton = (page: Page): Locator => button(page, /^BREAK/);
+export const breakButton = (page: Page): Locator => button(page, /^BREAK\s+PAUSE/);
 export const reset = (page: Page): Locator => button(page, /^RESET/);
 
 export const cell = (page: Page, address: number): Locator =>

@@ -82,6 +82,26 @@ describe('machine', () => {
     expect(changed()).toEqual([]);
   });
 
+  it('lists the bytes marked as data as data, and decodes again after them', () => {
+    const m = start(neander);
+    const texts = () => m.disassembly(0, 5).map((item) => item.text);
+    m.load([I.Jmp, 3, I.Lda, I.Not, I.Hlt]);
+    expect(texts()).toEqual(['JMP 3', 'LDA 96', 'HLT']); // LDA takes the NOT for its operand
+    m.markData(2, 2, true);
+    expect(texts()).toEqual(['JMP 3', 'DATA 32', 'NOT', 'HLT']);
+    m.markData(4, 2, true); // in any order
+    expect(texts()).toEqual(['JMP 3', 'DATA 32', 'DATA 96', 'DATA 240']);
+    m.markData(3, 4, false);
+    expect(texts()).toEqual(['JMP 3', 'DATA 32', 'NOT', 'HLT']);
+
+    m.step();
+    expect(m.view.pc, 'the CPU does not care').toBe(3);
+    m.reset();
+    expect([...m.data]).toEqual([2]);
+    m.load([I.Hlt]);
+    expect([...m.data]).toEqual([]);
+  });
+
   it('keeps the address of a taken jump', () => {
     const m = start(neander);
     m.load([I.Jmp, 0x40]);
@@ -192,8 +212,8 @@ describe('machine', () => {
     expect(m.disassembly(0, 96).some((item) => item.label)).toBe(true);
     m.load([0xf0]);
     expect(m.disassembly(0, 2)).toEqual([
-      { addr: 0, text: 'HLT', size: 1, bytes: [0xf0], label: undefined },
-      { addr: 1, text: 'NOP', size: 1, bytes: [0], label: undefined },
+      { addr: 0, text: 'HLT', size: 1, bytes: [0xf0], label: undefined, data: false },
+      { addr: 1, text: 'NOP', size: 1, bytes: [0], label: undefined, data: false },
     ]);
   });
 

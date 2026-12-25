@@ -47,7 +47,10 @@
       {const isIR = $derived(item.addr === irAddr)}
       {const isBP = $derived(bps.has(item.addr))}
       <div
-        class={['disasm-row', { 'disasm-ir': isIR, 'disasm-pc': isPC, 'disasm-bp': isBP }]}
+        class={[
+          'disasm-row',
+          { 'disasm-ir': isIR, 'disasm-pc': isPC, 'disasm-bp': isBP, 'disasm-data': item.data },
+        ]}
         onclick={() => onToggleBreakpoint?.(item.addr)}
         onkeydown={(e) => handleArrowKeys(e, () => onToggleBreakpoint?.(item.addr))}
         onfocus={() => (lastFocused = item.addr)}
@@ -198,6 +201,9 @@
   .disasm-pc {
     background: rgba(244, 167, 40, 0.08);
     border-color: rgba(244, 167, 40, 0.35);
+  }
+  .disasm-data .disasm-mnem {
+    color: #ffcf8a;
   }
   .disasm-bp::before {
     content: '';

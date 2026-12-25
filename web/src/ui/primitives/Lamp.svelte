@@ -56,7 +56,6 @@
   @keyframes changed {
     from {
       outline-width: 4px;
-      outline-offset: 6px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

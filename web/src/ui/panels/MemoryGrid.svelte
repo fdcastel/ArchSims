@@ -15,6 +15,9 @@
     effAddr?: number | null;
     breakpoints?: ReadonlySet<number>;
     onToggleBreakpoint?: (addr: number) => void;
+    /** Addresses marked as data. */
+    data?: ReadonlySet<number>;
+    onMarkData?: (from: number, to: number, isData: boolean) => void;
     pageStart?: number;
     title?: string;
     addrDigits?: 2 | 4;
@@ -33,6 +36,8 @@
     effAddr = null,
     breakpoints,
     onToggleBreakpoint,
+    data = new Set<number>(),
+    onMarkData,
     pageStart = 0,
     title = 'MEMORY · 256 BYTES',
     addrDigits = 2,
@@ -40,6 +45,22 @@
   }: Props = $props();
 
   const bps = $derived(breakpoints ?? new Set<number>());
+
+  // What a click on a cell does.
+  let tool = $state<'breakpoint' | 'data'>('breakpoint');
+  let lastMarked: number | null = null;
+
+  function use(addr: number, { shiftKey }: { shiftKey: boolean }): void {
+    if (tool === 'breakpoint') {
+      onToggleBreakpoint?.(addr);
+    } else if (shiftKey && lastMarked !== null) {
+      onMarkData?.(lastMarked, addr, data.has(lastMarked));
+      lastMarked = addr;
+    } else {
+      onMarkData?.(addr, addr, !data.has(addr));
+      lastMarked = addr;
+    }
+  }
 
   // The cell that Tab goes to: the one focused last, while its page is shown.
   let lastFocused = $state(-1);
@@ -72,6 +93,7 @@
     const classes = ['mcell'];
     if (v === 0) classes.push('mcell-zero');
     if (isMmio) classes.push('mcell-mmio');
+    if (data.has(addr)) classes.push('mcell-data');
     if (isIrSpan) classes.push('mcell-ir');
     if (isIrStart) classes.push('mcell-ir-start');
     if (isRead && !isWrite) classes.push('mcell-read');
@@ -97,6 +119,7 @@
       <span class="lg lg-read">READ</span>
       <span class="lg lg-write">WRITE</span>
       <span class="lg lg-bp">BP</span>
+      <span class="lg lg-data">DATA</span>
       {#if mmioRange}
         <span class="lg lg-mmio">MMIO</span>
       {/if}
@@ -116,19 +139,40 @@
           <div
             class={classFor(addr)}
             data-addr={addr}
-            onclick={() => onToggleBreakpoint?.(addr)}
-            onkeydown={(e) => handleArrowKeys(e, () => onToggleBreakpoint?.(addr), 16)}
+            onmousedown={(e) => e.shiftKey && e.preventDefault()}
+            onclick={(e) => use(addr, e)}
+            onkeydown={(e) => handleArrowKeys(e, () => use(addr, e), 16)}
             onfocus={() => (lastFocused = addr)}
             role="button"
-            aria-pressed={bps.has(addr)}
+            aria-pressed={(tool === 'data' ? data : bps).has(addr)}
             tabindex={addr === tabStop ? 0 : -1}
-            title={`addr ${fmtHex(addr, addrDigits)} (${addr})  value ${fmtHex2(bytes[addr] ?? 0)} / ${bytes[addr] ?? 0}`}
+            title={`addr ${fmtHex(addr, addrDigits)} (${addr})  value ${fmtHex2(bytes[addr] ?? 0)} / ${bytes[addr] ?? 0}${data.has(addr) ? '  data' : ''}`}
           >
             <span class="mcell-val">{formatByte(bytes[addr] ?? 0, base)}</span>
           </div>
         {/each}
       </div>
     {/each}
+  </div>
+  <div class="mem-tools" role="group" aria-label="What a click on a cell does">
+    <span>CLICK SETS</span>
+    <button
+      type="button"
+      class={['mem-tool', { 'mem-tool-on': tool === 'breakpoint' }]}
+      aria-pressed={tool === 'breakpoint'}
+      onclick={() => (tool = 'breakpoint')}
+    >
+      BREAKPOINT
+    </button>
+    <button
+      type="button"
+      class={['mem-tool', { 'mem-tool-on': tool === 'data' }]}
+      aria-pressed={tool === 'data'}
+      title="Shows a byte as data and not as an instruction. Shift+click marks up to there."
+      onclick={() => (tool = 'data')}
+    >
+      DATA
+    </button>
   </div>
 </div>
 
@@ -176,6 +220,39 @@
   .lg-bp {
     color: #ff8a9a;
     border-color: rgba(239, 68, 130, 0.4);
+  }
+  .lg-data {
+    color: #ffcf8a;
+    border-color: rgba(255, 207, 138, 0.5);
+    border-style: dashed;
+  }
+  .mem-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    color: var(--silk-dim);
+  }
+  .mem-tool {
+    min-height: 24px;
+    padding: 3px 8px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--chassis-edge);
+    border-radius: 3px;
+    color: var(--silk-dim);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+  }
+  .mem-tool:hover {
+    color: var(--silk);
+  }
+  .mem-tool.mem-tool-on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0806;
   }
   .mem-grid {
     background: var(--readout-bg);
@@ -235,6 +312,12 @@
   }
   .mcell-val {
     letter-spacing: 0.04em;
+  }
+  .mcell-data {
+    border-bottom: 1px dashed #ffcf8a;
+  }
+  .mcell-data .mcell-val {
+    color: #ffcf8a;
   }
   .mcell:hover {
     background: rgba(255, 255, 255, 0.08);
@@ -297,6 +380,9 @@
     }
     .mem-wrap.wide-addr {
       --label-width: 24px;
+    }
+    .mem-head {
+      flex-wrap: wrap;
     }
     .mem-grid {
       padding: 4px;

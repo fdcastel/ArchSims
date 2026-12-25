@@ -52,6 +52,8 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
   let speed = $state(10); // instructions per second; 0 means as fast as possible
   let program = $state.raw<Sample | null>(null); // null: memory did not come from a sample
   const breakpoints = new SvelteSet<number>();
+  // Addresses marked as data. The CPU does not care; the panels show them differently.
+  const data = new SvelteSet<number>();
 
   let instruction: ExecutedInstruction | null = null;
   let flagsBefore: Record<string, boolean> | null = null; // before that instruction
@@ -175,13 +177,20 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     memory.data.fill(0);
     memory.data.set(bytes);
     program = sample;
+    data.clear();
+    for (const address of sample?.data ?? []) data.add(address);
     reset();
   }
 
   const loadSample = (sample: Sample): void => load(sample.bytes, sample);
 
   function loadSource(sourceText: string, id: 'mine' | 'shared'): void {
-    const { bytes, addrToLine, labels } = spec.assemble!(sourceText);
+    const { bytes, addrToLine, labels, instrAddrs } = spec.assemble!(sourceText);
+    const code = new Set<number>();
+    for (const start of instrAddrs) {
+      const { size } = spec.disassemble(bytes.subarray(start, start + LONGEST_INSTRUCTION));
+      for (let i = 0; i < size; i += 1) code.add(start + i);
+    }
     breakpoints.clear(); // The addresses may have changed.
     load(bytes, {
       id,
@@ -192,6 +201,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
       bytes,
       addrToLine,
       labels,
+      data: [...addrToLine.keys()].filter((address) => !code.has(address)),
     });
   }
 
@@ -210,11 +220,22 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     if (!breakpoints.delete(address)) breakpoints.add(address);
   }
 
+  /** Marks the bytes between two addresses, in any order, as data or as code. */
+  function markData(from: number, to: number, isData: boolean): void {
+    for (let addr = Math.min(from, to); addr <= Math.max(from, to); addr += 1) {
+      if (isData) data.add(addr);
+      else data.delete(addr);
+    }
+  }
+
   function disassembly(from: number, to: number): DisasmItem[] {
     const { bytes } = view;
     const items: DisasmItem[] = [];
     for (let addr = from; addr < Math.min(to, bytes.length);) {
-      const { text, size } = spec.disassemble(bytes.subarray(addr, addr + LONGEST_INSTRUCTION));
+      const isData = data.has(addr);
+      const { text, size } = isData
+        ? { text: `DATA ${bytes[addr]}`, size: 1 }
+        : spec.disassemble(bytes.subarray(addr, addr + LONGEST_INSTRUCTION));
       if (size === 0) break;
       items.push({
         addr,
@@ -222,6 +243,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
         size,
         bytes: Array.from(bytes.subarray(addr, addr + size)),
         label: labelAt.get(addr),
+        data: isData,
       });
       addr += size;
     }
@@ -235,6 +257,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     samples: SAMPLES_BY_MACHINE[name],
     tweaks: createTweaksStore(name),
     breakpoints: breakpoints as ReadonlySet<number>,
+    data: data as ReadonlySet<number>,
     editor,
     get view() {
       return view;
@@ -258,6 +281,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     loadSample,
     poke,
     toggleBreakpoint,
+    markData,
     disassembly,
   };
 }

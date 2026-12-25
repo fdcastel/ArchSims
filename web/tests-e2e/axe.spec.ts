@@ -7,6 +7,9 @@ import { button, openDrawer, openMachine, step } from './helpers';
 
 async function check(page: Page, state: string): Promise<void> {
   const { violations } = await new AxeBuilder({ page })
+    // Rows like the ones before them, which take two thirds of the time.
+    .exclude('.mrow:nth-child(n+6)')
+    .exclude('.disasm-row:nth-child(n+20)')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
   const problems = violations.flatMap(({ id, nodes }) =>
@@ -33,6 +36,8 @@ for (const machine of ['neander', 'ahmes', 'ramses', 'cesar'] as const) {
 
       await check(page, 'before the first step');
       await page.locator('.mcell').nth(4).click(); // a breakpoint
+      await button(page, /^DATA$/).click();
+      await page.locator('.mcell').nth(40).click();
       for (let i = 0; i < 3; i++) await step(page).click();
       await check(page, 'after a few steps');
 

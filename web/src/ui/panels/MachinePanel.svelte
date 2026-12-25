@@ -68,7 +68,7 @@
     belowDisassembly,
   }: Props = $props();
 
-  const { tweaks, breakpoints, toggleBreakpoint } = $derived(machine);
+  const { tweaks, breakpoints, toggleBreakpoint, data, markData } = $derived(machine);
   const view = $derived(machine.view);
   const instruction = $derived(view.instruction);
   const addrDigits = $derived(view.bytes.length > 256 ? 4 : 2);
@@ -106,6 +106,8 @@
           effAddr={effectiveAddress}
           {breakpoints}
           onToggleBreakpoint={toggleBreakpoint}
+          {data}
+          onMarkData={markData}
           {pageStart}
           {addrDigits}
           title={memoryTitle}

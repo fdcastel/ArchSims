@@ -72,7 +72,7 @@ test.describe('Chassis header + footer', () => {
       /lamp-on/,
     );
 
-    await page.getByRole('button', { name: /^BREAK/ }).click();
+    await page.getByRole('button', { name: /^BREAK\s+PAUSE/ }).click();
     await expect(headerLamp(page, 'RUN').locator('.lamp'), 'RUN dim after BREAK').not.toHaveClass(
       /lamp-on/,
     );

@@ -87,9 +87,10 @@
   const disassembly = $derived(
     machine.disassembly(0, 256).map((item) => ({
       ...item,
-      label: $tweaks.showAnnotations
-        ? CATEGORY_TAGS[ahmesDisassembleInstruction(item.bytes).category]
-        : undefined,
+      label:
+        $tweaks.showAnnotations && !item.data
+          ? CATEGORY_TAGS[ahmesDisassembleInstruction(item.bytes).category]
+          : undefined,
     })),
   );
 </script>

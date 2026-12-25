@@ -56,4 +56,5 @@ export const AhmesSubShiftSample: Sample = {
   sourceText: SOURCE,
   bytes: buildBytes(),
   addrToLine: ADDR_TO_LINE,
+  data: [0x80, 0x81, 0x82, 0x83],
 };

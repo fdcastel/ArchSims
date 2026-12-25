@@ -9,4 +9,6 @@ export interface Sample {
   bytes: Uint8Array;
   addrToLine?: ReadonlyMap<number, number>;
   labels?: ReadonlyMap<string, number>;
+  /** Addresses that hold data, not instructions. */
+  data?: readonly number[];
 }

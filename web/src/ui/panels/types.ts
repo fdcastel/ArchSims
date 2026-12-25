@@ -29,4 +29,6 @@ export interface DisasmItem {
   size: number;
   bytes: number[];
   label?: string | undefined;
+  /** One byte marked as data. */
+  data: boolean;
 }

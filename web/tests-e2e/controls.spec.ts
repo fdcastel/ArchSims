@@ -19,7 +19,7 @@ for (const m of machines) {
       await openMachine(page, m);
 
       const runBtn = page.getByRole('button', { name: /RUN\s+CONTINUOUS/ }).first();
-      const breakBtn = page.getByRole('button', { name: /^BREAK/ }).first();
+      const breakBtn = page.getByRole('button', { name: /^BREAK\s+PAUSE/ }).first();
 
       await expect(runBtn, 'idle: RUN is visible').toBeVisible();
       await expect(runBtn, 'idle: RUN is enabled').toBeEnabled();
