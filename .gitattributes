@@ -1,0 +1,2 @@
+# Same line endings on every platform, so Prettier and CI agree with a Windows checkout.
+* text=auto eol=lf
