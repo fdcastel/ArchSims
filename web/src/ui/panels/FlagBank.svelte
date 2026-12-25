@@ -15,7 +15,7 @@
   <Etch>{title}</Etch>
   <div class="flag-row">
     {#each flags as f (f.label)}
-      <Lamp on={f.on} red={f.red ?? false} label={f.label} sub={f.sub ?? ''} />
+      <Lamp on={f.on} changed={f.changed} red={f.red ?? false} label={f.label} sub={f.sub ?? ''} />
     {/each}
   </div>
 </div>

@@ -54,6 +54,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
   const breakpoints = new SvelteSet<number>();
 
   let instruction: ExecutedInstruction | null = null;
+  let flagsBefore: Record<string, boolean> | null = null; // before that instruction
   let cancelTimer: (() => void) | null = null;
 
   const programCounter = (): number => spec.programCounter(cpu.registers);
@@ -67,6 +68,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     instruction = { address, ...spec.disassemble(bytes) };
     memory.lastRead = null;
     memory.lastWrite = null;
+    flagsBefore = { ...cpu.registers.flags };
     spec.step(cpu);
     return cpu.registers.flags.halted;
   });
@@ -95,6 +97,15 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
       lastWrite,
     };
   });
+
+  /** A flag, and whether the last instruction changed it. */
+  function flag(flagName: Extract<keyof C['registers']['flags'], string>): {
+    on: boolean;
+    changed: boolean;
+  } {
+    const on = (view.registers.flags as Record<string, boolean>)[flagName]!;
+    return { on, changed: flagsBefore !== null && flagsBefore[flagName] !== on };
+  }
 
   const labelAt = $derived.by(() => {
     const labels = new Map<number, string>();
@@ -155,6 +166,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     memoryResetCounters(memory);
     debug.instructionCount = 0;
     instruction = null;
+    flagsBefore = null;
     version += 1;
   }
 
@@ -227,6 +239,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     get view() {
       return view;
     },
+    flag,
     get running() {
       return running;
     },

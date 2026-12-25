@@ -2,6 +2,8 @@ export interface FlagSpec {
   label: string;
   sub?: string;
   on: boolean;
+  /** The last instruction changed it. */
+  changed: boolean;
   red?: boolean;
 }
 

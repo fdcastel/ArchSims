@@ -63,6 +63,25 @@ describe('machine', () => {
     expect(m.view).toMatchObject({ lastRead: null, lastWrite: null, halted: true });
   });
 
+  it('tells which flags the last instruction changed', () => {
+    const m = start(neander);
+    const changed = () =>
+      (['negative', 'zero', 'halted'] as const).filter((f) => m.flag(f).changed);
+    m.load([I.Not, I.Not, I.Nop, I.Not, I.Hlt]);
+    expect(changed()).toEqual([]);
+    m.step(); // AC = FF
+    expect(changed()).toEqual(['negative', 'zero']);
+    m.step(); // AC = 00
+    expect(changed()).toEqual(['negative', 'zero']);
+    m.step(); // NOP
+    expect(changed()).toEqual([]);
+    m.step();
+    m.step(); // HLT
+    expect(changed()).toEqual(['halted']);
+    m.reset(); // not the work of an instruction
+    expect(changed()).toEqual([]);
+  });
+
   it('keeps the address of a taken jump', () => {
     const m = start(neander);
     m.load([I.Jmp, 0x40]);

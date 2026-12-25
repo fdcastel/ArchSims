@@ -66,13 +66,14 @@
     return rows;
   });
 
+  const { flag } = machine;
   const flags = $derived<FlagSpec[]>([
-    { label: 'N', sub: 'neg', on: regs.flags.negative },
-    { label: 'Z', sub: 'zero', on: regs.flags.zero },
-    { label: 'V', sub: 'ovfl', on: regs.flags.overflow },
-    { label: 'C', sub: 'carry', on: regs.flags.carry },
-    { label: 'B', sub: 'borrow', on: regs.flags.borrow },
-    { label: 'HLT', sub: 'halt', on: regs.flags.halted, red: true },
+    { label: 'N', sub: 'neg', ...flag('negative') },
+    { label: 'Z', sub: 'zero', ...flag('zero') },
+    { label: 'V', sub: 'ovfl', ...flag('overflow') },
+    { label: 'C', sub: 'carry', ...flag('carry') },
+    { label: 'B', sub: 'borrow', ...flag('borrow') },
+    { label: 'HLT', sub: 'halt', ...flag('halted'), red: true },
   ]);
 
   // Tag each instruction with its group from the Ahmes manual §7.2.

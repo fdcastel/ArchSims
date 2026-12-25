@@ -47,10 +47,11 @@
     return rows;
   });
 
+  const { flag } = machine;
   const flags = $derived<FlagSpec[]>([
-    { label: 'N', sub: 'neg', on: regs.flags.negative },
-    { label: 'Z', sub: 'zero', on: regs.flags.zero },
-    { label: 'HLT', sub: 'halt', on: regs.flags.halted, red: true },
+    { label: 'N', sub: 'neg', ...flag('negative') },
+    { label: 'Z', sub: 'zero', ...flag('zero') },
+    { label: 'HLT', sub: 'halt', ...flag('halted'), red: true },
   ]);
 </script>
 

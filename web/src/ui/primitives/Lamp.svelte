@@ -1,17 +1,19 @@
 <script lang="ts">
   interface Props {
     on?: boolean;
+    /** Draws a ring around the lamp, with a short flash. */
+    changed?: boolean;
     red?: boolean;
     label?: string;
     sub?: string;
   }
 
-  let { on = false, red = false, label = '', sub = '' }: Props = $props();
+  let { on = false, changed = false, red = false, label = '', sub = '' }: Props = $props();
 </script>
 
 <div class="lamp-wrap">
   <div
-    class={['lamp', { 'lamp-on': on, 'lamp-red': red }]}
+    class={['lamp', { 'lamp-on': on, 'lamp-red': red, 'lamp-changed': changed }]}
     aria-label={label || undefined}
     role={label ? 'img' : undefined}
   ></div>
@@ -40,6 +42,27 @@
     border: 1px solid rgba(0, 0, 0, 0.8);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.04);
     transition: all 120ms ease;
+  }
+
+  .lamp-changed {
+    outline: 1px solid var(--silk);
+    outline-offset: 3px;
+    animation: changed 400ms ease-out;
+  }
+  :global(.ann-off) .lamp-changed {
+    outline: none;
+    animation: none;
+  }
+  @keyframes changed {
+    from {
+      outline-width: 4px;
+      outline-offset: 6px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lamp-changed {
+      animation: none;
+    }
   }
 
   .lamp-on {

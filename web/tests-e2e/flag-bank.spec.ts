@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { loadSample, openMachine, runToHalt } from './helpers';
+import { loadSample, openDrawer, openMachine, reset, runToHalt, step } from './helpers';
 
 // FlagBank wiring: each lamp reflects its CPU flag, across machines.
 // The `.lamp-on` class is the source-of-truth for "lit"; absent = dim.
@@ -65,6 +65,23 @@ test.describe('FlagBank — per machine', () => {
 
     await page.getByRole('button', { name: /RESET/ }).first().click();
     await expect(hlt, 'HLT cleared after RESET').not.toHaveClass(/lamp-on/);
+  });
+
+  test('a ring marks the flags that the last instruction changed', async ({ page }) => {
+    await openMachine(page, 'neander');
+    const ring = page.locator('.flag-bank .lamp-changed');
+    await expect(ring).toHaveCount(0);
+    await step(page).click(); // LDA of 2 clears Z
+    await expect(ring).toHaveAttribute('aria-label', 'Z');
+    await expect(ring).toHaveCSS('outline-style', 'solid');
+    await step(page).click(); // ADD changes no flag
+    await expect(ring).toHaveCount(0);
+
+    await reset(page).click();
+    await step(page).click();
+    await openDrawer(page);
+    await page.getByRole('button', { name: 'Off' }).click(); // annotations
+    await expect(ring).toHaveCSS('outline-style', 'none');
   });
 
   test('HLT lamp is red (color-coded danger)', async ({ page }) => {
