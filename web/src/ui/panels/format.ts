@@ -23,3 +23,11 @@ export function fmtBin8(value: number): string {
 export function formatByte(value: number, base: Base): string {
   return base === 'hex' ? fmtHex2(value) : String(value & 0xff).padStart(3, '0');
 }
+
+/** A byte typed in the base of the grid, or null when it is not one. Nothing is 0, as in the original. */
+export function parseByte(text: string, base: Base): number | null {
+  const digits = text.trim() || '0';
+  if (!(base === 'hex' ? /^[0-9a-f]+$/i : /^[0-9]+$/).test(digits)) return null;
+  const value = parseInt(digits, base === 'hex' ? 16 : 10);
+  return value <= 0xff ? value : null;
+}

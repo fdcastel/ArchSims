@@ -1,7 +1,8 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import Etch from '../primitives/Etch.svelte';
   import { handleArrowKeys } from './arrow-keys';
-  import { formatByte, fmtHex, fmtHex1, fmtHex2 } from './format';
+  import { formatByte, fmtHex, fmtHex1, fmtHex2, parseByte } from './format';
   import type { Base } from '../../stores/tweaks';
 
   interface Props {
@@ -18,6 +19,7 @@
     /** Addresses marked as data. */
     data?: ReadonlySet<number>;
     onMarkData?: (from: number, to: number, isData: boolean) => void;
+    onEdit?: (addr: number, value: number) => void;
     pageStart?: number;
     title?: string;
     addrDigits?: 2 | 4;
@@ -38,6 +40,7 @@
     onToggleBreakpoint,
     data = new Set<number>(),
     onMarkData,
+    onEdit,
     pageStart = 0,
     title = 'MEMORY · 256 BYTES',
     addrDigits = 2,
@@ -47,12 +50,14 @@
   const bps = $derived(breakpoints ?? new Set<number>());
 
   // What a click on a cell does.
-  let tool = $state<'breakpoint' | 'data'>('breakpoint');
+  let tool = $state<'breakpoint' | 'data' | 'value'>('breakpoint');
   let lastMarked: number | null = null;
 
   function use(addr: number, { shiftKey }: { shiftKey: boolean }): void {
     if (tool === 'breakpoint') {
       onToggleBreakpoint?.(addr);
+    } else if (tool === 'value') {
+      void editNext(addr);
     } else if (shiftKey && lastMarked !== null) {
       onMarkData?.(lastMarked, addr, data.has(lastMarked));
       lastMarked = addr;
@@ -62,11 +67,61 @@
     }
   }
 
+  const onPage = (addr: number): boolean => addr >= pageStart && addr < pageStart + 256;
+
   // The cell that Tab goes to: the one focused last, while its page is shown.
   let lastFocused = $state(-1);
-  const tabStop = $derived(
-    lastFocused >= pageStart && lastFocused < pageStart + 256 ? lastFocused : pageStart,
-  );
+  const tabStop = $derived(onPage(lastFocused) ? lastFocused : pageStart);
+
+  // The value box: its cell, and what was typed for it and not written yet.
+  let lastEdited = $state(-1);
+  const edited = $derived(onPage(lastEdited) ? lastEdited : pageStart);
+  let typed = $state<{ addr: number; text: string } | null>(null);
+  const draft = $derived(typed?.addr === edited ? typed.text : null);
+  let problem = $state('');
+  let box: HTMLInputElement | null = $state(null);
+  const nextAddr = $derived(Math.min(edited + 1, pageStart + 255));
+
+  /** Writes what was typed, if it is a byte, and goes to another cell. */
+  async function editNext(addr: number): Promise<void> {
+    if (draft !== null) {
+      const value = parseByte(draft, base);
+      if (value === null) {
+        problem = base === 'hex' ? 'Type a value from 00 to FF.' : 'Type a value from 0 to 255.';
+        box?.focus();
+        return;
+      }
+      onEdit?.(edited, value);
+    }
+    if (onPage(addr)) lastEdited = addr;
+    await showByte();
+  }
+
+  /** Shows the byte in memory, selected, so that typing replaces it. */
+  async function showByte(): Promise<void> {
+    typed = null;
+    problem = '';
+    await tick();
+    box?.focus();
+    box?.select();
+  }
+
+  // Arrows go around the grid. Left and right stay in the text once it was changed.
+  const MOVES: Record<string, number> = {
+    ArrowUp: -16,
+    ArrowDown: 16,
+    ArrowLeft: -1,
+    ArrowRight: 1,
+  };
+
+  function handleBoxKey(event: KeyboardEvent): void {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+    const move = MOVES[event.key];
+    if (event.key === 'Escape') void showByte();
+    else if (move && (draft === null || Math.abs(move) === 16)) void editNext(edited + move);
+    else return;
+    event.preventDefault();
+  }
 
   const rows = $derived(() => {
     const out: number[][] = [];
@@ -101,6 +156,7 @@
     if (isEff) classes.push('mcell-eff');
     if (isPC) classes.push('mcell-pc');
     if (isBP) classes.push('mcell-bp');
+    if (tool === 'value' && addr === edited) classes.push('mcell-edited');
     return classes.join(' ');
   }
 
@@ -144,7 +200,9 @@
             onkeydown={(e) => handleArrowKeys(e, () => use(addr, e), 16)}
             onfocus={() => (lastFocused = addr)}
             role="button"
-            aria-pressed={(tool === 'data' ? data : bps).has(addr)}
+            aria-pressed={tool === 'value'
+              ? addr === edited
+              : (tool === 'data' ? data : bps).has(addr)}
             tabindex={addr === tabStop ? 0 : -1}
             title={`addr ${fmtHex(addr, addrDigits)} (${addr})  value ${fmtHex2(bytes[addr] ?? 0)} / ${bytes[addr] ?? 0}${data.has(addr) ? '  data' : ''}`}
           >
@@ -173,6 +231,50 @@
     >
       DATA
     </button>
+    <button
+      type="button"
+      class={['mem-tool', { 'mem-tool-on': tool === 'value' }]}
+      aria-pressed={tool === 'value'}
+      title="Changes the bytes in memory. Enter writes the value and goes to the next cell."
+      onclick={() => (tool = 'value')}
+    >
+      VALUE
+    </button>
+    {#if tool === 'value'}
+      <form
+        class="mem-edit"
+        onsubmit={(e) => {
+          e.preventDefault();
+          void editNext(nextAddr);
+        }}
+      >
+        <span>{fmtHex(edited, addrDigits)}</span>
+        <input
+          bind:this={box}
+          type="text"
+          value={draft ?? formatByte(bytes[edited] ?? 0, base)}
+          oninput={(e) => {
+            typed = { addr: edited, text: e.currentTarget.value };
+            problem = '';
+          }}
+          onfocus={(e) => e.currentTarget.select()}
+          onkeydown={handleBoxKey}
+          inputmode={base === 'hex' ? 'text' : 'numeric'}
+          enterkeyhint="next"
+          maxlength={base === 'hex' ? 2 : 3}
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          aria-label={`Value at ${fmtHex(edited, addrDigits)}`}
+          aria-invalid={problem !== ''}
+          aria-describedby="mem-problem"
+        />
+        <button type="submit" class="mem-tool">ENTER → {fmtHex(nextAddr, addrDigits)}</button>
+      </form>
+    {/if}
+  </div>
+  <div id="mem-problem" role="alert">
+    {#if problem}<p class="mem-problem">{problem}</p>{/if}
   </div>
 </div>
 
@@ -228,6 +330,7 @@
   }
   .mem-tools {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
     margin-top: 8px;
@@ -253,6 +356,33 @@
     background: var(--accent);
     border-color: var(--accent);
     color: #0a0806;
+  }
+  .mem-edit {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-left: 10px;
+  }
+  .mem-edit input {
+    width: 4ch;
+    box-sizing: content-box;
+    height: 22px;
+    padding: 0 6px;
+    background: var(--readout-bg);
+    border: 1px solid var(--silk-dim);
+    border-radius: 3px;
+    color: var(--accent);
+    font: inherit;
+    font-size: 12px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .mem-problem {
+    margin: 8px 0 0;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: #ffd0d0;
+    border-left: 2px solid var(--red);
   }
   .mem-grid {
     background: var(--readout-bg);
@@ -359,6 +489,10 @@
     background: #ef4482;
     box-shadow: 0 0 4px #ef4482;
   }
+  .mcell-edited {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
   .mcell-mmio {
     background: rgba(244, 167, 40, 0.08);
     border-color: rgba(244, 167, 40, 0.4);
@@ -395,6 +529,13 @@
     }
     .mcell-val {
       letter-spacing: 0;
+    }
+    .mem-edit {
+      margin-left: 0;
+    }
+    /* iOS zooms the page when a text box with smaller letters gets the focus. */
+    .mem-edit input {
+      font-size: 16px;
     }
   }
 </style>

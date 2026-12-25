@@ -41,6 +41,12 @@ for (const machine of ['neander', 'ahmes', 'ramses', 'cesar'] as const) {
       for (let i = 0; i < 3; i++) await step(page).click();
       await check(page, 'after a few steps');
 
+      await button(page, /^VALUE$/).click();
+      await page.locator('.mcell').nth(20).click();
+      await page.keyboard.type('XY');
+      await page.keyboard.press('Enter');
+      await check(page, 'with a wrong value');
+
       if (machine === 'ramses' || machine === 'cesar') {
         await button(page, /^EDIT$/).click();
         await check(page, 'in the editor');

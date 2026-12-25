@@ -216,6 +216,13 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     version += 1;
   }
 
+  /** Changes a byte by hand. The program did not do it, so it does not count as a write. */
+  function edit(address: number, value: number): void {
+    pause();
+    memory.data[address] = value;
+    version += 1;
+  }
+
   function toggleBreakpoint(address: number): void {
     if (!breakpoints.delete(address)) breakpoints.add(address);
   }
@@ -280,6 +287,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     load,
     loadSample,
     poke,
+    edit,
     toggleBreakpoint,
     markData,
     disassembly,
