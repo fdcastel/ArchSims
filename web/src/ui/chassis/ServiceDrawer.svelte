@@ -266,7 +266,7 @@
       </div>
     </div>
     <button type="button" class="sd-btn sd-btn-danger" onclick={() => machine.load([])}>
-      <span class="sd-btn-icon">⏻</span> FULL RESET
+      <span class="sd-btn-icon">×</span> FULL RESET
     </button>
   </div>
 
