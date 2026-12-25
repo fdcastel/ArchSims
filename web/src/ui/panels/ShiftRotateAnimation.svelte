@@ -7,10 +7,9 @@
     ac: number;
     carry: boolean;
     op?: ShiftOp | null;
-    title?: string;
   }
 
-  let { ac, carry, op = null, title = 'SHIFT / ROTATE' }: Props = $props();
+  let { ac, carry, op = null }: Props = $props();
 
   const bits = $derived<number[]>(Array.from({ length: 8 }, (_, i) => (ac >>> (7 - i)) & 1));
 
@@ -20,7 +19,7 @@
 
 <div class="sra">
   <div class="sra-head">
-    <Etch>{title}</Etch>
+    <Etch>SHIFT / ROTATE</Etch>
     {#if op}
       <span class="sra-op">{op.toUpperCase()}</span>
     {:else}

@@ -50,11 +50,6 @@ describe('PanelButton', () => {
     }
   });
 
-  it('exposes the held state as a class for sticky buttons', () => {
-    const { container } = render(PanelButton, { props: { label: 'X', held: true } });
-    expect(container.querySelector('button')).toHaveClass('held');
-  });
-
   it('activates on Enter and Space via keyboard (native <button> behaviour)', async () => {
     const onClick = vi.fn();
     const { getByRole } = render(PanelButton, { props: { label: 'STEP', onClick } });

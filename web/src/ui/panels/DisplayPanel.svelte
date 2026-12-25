@@ -5,22 +5,14 @@
   interface Props {
     /** Full Cesar memory image (Uint8Array of length 65536). */
     bytes: Uint8Array;
-    /** Number of bytes in the display strip (default 36). */
-    length?: number;
-    /** Override start address (default 0xFFDC). */
-    start?: number;
     /** Highlight the cell most recently written by the CPU, if in range. */
     lastWrite?: number | null;
-    title?: string;
   }
 
-  let {
-    bytes,
-    length = 36,
-    start = CesarDisplayMemoryAddress,
-    lastWrite = null,
-    title = 'DISPLAY',
-  }: Props = $props();
+  let { bytes, lastWrite = null }: Props = $props();
+
+  const start = CesarDisplayMemoryAddress;
+  const length = 36;
 
   function renderChar(v: number): string {
     if (v === 0) return '·';
@@ -43,7 +35,7 @@
 
 <div class="disp">
   <div class="disp-head">
-    <Etch>{title}</Etch>
+    <Etch>DISPLAY</Etch>
     <span class="disp-range"
       >{start.toString(16).toUpperCase().padStart(4, '0')}..{(start + length - 1)
         .toString(16)

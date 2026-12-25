@@ -15,7 +15,6 @@
     breakpoints?: ReadonlySet<number>;
     onToggleBreakpoint?: (addr: number) => void;
     pageStart?: number;
-    pageSize?: number;
     title?: string;
     addrDigits?: 2 | 4;
     /** Addresses in this range (inclusive lo..hi) render with an MMIO indicator. */
@@ -34,8 +33,7 @@
     breakpoints,
     onToggleBreakpoint,
     pageStart = 0,
-    pageSize = 256,
-    title,
+    title = 'MEMORY · 256 BYTES',
     addrDigits = 2,
     mmioRange = null,
   }: Props = $props();
@@ -44,7 +42,7 @@
 
   const rows = $derived(() => {
     const out: number[][] = [];
-    const end = Math.min(pageStart + pageSize, bytes.length);
+    const end = Math.min(pageStart + 256, bytes.length);
     for (let row = pageStart; row < end; row += 16) {
       const cols: number[] = [];
       for (let c = 0; c < 16; c += 1) cols.push(row + c);
@@ -52,10 +50,6 @@
     }
     return out;
   });
-
-  const headerTitle = $derived(
-    title ?? `MEMORY · ${pageSize === 256 ? '256 BYTES' : `${pageSize} BYTES`}`,
-  );
 
   function classFor(addr: number): string {
     if (addr >= bytes.length) return 'mcell mcell-oob';
@@ -89,7 +83,7 @@
 
 <div class="mem-wrap" class:wide-addr={addrDigits === 4}>
   <div class="mem-head">
-    <Etch>{headerTitle}</Etch>
+    <Etch>{title}</Etch>
     <div class="mem-legend">
       <span class="lg lg-pc">PC</span>
       <span class="lg lg-ir">IR</span>

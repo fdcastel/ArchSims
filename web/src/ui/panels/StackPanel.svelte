@@ -11,10 +11,9 @@
     depth?: number;
     /** Show even when SP is 0 and nothing has been pushed. */
     showEmpty?: boolean;
-    title?: string;
   }
 
-  let { bytes, sp, depth = 8, showEmpty = false, title = 'STACK · R6' }: Props = $props();
+  let { bytes, sp, depth = 8, showEmpty = false }: Props = $props();
 
   // SP points at the top-of-stack word (lower address = deeper).
   // Build a list of words from SP upwards (higher addresses) for visual "upward-growing" rendering.
@@ -33,7 +32,7 @@
 {#if !hidden}
   <div class="stack">
     <div class="stack-head">
-      <Etch>{title}</Etch>
+      <Etch>STACK · R6</Etch>
       <span class="stack-sp">SP={sp.toString(16).toUpperCase().padStart(4, '0')}</span>
     </div>
     <div class="stack-list">

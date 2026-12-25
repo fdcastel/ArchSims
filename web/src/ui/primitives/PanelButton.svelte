@@ -7,17 +7,9 @@
     onClick?: () => void;
     disabled?: boolean;
     variant?: PanelButtonVariant;
-    held?: boolean;
   }
 
-  let {
-    label,
-    sub = '',
-    onClick,
-    disabled = false,
-    variant = 'default',
-    held = false,
-  }: Props = $props();
+  let { label, sub = '', onClick, disabled = false, variant = 'default' }: Props = $props();
 </script>
 
 <button
@@ -27,7 +19,6 @@
   class:panel-btn-green={variant === 'green'}
   class:panel-btn-red={variant === 'red'}
   class:panel-btn-amber={variant === 'amber'}
-  class:held
   onclick={onClick}
   {disabled}
 >
