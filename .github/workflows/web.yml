@@ -18,6 +18,12 @@ on:
       - 'oracle/vectors/**'
       - 'fs/ArchSims.Emulators.Tests/RamsesEmulator.Cesar.txt'
       - '.github/workflows/web.yml'
+  workflow_dispatch:
+    inputs:
+      update-screenshots:
+        description: Take new pictures of the panels (artifact "panel-screenshots")
+        type: boolean
+        default: false
 
 # A new push to the same branch supersedes an in-flight run.
 concurrency:
@@ -30,6 +36,7 @@ defaults:
 
 jobs:
   test:
+    # Not ubuntu-latest: the pictures of the panels depend on the fonts of the image.
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -88,6 +95,17 @@ jobs:
         # --with-deps pulls the system libraries; needed even on a cache hit
         # when the OS image changes, so only the browser download is skipped.
         run: pnpm exec playwright install --with-deps chromium
+
+      - name: Take new pictures of the panels
+        if: inputs.update-screenshots
+        run: pnpm test:e2e panels --update-snapshots
+
+      - name: Upload the new pictures
+        if: inputs.update-screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: panel-screenshots
+          path: web/tests-e2e/panels.spec.ts-snapshots/
 
       - name: E2E tests
         run: pnpm test:e2e

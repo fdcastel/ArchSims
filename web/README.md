@@ -18,3 +18,14 @@ pnpm install
 - `pnpm check` — Astro, Svelte and TypeScript type check
 - `pnpm lint` — ESLint
 - `pnpm format` — Prettier write (`format:check` only checks)
+
+## Change how a panel looks
+
+CI compares the panels with the pictures in [tests-e2e/panels.spec.ts-snapshots](tests-e2e/panels.spec.ts-snapshots). When they differ, the `playwright-report` artifact of the run shows both versions and the difference.
+
+If the change is intended, push it to a branch, take new pictures there, look at each one, and commit them with the change:
+
+```sh
+gh workflow run web.yml --ref <branch> -f update-screenshots=true
+gh run download <run-id> -n panel-screenshots -D tests-e2e/panels.spec.ts-snapshots
+```

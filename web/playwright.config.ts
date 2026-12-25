@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests-e2e',
   fullyParallel: true,
+  // No system in the name: panels.spec.ts compares pictures only in CI.
+  snapshotPathTemplate: '{testDir}/{testFileName}-snapshots/{arg}{ext}',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   // 'list' locally; CI additionally writes an HTML report that the workflow
