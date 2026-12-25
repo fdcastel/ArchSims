@@ -268,7 +268,7 @@ test.describe('links', () => {
       await text(page).fill(programs[machine].source);
       await assemble(page).click();
       const link = await copiedLink(page);
-      expect(link).toContain(`/${machine}#p=`);
+      expect(link).toMatch(new RegExp(`/${machine}/?#p=`));
 
       const other = await browser.newPage();
       await other.goto(link);
@@ -327,7 +327,7 @@ test.describe('links', () => {
       return link;
     });
     await button(page, /^COPY LINK$/).click();
-    expect(await shown).toContain('/ramses#p=');
+    expect(await shown).toMatch(/\/ramses\/?#p=/);
   });
 });
 

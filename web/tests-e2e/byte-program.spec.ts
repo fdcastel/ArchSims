@@ -59,7 +59,7 @@ for (const machine of ['neander', 'ahmes'] as const) {
     await expect(cell(page, 8)).toHaveText('2A');
 
     const link = await copiedLink(page); // after the program changed its memory
-    expect(link).toContain(`/${machine}#m=`);
+    expect(link).toMatch(new RegExp(`/${machine}/?#m=`));
 
     await page.reload();
     await expect(title(page)).toHaveText('MEMORY · MY PROGRAM');
