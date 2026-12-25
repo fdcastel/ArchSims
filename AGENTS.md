@@ -9,6 +9,7 @@ Guidance for AI agents working on ArchSims. Read this before touching code.
 - [oracle/](oracle/): runs the original code and records what it does. The tests of both implementations replay those records. Read [oracle/README.md](oracle/README.md) before you change a CPU, a disassembler, an assembler or the `.mem` files: it lists the few places where we differ on purpose.
 - [fs/](fs/): the F# core. A change in behaviour goes to it and to the TypeScript port.
 - [web/](web/): the TypeScript port and the site. `web/src/core/` and `web/src/assemblers/` import nothing from Svelte, Astro or the DOM. The site is static: no server code.
+- Neander and Ahmes have no assembler on purpose: students write their machine code by hand, and meet an assembler only on Ramses and Cesar. Do not add one (decided by the owner, 2026-12-25).
 - Open work is in [GitHub issues](https://github.com/fdcastel/ArchSims/issues).
 
 ## Commits
