@@ -101,6 +101,12 @@ button {
   display: inline-block;
 }
 
+@media (max-width: 640px) {
+  .chassis {
+    padding: 12px;
+  }
+}
+
 /* Reduced-motion respect: disable scanlines for users who opt out. */
 @media (prefers-reduced-motion: reduce) {
   .scanlines {

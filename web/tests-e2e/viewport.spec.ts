@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openMachine, step } from './helpers';
+import { closeDrawer, openDrawer, openMachine, step } from './helpers';
 
 // Regression guard. Every page at phone / tablet / desktop
 // widths must render without creating a horizontal scrollbar, and without
@@ -59,4 +59,36 @@ for (const machine of ['neander', 'ramses'] as const) {
       await step(page).click();
     }
   });
+}
+
+// The rows of the grid are laid out one by one, so their columns can drift
+// apart, and the bytes used to run past the edge of the card on phones.
+for (const machine of ['neander', 'ahmes', 'ramses', 'cesar'] as const) {
+  for (const base of ['HEX', 'DEC']) {
+    test(`${machine} memory grid fits its card on a phone, in ${base}`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await openMachine(page, machine);
+      await openDrawer(page);
+      await page.getByRole('button', { name: new RegExp(`^${base}`) }).click();
+      await closeDrawer(page);
+      await page.evaluate(() => document.fonts.ready);
+
+      const problems = await page.evaluate(() => {
+        const box = (e: Element) => e.getBoundingClientRect();
+        const right = box(document.querySelector('.mem-grid')!).right;
+        const heads = [...document.querySelectorAll('.mhead')].map(box);
+        return [...document.querySelectorAll('.mcell')].flatMap((element, i) => {
+          const cell = box(element);
+          const head = heads[i % 16]!;
+          const text = box(element.querySelector('.mcell-val')!);
+          const found: string[] = [];
+          if (cell.right > right) found.push('outside the card');
+          if (Math.abs(cell.left - head.left) > 0.5) found.push('not under its header');
+          if (text.width > cell.width) found.push('text wider than the cell');
+          return found.map((problem) => `cell ${i}: ${problem}`);
+        });
+      });
+      expect(problems.slice(0, 5)).toEqual([]);
+    });
+  }
 }

@@ -179,12 +179,14 @@
   }
   .mrow {
     display: grid;
-    grid-template-columns: 34px repeat(16, 1fr);
+    /* minmax(0, ...): each row is its own grid, so a column must not grow with
+       its text or the rows would stop lining up. */
+    grid-template-columns: var(--label-width, 34px) repeat(16, minmax(0, 1fr));
     gap: var(--grid-gap);
     margin-bottom: var(--grid-gap);
   }
-  .mem-wrap.wide-addr .mrow {
-    grid-template-columns: 46px repeat(16, 1fr);
+  .mem-wrap.wide-addr {
+    --label-width: 46px;
   }
   .mrow-header {
     margin-bottom: 4px;
@@ -277,5 +279,29 @@
   .lg-mmio {
     color: var(--accent);
     border-color: var(--accent);
+  }
+
+  /* Sixteen columns leave about 18px for a cell on a phone. */
+  @media (max-width: 640px) {
+    .mem-wrap {
+      --label-width: 16px;
+      --grid-gap: 1px;
+      padding: 6px;
+    }
+    .mem-wrap.wide-addr {
+      --label-width: 24px;
+    }
+    .mem-grid {
+      padding: 4px;
+    }
+    .mrow-label {
+      letter-spacing: 0;
+    }
+    .mcell {
+      font-size: 9px;
+    }
+    .mcell-val {
+      letter-spacing: 0;
+    }
   }
 </style>
