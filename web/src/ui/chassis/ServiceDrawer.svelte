@@ -43,7 +43,7 @@
 
   function handleLoad(): void {
     if (sample) machine.loadSample(sample);
-    else if (sampleId === MY_PROGRAM) machine.editor?.openSaved();
+    else if (sampleId === MY_PROGRAM) machine.own.openSaved();
   }
 
   function handleSave(): void {
@@ -231,7 +231,7 @@
           {#each samples as s (s.id)}
             <option value={s.id}>{s.name}</option>
           {/each}
-          {#if machine.editor?.saved}
+          {#if machine.own.saved}
             <option value={MY_PROGRAM}>My program</option>
           {/if}
         </select>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
   import Etch from '../primitives/Etch.svelte';
   import { handleArrowKeys } from './arrow-keys';
   import { formatByte, fmtHex, fmtHex1, fmtHex2, parseByte } from './format';
@@ -25,6 +25,10 @@
     addrDigits?: 2 | 4;
     /** Addresses in this range (inclusive lo..hi) render with an MMIO indicator. */
     mmioRange?: { lo: number; hi: number } | null;
+    /** A message under the grid. */
+    notice?: string;
+    /** More buttons under the grid. */
+    children?: Snippet;
   }
 
   let {
@@ -45,6 +49,8 @@
     title = 'MEMORY · 256 BYTES',
     addrDigits = 2,
     mmioRange = null,
+    notice = '',
+    children,
   }: Props = $props();
 
   const bps = $derived(breakpoints ?? new Set<number>());
@@ -94,6 +100,13 @@
       onEdit?.(edited, value);
     }
     if (onPage(addr)) lastEdited = addr;
+    await showByte();
+  }
+
+  /** Chooses VALUE and goes to a cell. */
+  export async function editFrom(addr: number): Promise<void> {
+    tool = 'value';
+    lastEdited = addr;
     await showByte();
   }
 
@@ -272,9 +285,10 @@
         <button type="submit" class="mem-tool">ENTER → {fmtHex(nextAddr, addrDigits)}</button>
       </form>
     {/if}
+    {@render children?.()}
   </div>
   <div id="mem-problem" role="alert">
-    {#if problem}<p class="mem-problem">{problem}</p>{/if}
+    {#if problem || notice}<p class="mem-problem">{problem || notice}</p>{/if}
   </div>
 </div>
 
@@ -338,7 +352,12 @@
     letter-spacing: 0.16em;
     color: var(--silk-dim);
   }
-  .mem-tool {
+  .mem-tools :global(.mem-more) {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .mem-tools :global(.mem-tool) {
     min-height: 24px;
     padding: 3px 8px;
     background: rgba(0, 0, 0, 0.3);
@@ -349,10 +368,10 @@
     letter-spacing: 0.12em;
     cursor: pointer;
   }
-  .mem-tool:hover {
+  .mem-tools :global(.mem-tool:hover) {
     color: var(--silk);
   }
-  .mem-tool.mem-tool-on {
+  .mem-tools .mem-tool.mem-tool-on {
     background: var(--accent);
     border-color: var(--accent);
     color: #0a0806;

@@ -257,7 +257,7 @@ test.describe('links', () => {
   async function copiedLink(page: Page): Promise<string> {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await button(page, /^COPY LINK$/).click();
-    await expect(page.locator('.src-status')).toHaveText('Link copied');
+    await expect(page.locator('.src .link-status')).toHaveText('Link copied');
     return page.evaluate(() => navigator.clipboard.readText());
   }
 

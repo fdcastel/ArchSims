@@ -1,8 +1,9 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import Chassis from '../chassis/Chassis.svelte';
   import AddressingModeArrow from './AddressingModeArrow.svelte';
   import Controls from './Controls.svelte';
+  import CopyLink from './CopyLink.svelte';
   import Disassembly from './Disassembly.svelte';
   import FlagBank from './FlagBank.svelte';
   import IRDecoder from './IRDecoder.svelte';
@@ -73,8 +74,26 @@
   const instruction = $derived(view.instruction);
   const addrDigits = $derived(view.bytes.length > 256 ? 4 : 2);
 
+  const { byteProgram } = $derived(machine);
+  // The machines with an assembler show the name with the source.
+  const ownName = $derived(
+    byteProgram && machine.program && !machine.samples.includes(machine.program)
+      ? machine.program.name
+      : null,
+  );
+
+  onMount(() => byteProgram?.restore());
+
+  let grid: MemoryGrid | null = $state(null);
+  function startNew(): void {
+    machine.clear();
+    void grid?.editFrom(0);
+  }
+
   let memoryElement: HTMLDivElement | null = $state(null);
 </script>
+
+<svelte:window onhashchange={byteProgram?.openLink} />
 
 <Chassis {machine} {title} {sub} {serial}>
   <div class="panel-grid" style:--right-column={rightColumn} style:--list-height={listHeight}>
@@ -96,6 +115,7 @@
       {@render aboveMemory?.()}
       <div class="memory" bind:this={memoryElement}>
         <MemoryGrid
+          bind:this={grid}
           bytes={view.bytes}
           base={$tweaks.base}
           pc={view.pc}
@@ -111,9 +131,24 @@
           onEdit={edit}
           {pageStart}
           {addrDigits}
-          title={memoryTitle}
+          title={memoryTitle ?? (ownName ? `MEMORY · ${ownName.toUpperCase()}` : undefined)}
           {mmioRange}
-        />
+          notice={byteProgram?.linkProblem}
+        >
+          {#if byteProgram}
+            <div class="mem-more">
+              <button
+                type="button"
+                class="mem-tool"
+                title="Clears the memory, to write a new program."
+                onclick={startNew}
+              >
+                NEW
+              </button>
+              <CopyLink class="mem-tool" link={byteProgram.link} />
+            </div>
+          {/if}
+        </MemoryGrid>
         {#if $tweaks.showAnnotations && addressMode && instruction}
           <AddressingModeArrow
             container={memoryElement}

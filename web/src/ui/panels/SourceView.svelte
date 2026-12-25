@@ -2,6 +2,7 @@
   import { onMount, tick } from 'svelte';
   import Etch from '../primitives/Etch.svelte';
   import { handleArrowKeys } from './arrow-keys';
+  import CopyLink from './CopyLink.svelte';
   import type { Machine } from './machine.svelte';
   import ProgramEditor from './ProgramEditor.svelte';
 
@@ -56,18 +57,6 @@
     start();
     await tick();
     programEditor?.focus();
-  }
-
-  let copied = $state(false);
-  async function copyLink(): Promise<void> {
-    const link = await editor!.link();
-    try {
-      await navigator.clipboard.writeText(link);
-      copied = true;
-      setTimeout(() => (copied = false), 3000);
-    } catch {
-      prompt('Copy this link:', link); // the browser does not let the page copy
-    }
   }
 
   const focusButton = (): void => (editButton ?? newButton)?.focus();
@@ -137,9 +126,8 @@
           NEW
         </button>
         {#if source}
-          <button type="button" class="src-btn" onclick={copyLink}>COPY LINK</button>
+          <CopyLink class="src-btn" link={editor.link} />
         {/if}
-        <span class="src-status" role="status">{copied ? 'Link copied' : ''}</span>
       </div>
     {/if}
   {/if}
@@ -173,11 +161,6 @@
     margin: 0;
     padding: 2px 6px;
     color: var(--silk-dim);
-  }
-  .src-status {
-    align-self: center;
-    font-size: 10px;
-    color: var(--accent);
   }
   .src :global(.src-buttons) {
     display: flex;

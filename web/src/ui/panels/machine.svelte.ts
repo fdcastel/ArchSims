@@ -4,6 +4,7 @@ import { createDebugger, debuggerStep } from '../../core/debugger';
 import { memoryResetCounters, memoryWriteByte, type Memory } from '../../core/memory';
 import { SAMPLES_BY_MACHINE, defaultSampleFor, type Sample } from '../../samples';
 import { createTweaksStore, type Machine as MachineName } from '../../stores/tweaks';
+import { createByteProgram } from './byte-program.svelte';
 import { createEditor } from './editor.svelte';
 import type { DisasmItem } from './types';
 
@@ -54,6 +55,8 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
   const breakpoints = new SvelteSet<number>();
   // Addresses marked as data. The CPU does not care; the panels show them differently.
   const data = new SvelteSet<number>();
+  // Memory as it was loaded, with the changes by hand but not those of the program.
+  let image = memory.data.slice();
 
   let instruction: ExecutedInstruction | null = null;
   let flagsBefore: Record<string, boolean> | null = null; // before that instruction
@@ -173,9 +176,10 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
   }
 
   function load(bytes: ArrayLike<number>, sample: Sample | null = null): void {
-    editor?.close();
+    own.close();
     memory.data.fill(0);
     memory.data.set(bytes);
+    image = memory.data.slice();
     program = sample;
     data.clear();
     for (const address of sample?.data ?? []) data.add(address);
@@ -183,6 +187,20 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
   }
 
   const loadSample = (sample: Sample): void => load(sample.bytes, sample);
+
+  /** An empty memory, to write a program by hand. */
+  function clear(): void {
+    breakpoints.clear();
+    load([]);
+  }
+
+  const ownProgram = (id: 'mine' | 'shared', bytes: Uint8Array) => ({
+    id,
+    name: id === MY_PROGRAM ? 'My program' : 'Shared program',
+    description: '',
+    machine: name,
+    bytes,
+  });
 
   function loadSource(sourceText: string, id: 'mine' | 'shared'): void {
     const { bytes, addrToLine, labels, instrAddrs } = spec.assemble!(sourceText);
@@ -193,12 +211,8 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     }
     breakpoints.clear(); // The addresses may have changed.
     load(bytes, {
-      id,
-      name: id === MY_PROGRAM ? 'My program' : 'Shared program',
-      description: '',
-      machine: name,
+      ...ownProgram(id, bytes),
       sourceText,
-      bytes,
       addrToLine,
       labels,
       data: [...addrToLine.keys()].filter((address) => !code.has(address)),
@@ -209,6 +223,25 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     ? createEditor({ name, source: () => program?.sourceText, open: loadSource, pause })
     : null;
 
+  const byteProgram = editor
+    ? null
+    : createByteProgram({
+        name,
+        size: memory.data.length,
+        image: () => ({ bytes: image, data }),
+        isMine: () => program?.id === MY_PROGRAM,
+        makeMine: () => {
+          program = ownProgram(MY_PROGRAM, image);
+        },
+        open: (saved, id) => {
+          breakpoints.clear();
+          load(saved.bytes, { ...ownProgram(id, saved.bytes), data: [...saved.data] });
+        },
+      });
+
+  /** What keeps and shares the student's own program: every machine has one of the two. */
+  const own = (editor ?? byteProgram)!;
+
   /** Writes a byte the way a device would, such as the Cesar keyboard. */
   function poke(address: number, value: number): void {
     memory.lastRead = null;
@@ -218,8 +251,11 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
 
   /** Changes a byte by hand. The program did not do it, so it does not count as a write. */
   function edit(address: number, value: number): void {
+    if (byteProgram && !byteProgram.edit()) return;
     pause();
     memory.data[address] = value;
+    image[address] = value;
+    byteProgram?.save();
     version += 1;
   }
 
@@ -233,6 +269,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
       if (isData) data.add(addr);
       else data.delete(addr);
     }
+    if (program?.id === MY_PROGRAM) byteProgram?.save();
   }
 
   function disassembly(from: number, to: number): DisasmItem[] {
@@ -266,6 +303,8 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     breakpoints: breakpoints as ReadonlySet<number>,
     data: data as ReadonlySet<number>,
     editor,
+    byteProgram,
+    own,
     get view() {
       return view;
     },
@@ -285,6 +324,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     setSpeed,
     reset,
     load,
+    clear,
     loadSample,
     poke,
     edit,
