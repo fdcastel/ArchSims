@@ -41,16 +41,19 @@ export function memoryWriteByte(memory: Memory, address: number, value: number):
   memory.data[address] = value;
 }
 
+/** A word at the last address continues at address 0. */
+const nextAddress = (memory: Memory, address: number): number => (address + 1) % memory.data.length;
+
 export function memoryReadWordBigEndian(memory: Memory, address: number): number {
   const hi = memoryReadByte(memory, address) << 8;
-  const lo = memoryReadByte(memory, address + 1);
+  const lo = memoryReadByte(memory, nextAddress(memory, address));
   memory.lastRead = address;
   return (hi | lo) & 0xffff;
 }
 
 export function memoryWriteWordBigEndian(memory: Memory, address: number, value: number): void {
   memoryWriteByte(memory, address, (value >>> 8) & 0xff);
-  memoryWriteByte(memory, address + 1, value & 0xff);
+  memoryWriteByte(memory, nextAddress(memory, address), value & 0xff);
   memory.lastWrite = address;
 }
 

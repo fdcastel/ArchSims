@@ -66,7 +66,7 @@ This is programmer-visible via the CLI and should be surfaced in any UI: it capt
 0xFFFF  └───────────────────────────┘
 ```
 
-Addresses < 0xFFDA: reads and writes are 16-bit word operations (the low address byte and the next byte together form one word). Addresses ≥ 0xFFDA: reads and writes degrade to 8-bit byte operations — Cesar zero-extends on read and truncates on write ([Cesar.fs:297-315](../fs/ArchSims.Core/Cesar.fs#L297-L315)).
+Addresses < 0xFFDA: reads and writes are 16-bit word operations (the low address byte and the next byte together form one word; the stack and the operand words of an instruction are always words, and one at 0xFFFF continues at 0x0000). Addresses ≥ 0xFFDA: reads and writes degrade to 8-bit byte operations — Cesar zero-extends on read and truncates on write ([Cesar.fs:297-315](../fs/ArchSims.Core/Cesar.fs#L297-L315)).
 
 UI implication: the display area is 36 bytes of ASCII; drawing them as a fixed 36-character strip (or 6×6 / 4×9 grid) gives you a working "screen" that Cesar programs can print to with a single `MOV`. The keyboard pair at 0xFFDA is the conventional place to pipe a typed character into the simulator.
 

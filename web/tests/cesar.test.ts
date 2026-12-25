@@ -583,6 +583,27 @@ describe('cesar', () => {
     expectCesarState(cpu, { r2: 2, programCounter: 140 });
   });
 
+  it('a word at the last address continues at address 0', () => {
+    cpu.memory.data[0xffff] = 0x12;
+    cpu.memory.data[0] = 0x34;
+    cpu.memory.data[10] = CesarInstruction.Rts | CesarRegister.R1;
+    cpu.registers.r[6] = 0xffff;
+    cpu.registers.r[7] = 10;
+    cesarStep(cpu);
+    expectCesarState(cpu, { r1: 0x1234, r6: 1, memoryReads: 3 });
+
+    cpu.memory.data[20] = CesarInstruction.Jsr | CesarRegister.R1;
+    cpu.memory.data[21] = CesarAddressMode.RegisterIndirect | CesarRegister.R2;
+    cpu.registers.r[1] = 0xabcd;
+    cpu.registers.r[7] = 20;
+    cesarStep(cpu);
+    const memoryAt = [
+      [0xffff, 0xab],
+      [0, 0xcd],
+    ] as const;
+    expectCesarState(cpu, { r6: 0xffff, memoryAt });
+  });
+
   it('SOB subtracts one and branch', () => {
     cpu.memory.data[10] = CesarInstruction.Sob | CesarRegister.R2;
     cpu.memory.data[11] = 2;

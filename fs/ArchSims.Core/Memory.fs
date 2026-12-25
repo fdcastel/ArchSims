@@ -27,14 +27,17 @@ module Memory =
         memory.WriteCount <- memory.WriteCount + 1
         memory.Data.[int address] <- value
 
+    let private nextAddress memory address =
+        (address + 1) % memory.Data.Length // A word at the last address continues at address 0.
+
     let MemoryReadWordBigEndian memory address =
         let hi = uint16 (MemoryReadByte memory address) <<< 8
-        let lo = uint16 (MemoryReadByte memory (address + 1))
+        let lo = uint16 (MemoryReadByte memory (nextAddress memory address))
         hi ||| lo
 
     let MemoryWriteWordBigEndian memory address (value: uint16) =
         MemoryWriteByte memory address (byte (value >>> 8))
-        MemoryWriteByte memory (address + 1) (byte value)
+        MemoryWriteByte memory (nextAddress memory address) (byte value)
 
     let MemoryLoad memory address (value: byte list) =
         let source = List.toArray value

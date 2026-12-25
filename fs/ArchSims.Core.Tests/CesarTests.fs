@@ -407,6 +407,23 @@ type CesarTests() =
         assertCesarState [R2 2us; ProgramCounter 140us]
 
     [<Test>]
+    member this.``Cesar: a word at the last address continues at address 0``() =
+        cpu.Memory.Data.[0xFFFF] <- 0x12uy
+        cpu.Memory.Data.[0] <- 0x34uy
+        cpu.Memory.Data.[10] <- byte Instruction.Rts ||| byte Register.R1
+        cpu.Registers.R.[6] <- 0xFFFFus
+        cpu.Registers.R.[7] <- 10us
+        Step cpu
+        assertCesarState [R1 0x1234us; R6 1us; MemoryReads 3]
+
+        cpu.Memory.Data.[20] <- byte Instruction.Jsr ||| byte Register.R1
+        cpu.Memory.Data.[21] <- Indirect ||| byte Register.R2
+        cpu.Registers.R.[1] <- 0xABCDus
+        cpu.Registers.R.[7] <- 20us
+        Step cpu
+        assertCesarState [R6 0xFFFFus; MemoryAt (0xFFFF, 0xABuy); MemoryAt (0, 0xCDuy)]
+
+    [<Test>]
     member this.``Cesar: JSR jumps to subroutine``() =
         cpu.Memory.Data.[0] <- byte Instruction.Jsr ||| byte Register.R3
         cpu.Memory.Data.[1] <- Indirect ||| byte Register.R1
