@@ -90,12 +90,12 @@ describe('ramses assembler smoke', () => {
     expect(cpu.registers.flags.halted).toBe(true);
   });
 
-  it('throws "Label indefinido" for unresolved references', () => {
-    expect(() => assembleProgram('LDR A :L1')).toThrowError(/Label indefinido: L1/);
+  it('throws "Undefined label" for unresolved references', () => {
+    expect(() => assembleProgram('LDR A :L1')).toThrowError(/Undefined label: L1/);
   });
 
-  it('throws "Label duplicado" for duplicate definitions', () => {
-    expect(() => assembleProgram(':L1\n:L1')).toThrowError(/Label duplicado: L1/);
+  it('throws "Duplicate label" for duplicate definitions', () => {
+    expect(() => assembleProgram(':L1\n:L1')).toThrowError(/Duplicate label: L1/);
   });
 
   it('records per-byte source-line mapping and instruction addresses', () => {

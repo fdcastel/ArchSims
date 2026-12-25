@@ -50,8 +50,8 @@ describe('memfile', () => {
   });
 
   it('writeMemFile rejects payloads of the wrong length', () => {
-    expect(() => writeMemFile('ramses', new Uint8Array(255))).toThrowError(/esperado 256 bytes/);
-    expect(() => writeMemFile('cesar', new Uint8Array(256))).toThrowError(/esperado 65536 bytes/);
+    expect(() => writeMemFile('ramses', new Uint8Array(255))).toThrowError(/expected 256 bytes/);
+    expect(() => writeMemFile('cesar', new Uint8Array(256))).toThrowError(/expected 65536 bytes/);
   });
 
   it('readMemFile round-trips writeMemFile output', () => {
@@ -72,17 +72,17 @@ describe('memfile', () => {
   });
 
   it('readMemFile rejects wrong total length', () => {
-    expect(() => readMemFile('ramses', new Uint8Array(259))).toThrowError(/esperado 260 bytes/);
+    expect(() => readMemFile('ramses', new Uint8Array(259))).toThrowError(/expected 260 bytes/);
   });
 
   it('readMemFile rejects wrong prefix byte', () => {
     const file = writeMemFile('ramses', new Uint8Array(256));
     file[0] = 0x05;
-    expect(() => readMemFile('ramses', file)).toThrowError(/prefixo esperado 0x03/);
+    expect(() => readMemFile('ramses', file)).toThrowError(/expected prefix 0x03/);
   });
 
   it('readMemFile rejects mismatched signature', () => {
     const file = writeMemFile('ramses', new Uint8Array(256));
-    expect(() => readMemFile('neander', file)).toThrowError(/assinatura esperada "NDR"/);
+    expect(() => readMemFile('neander', file)).toThrowError(/expected signature "NDR"/);
   });
 });

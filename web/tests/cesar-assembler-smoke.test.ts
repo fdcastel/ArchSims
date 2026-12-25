@@ -206,7 +206,7 @@ describe('cesar assembler smoke', () => {
       SOB R1, :L1
       JMP :L1
       BR :L3
-      SOB R3, :L3
+      SOB R3, :L1
       JMP :L3
       NOP
       NOP
@@ -221,7 +221,7 @@ describe('cesar assembler smoke', () => {
 
     const expectedProgram = new Uint8Array([
       147, 193, 0, 10, 155, 194, 3, 232, 155, 195, 0, 20, 155, 196, 3, 234, 155, 197, 3, 234, 240,
-      0, 0, 48, 251, 81, 7, 64, 47, 0, 20, 48, 8, 83, 250, 64, 47, 0, 41, 0, 0, 64, 47, 3, 234,
+      0, 0, 48, 251, 81, 7, 64, 47, 0, 20, 48, 8, 83, 15, 64, 47, 0, 41, 0, 0, 64, 47, 3, 234,
     ]);
     const expectedData = new Uint8Array([0, 123, 4, 210]);
 
@@ -249,19 +249,17 @@ describe('cesar assembler smoke', () => {
     expect(cpu.registers.flags.halted).toBe(true);
   });
 
-  it('throws "Label indefinido" for unresolved references', () => {
-    expect(() => assembleProgram('JMP :L1')).toThrowError(/Label indefinido: L1/);
+  it('throws "Undefined label" for unresolved references', () => {
+    expect(() => assembleProgram('JMP :L1')).toThrowError(/Undefined label: L1/);
   });
 
-  it('throws "Label inacessível" when a branch target is out of range', () => {
+  it('throws "Label out of reach" when a branch target is out of range', () => {
     const program = `
       BR :L1
     @1000
     :L1
       HLT
     `;
-    expect(() => assembleProgram(program)).toThrowError(
-      /Label inacessível a partir de um branch: L1/,
-    );
+    expect(() => assembleProgram(program)).toThrowError(/Label out of reach of the branch: L1/);
   });
 });

@@ -239,7 +239,7 @@ describe('cesar assembler parity', () => {
         SOB R1, :L1
         JMP :L1
         BR :L3           ; Test branch/jump forward
-        SOB R3, :L3
+        SOB R3, :L1
         JMP :L3
         NOP
         NOP
@@ -254,7 +254,7 @@ describe('cesar assembler parity', () => {
 
     const expectedProgram = new Uint8Array([
       147, 193, 0, 10, 155, 194, 3, 232, 155, 195, 0, 20, 155, 196, 3, 234, 155, 197, 3, 234, 240,
-      0, 0, 48, 251, 81, 7, 64, 47, 0, 20, 48, 8, 83, 250, 64, 47, 0, 41, 0, 0, 64, 47, 3, 234,
+      0, 0, 48, 251, 81, 7, 64, 47, 0, 20, 48, 8, 83, 15, 64, 47, 0, 41, 0, 0, 64, 47, 3, 234,
     ]);
     const expectedData = new Uint8Array([0, 123, 4, 210]);
 
@@ -282,7 +282,7 @@ describe('cesar assembler parity', () => {
   });
 
   it('AssembleProgram fails with undeclared label', () => {
-    expect(() => assembleProgram('JMP :L1')).toThrowError(/Label indefinido: L1/);
+    expect(() => assembleProgram('JMP :L1')).toThrowError(/Undefined label: L1/);
   });
 
   it('AssembleProgram fails with far branches', () => {
@@ -292,8 +292,30 @@ describe('cesar assembler parity', () => {
     :L1
         HLT
     `;
-    expect(() => assembleProgram(program)).toThrowError(
-      /Label inacessível a partir de um branch: L1/,
+    expect(() => assembleProgram(program)).toThrowError(/Label out of reach of the branch: L1/);
+  });
+
+  it('accepts hex, octal and binary numbers', () => {
+    expect(assembleInstruction('MOV #0x12AB, R0')).toEqual(assembleInstruction('MOV #4779, R0'));
+    expect(assembleInstruction('CLR -0x10(R1)')).toEqual(assembleInstruction('CLR -16(R1)'));
+    const { bytes } = assembleProgram('@0x10 0xFF 0b101 0o17 0xffda');
+    expect([...bytes.slice(0x10, 0x15)]).toEqual([0xff, 5, 15, 0xff, 0xda]);
+  });
+
+  it('SOB reaches a label up to 255 bytes back', () => {
+    const cpu = createCesarCpu();
+    cpu.memory.data.set(assembleProgram('MOV #2, R1\n:L1\n@253\nSOB R1, :L1').bytes);
+    cpu.registers.r[1] = 2;
+    cpu.registers.r[7] = 253;
+    cesarStep(cpu);
+    expectCesarState(cpu, { r1: 1, programCounter: 4 });
+    expect(() => assembleProgram(':L1\n@254\nSOB R1, :L1')).toThrowError(/out of reach/);
+  });
+
+  it('SOB to a label ahead is an error, because SOB only branches backwards', () => {
+    expect(() => assembleProgram('SOB R1, :L1\nNOP\n:L1')).toThrowError(
+      /Label out of reach of the branch: L1/,
     );
+    expect([...assembleProgram('SOB R1, :L1\n:L1').bytes.slice(0, 2)]).toEqual([0x51, 0]);
   });
 });

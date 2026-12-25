@@ -72,6 +72,8 @@ const TWO_OPERANDS: Record<string, number> = {
   OR: CesarInstruction.Or,
 };
 
+// Decimal, or 0x / 0o / 0b as the F# assembler accepts.
+const NUMBER = /^(0x[0-9a-f]+|0o[0-7]+|0b[01]+|[0-9]+)/i;
 const isLetter = (c: string): boolean => /[A-Za-z]/.test(c);
 const isDigit = (c: string): boolean => c >= '0' && c <= '9';
 const isLetterOrDigit = (c: string): boolean => isLetter(c) || isDigit(c);
@@ -144,14 +146,13 @@ class Scanner {
     } else if (this.peek() === '+') {
       this.advance();
     }
-    const start = this.pos;
-    while (!this.isAtEnd() && isDigit(this.peek())) this.advance();
-    if (this.pos === start) {
+    const number = NUMBER.exec(this.src.slice(this.pos));
+    if (!number) {
       this.restore(save);
       return null;
     }
-    const numStr = this.src.substring(start, this.pos);
-    return sign * Number.parseInt(numStr, 10);
+    this.pos += number[0].length;
+    return sign * Number(number[0]);
   }
 }
 
@@ -326,7 +327,7 @@ function parseOperand(s: Scanner): Operand {
     return { kind: 'direct', address: direct };
   }
 
-  throw new Error(`Linha ${s.line}: operando esperado`);
+  throw new Error(`Line ${s.line}: expected an operand`);
 }
 
 interface BranchOperand {
@@ -347,7 +348,7 @@ function parseBranchOperand(s: Scanner): BranchOperand {
   }
   const lit = s.matchSignedInt();
   if (lit === null) {
-    throw new Error(`Linha ${s.line}: operando de branch esperado`);
+    throw new Error(`Line ${s.line}: expected a branch target`);
   }
   return { literal: lit, label: null };
 }
@@ -356,7 +357,7 @@ function parseRegisterToken(s: Scanner): number {
   s.skipSpacesAndComments();
   const r = tryParseRegister(s);
   if (r === null) {
-    throw new Error(`Linha ${s.line}: registrador esperado (R0..R7)`);
+    throw new Error(`Line ${s.line}: expected a register (R0..R7)`);
   }
   return r;
 }
@@ -364,7 +365,7 @@ function parseRegisterToken(s: Scanner): number {
 function expectComma(s: Scanner): void {
   s.skipSpacesAndComments();
   if (s.peek() !== ',') {
-    throw new Error(`Linha ${s.line}: ',' esperada`);
+    throw new Error(`Line ${s.line}: expected ','`);
   }
   s.advance();
 }
@@ -576,11 +577,11 @@ export function assembleInstruction(input: string): number[] {
   s.skipSpacesAndComments();
   const ident = s.matchIdent();
   if (ident === null) {
-    throw new Error(`Linha ${s.line}: instrução esperada`);
+    throw new Error(`Line ${s.line}: expected an instruction`);
   }
   const result = assembleInstructionFromScanner(s, ident);
   if (result === null) {
-    throw new Error(`Linha ${s.line}: instrução desconhecida: ${ident}`);
+    throw new Error(`Line ${s.line}: unknown instruction: ${ident}`);
   }
   return result.bytes;
 }
@@ -616,10 +617,12 @@ export function assembleProgram(input: string): AssembledProgram {
     isSob: boolean,
     target: number,
   ): number => {
-    let delta = target - (instrStart + 2);
-    if (isSob) delta = -delta;
-    if (delta < -128 || delta > 127) {
-      throw new Error(`Label inacessível a partir de um branch: ${label}`);
+    const distance = target - (instrStart + 2);
+    // SOB subtracts an unsigned byte, so it only branches backwards.
+    const delta = isSob ? -distance : distance;
+    const [lowest, highest] = isSob ? [0, 255] : [-128, 127];
+    if (delta < lowest || delta > highest) {
+      throw new Error(`Label out of reach of the branch: ${label}`);
     }
     return delta & 0xff;
   };
@@ -658,7 +661,7 @@ export function assembleProgram(input: string): AssembledProgram {
 
   const defineLabel = (name: string): void => {
     if (labels.has(name)) {
-      throw new Error(`Label duplicado: ${name}`);
+      throw new Error(`Duplicate label: ${name}`);
     }
     const value = address & 0xffff;
     labels.set(name, value);
@@ -694,7 +697,7 @@ export function assembleProgram(input: string): AssembledProgram {
       s.advance();
       const a = s.matchSignedInt();
       if (a === null) {
-        throw new Error(`Linha ${line}: endereço esperado após '@'`);
+        throw new Error(`Line ${line}: expected an address after '@'`);
       }
       address = a & 0xffff;
       continue;
@@ -704,7 +707,7 @@ export function assembleProgram(input: string): AssembledProgram {
       s.advance();
       const name = s.matchIdent();
       if (name === null) {
-        throw new Error(`Linha ${line}: identificador esperado após ':'`);
+        throw new Error(`Line ${line}: expected a name after ':'`);
       }
       defineLabel(name);
       continue;
@@ -713,11 +716,11 @@ export function assembleProgram(input: string): AssembledProgram {
     if (isLetter(c)) {
       const ident = s.matchIdent();
       if (ident === null) {
-        throw new Error(`Linha ${line}: identificador esperado`);
+        throw new Error(`Line ${line}: expected a name`);
       }
       const result = assembleInstructionFromScanner(s, ident);
       if (result === null) {
-        throw new Error(`Linha ${line}: instrução desconhecida: ${ident}`);
+        throw new Error(`Line ${line}: unknown instruction: ${ident}`);
       }
       const instructionStart = address;
       instrAddrs.push(instructionStart);
@@ -731,7 +734,7 @@ export function assembleProgram(input: string): AssembledProgram {
     if (c === '-' || c === '+' || isDigit(c)) {
       const value = s.matchSignedInt();
       if (value === null) {
-        throw new Error(`Linha ${line}: número esperado`);
+        throw new Error(`Line ${line}: expected a number`);
       }
       if (value >= 0 && value <= 0xff) {
         writeByte(line, value);
@@ -742,15 +745,15 @@ export function assembleProgram(input: string): AssembledProgram {
       continue;
     }
 
-    throw new Error(`Linha ${line}: caractere inesperado '${c}'`);
+    throw new Error(`Line ${line}: unexpected character '${c}'`);
   }
 
   if (deferred.size > 0) {
     const names = Array.from(deferred.keys());
     if (names.length === 1) {
-      throw new Error(`Label indefinido: ${names[0]}`);
+      throw new Error(`Undefined label: ${names[0]}`);
     }
-    throw new Error(`Labels indefinidos: ${names.join(', ')}`);
+    throw new Error(`Undefined labels: ${names.join(', ')}`);
   }
 
   return { bytes, addrToLine, labels, instrAddrs };

@@ -121,6 +121,11 @@ describe('ramses assembler parity', () => {
   });
 
   it('AssembleProgram fails with undeclared label', () => {
-    expect(() => assembleProgram('LDR A :L1')).toThrowError(/Label indefinido: L1/);
+    expect(() => assembleProgram('LDR A :L1')).toThrowError(/Undefined label: L1/);
+  });
+
+  it('accepts hex numbers and rejects values over one byte', () => {
+    expect(assembleInstruction('LDR A #0x1F')).toEqual(assembleInstruction('LDR A #31'));
+    expect(() => assembleInstruction('LDR A #0x100')).toThrowError(/out of range 0-255: 0x100/);
   });
 });

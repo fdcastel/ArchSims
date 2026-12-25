@@ -30,9 +30,7 @@ const decodeSignature = (file: Uint8Array): string =>
 export function writeMemFile(kind: MemFileKind, data: Uint8Array): Uint8Array<ArrayBuffer> {
   const spec = SPECS[kind];
   if (data.length !== spec.size) {
-    throw new Error(
-      `Memória inválida para ${kind}: esperado ${spec.size} bytes, obtido ${data.length}`,
-    );
+    throw new Error(`Invalid memory for ${kind}: expected ${spec.size} bytes, got ${data.length}`);
   }
   const out = new Uint8Array(HEADER_LENGTH + spec.size);
   out.set(encodeHeader(spec.signature), 0);
@@ -44,19 +42,17 @@ export function readMemFile(kind: MemFileKind, file: Uint8Array): Uint8Array {
   const spec = SPECS[kind];
   const expectedLength = HEADER_LENGTH + spec.size;
   if (file.length !== expectedLength) {
-    throw new Error(
-      `Arquivo .mem inválido: esperado ${expectedLength} bytes, obtido ${file.length}`,
-    );
+    throw new Error(`Invalid .mem file: expected ${expectedLength} bytes, got ${file.length}`);
   }
   if (file[0] !== HEADER_PREFIX) {
     throw new Error(
-      `Arquivo .mem inválido: prefixo esperado 0x03, obtido 0x${(file[0] ?? 0).toString(16)}`,
+      `Invalid .mem file: expected prefix 0x03, got 0x${(file[0] ?? 0).toString(16)}`,
     );
   }
   const signature = decodeSignature(file);
   if (signature !== spec.signature) {
     throw new Error(
-      `Arquivo .mem inválido: assinatura esperada "${spec.signature}", obtida "${signature}"`,
+      `Invalid .mem file: expected signature "${spec.signature}", got "${signature}"`,
     );
   }
   return file.slice(HEADER_LENGTH);

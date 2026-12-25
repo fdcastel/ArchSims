@@ -108,20 +108,19 @@ class Scanner {
   }
 
   matchUint8(): number | null {
-    const start = this.pos;
-    let end = start;
-    while (end < this.src.length && isDigit(this.src[end] ?? '')) end++;
-    if (end === start) return null;
-    const numStr = this.src.substring(start, end);
-    const value = Number.parseInt(numStr, 10);
-    if (!Number.isFinite(value) || value < 0 || value > 255) {
-      throw new Error(`Linha ${this.line}: valor fora da faixa 0-255: ${numStr}`);
+    const number = NUMBER.exec(this.src.slice(this.pos));
+    if (!number) return null;
+    const value = Number(number[0]);
+    if (value > 255) {
+      throw new Error(`Line ${this.line}: value out of range 0-255: ${number[0]}`);
     }
-    for (let i = 0; i < numStr.length; i++) this.advance();
+    this.pos += number[0].length;
     return value;
   }
 }
 
+// Decimal, or 0x / 0o / 0b as the F# assembler accepts.
+const NUMBER = /^(0x[0-9a-f]+|0o[0-7]+|0b[01]+|[0-9]+)/i;
 const isLetter = (c: string): boolean => /[A-Za-z]/.test(c);
 const isDigit = (c: string): boolean => c >= '0' && c <= '9';
 const isLetterOrDigit = (c: string): boolean => isLetter(c) || isDigit(c);
@@ -130,12 +129,12 @@ function parseRegister(s: Scanner): number {
   s.skipSpacesAndComments();
   const ident = s.matchIdent();
   if (ident === null) {
-    throw new Error(`Linha ${s.line}: registrador esperado`);
+    throw new Error(`Line ${s.line}: expected a register`);
   }
   const upper = ident.toUpperCase();
   const reg = REGISTERS[upper];
   if (reg === undefined) {
-    throw new Error(`Linha ${s.line}: registrador desconhecido: ${ident}`);
+    throw new Error(`Line ${s.line}: unknown register: ${ident}`);
   }
   return reg;
 }
@@ -154,12 +153,12 @@ function parseOperand(s: Scanner): Operand {
     s.advance();
     label = s.matchIdent();
     if (label === null) {
-      throw new Error(`Linha ${s.line}: identificador esperado após ':'`);
+      throw new Error(`Line ${s.line}: expected a name after ':'`);
     }
   } else {
     literal = s.matchUint8();
     if (literal === null) {
-      throw new Error(`Linha ${s.line}: operando esperado`);
+      throw new Error(`Line ${s.line}: expected an operand`);
     }
   }
 
@@ -230,11 +229,11 @@ export function assembleInstruction(input: string): number[] {
   s.skipSpacesAndComments();
   const ident = s.matchIdent();
   if (ident === null) {
-    throw new Error(`Linha ${s.line}: instrução esperada`);
+    throw new Error(`Line ${s.line}: expected an instruction`);
   }
   const result = assembleInstructionFromScanner(s, ident);
   if (result === null) {
-    throw new Error(`Linha ${s.line}: instrução desconhecida: ${ident}`);
+    throw new Error(`Line ${s.line}: unknown instruction: ${ident}`);
   }
   return result.bytes;
 }
@@ -266,7 +265,7 @@ export function assembleProgram(input: string): AssembledProgram {
 
   const defineLabel = (name: string): void => {
     if (labels.has(name)) {
-      throw new Error(`Label duplicado: ${name}`);
+      throw new Error(`Duplicate label: ${name}`);
     }
     const value = address & 0xff;
     labels.set(name, value);
@@ -288,7 +287,7 @@ export function assembleProgram(input: string): AssembledProgram {
       s.advance();
       const a = s.matchUint8();
       if (a === null) {
-        throw new Error(`Linha ${line}: endereço esperado após '@'`);
+        throw new Error(`Line ${line}: expected an address after '@'`);
       }
       address = a;
       continue;
@@ -298,7 +297,7 @@ export function assembleProgram(input: string): AssembledProgram {
       s.advance();
       const name = s.matchIdent();
       if (name === null) {
-        throw new Error(`Linha ${line}: identificador esperado após ':'`);
+        throw new Error(`Line ${line}: expected a name after ':'`);
       }
       defineLabel(name);
       continue;
@@ -307,11 +306,11 @@ export function assembleProgram(input: string): AssembledProgram {
     if (isLetter(c)) {
       const ident = s.matchIdent();
       if (ident === null) {
-        throw new Error(`Linha ${line}: identificador esperado`);
+        throw new Error(`Line ${line}: expected a name`);
       }
       const result = assembleInstructionFromScanner(s, ident);
       if (result === null) {
-        throw new Error(`Linha ${line}: instrução desconhecida: ${ident}`);
+        throw new Error(`Line ${line}: unknown instruction: ${ident}`);
       }
       instrAddrs.push(address);
       const startAddr = address;
@@ -326,21 +325,21 @@ export function assembleProgram(input: string): AssembledProgram {
     if (isDigit(c)) {
       const value = s.matchUint8();
       if (value === null) {
-        throw new Error(`Linha ${line}: número esperado`);
+        throw new Error(`Line ${line}: expected a number`);
       }
       writeByte(line, value);
       continue;
     }
 
-    throw new Error(`Linha ${line}: caractere inesperado '${c}'`);
+    throw new Error(`Line ${line}: unexpected character '${c}'`);
   }
 
   if (deferred.size > 0) {
     const names = Array.from(deferred.keys());
     if (names.length === 1) {
-      throw new Error(`Label indefinido: ${names[0]}`);
+      throw new Error(`Undefined label: ${names[0]}`);
     }
-    throw new Error(`Labels indefinidos: ${names.join(', ')}`);
+    throw new Error(`Undefined labels: ${names.join(', ')}`);
   }
 
   return { bytes, addrToLine, labels, instrAddrs };
