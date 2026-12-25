@@ -81,7 +81,7 @@
   }
 </script>
 
-<div class="mem-wrap" class:wide-addr={addrDigits === 4}>
+<div class={['mem-wrap', { 'wide-addr': addrDigits === 4 }]}>
   <div class="mem-head">
     <Etch>{title}</Etch>
     <div class="mem-legend">

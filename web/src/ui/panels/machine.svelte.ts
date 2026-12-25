@@ -174,7 +174,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
   function disassembly(from: number, to: number): DisasmItem[] {
     const { bytes } = view;
     const items: DisasmItem[] = [];
-    for (let addr = from; addr < Math.min(to, bytes.length); ) {
+    for (let addr = from; addr < Math.min(to, bytes.length);) {
       const { text, size } = spec.disassemble(bytes.subarray(addr, addr + LONGEST_INSTRUCTION));
       if (size === 0) break;
       items.push({

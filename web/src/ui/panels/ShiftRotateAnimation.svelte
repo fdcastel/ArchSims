@@ -27,8 +27,8 @@
     {/if}
   </div>
 
-  <div class="sra-body" class:dir-right={rightShift} class:dir-left={!rightShift && op}>
-    <div class="sra-carry sra-carry-left" class:sra-carry-on={carry}>
+  <div class={['sra-body', { 'dir-right': rightShift, 'dir-left': !rightShift && op }]}>
+    <div class={['sra-carry sra-carry-left', { 'sra-carry-on': carry }]}>
       <span class="sra-carry-k">C</span>
       <span class="sra-carry-v">{carry ? 1 : 0}</span>
     </div>
@@ -39,7 +39,7 @@
 
     <div class="sra-strip" aria-label="accumulator bits (MSB left)">
       {#each bits as b, i (i)}
-        <div class="sra-cell" class:on={b === 1}>
+        <div class={['sra-cell', { on: b === 1 }]}>
           <span class="sra-bit">{b}</span>
           <span class="sra-idx">{7 - i}</span>
         </div>
@@ -50,7 +50,7 @@
       {#if op === 'ror'}↪{:else if op === 'shr'}0{/if}
     </div>
 
-    <div class="sra-carry sra-carry-right" class:sra-carry-on={carry}>
+    <div class={['sra-carry sra-carry-right', { 'sra-carry-on': carry }]}>
       <span class="sra-carry-k">C</span>
       <span class="sra-carry-v">{carry ? 1 : 0}</span>
     </div>

@@ -25,7 +25,7 @@
   const signed = $derived(String(signedVal).padStart(width === 16 ? 6 : 4, ' '));
 </script>
 
-<div class="reg-tile" class:reg-active={active}>
+<div class={['reg-tile', { 'reg-active': active }]}>
   <div class="reg-head">
     <span class="reg-name">{name}</span>
     {#if hint}

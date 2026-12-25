@@ -11,9 +11,7 @@
 
 <div class="lamp-wrap">
   <div
-    class="lamp"
-    class:lamp-on={on}
-    class:lamp-red={red}
+    class={['lamp', { 'lamp-on': on, 'lamp-red': red }]}
     aria-label={label || undefined}
     role={label ? 'img' : undefined}
   ></div>

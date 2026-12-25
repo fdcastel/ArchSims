@@ -31,14 +31,11 @@
   <Etch>{title}</Etch>
   <div class="disasm-list">
     {#each items as item (item.addr)}
-      {@const isPC = item.addr === pc}
-      {@const isIR = item.addr === irAddr}
-      {@const isBP = bps.has(item.addr)}
+      {const isPC = $derived(item.addr === pc)}
+      {const isIR = $derived(item.addr === irAddr)}
+      {const isBP = $derived(bps.has(item.addr))}
       <div
-        class="disasm-row"
-        class:disasm-ir={isIR}
-        class:disasm-pc={isPC}
-        class:disasm-bp={isBP}
+        class={['disasm-row', { 'disasm-ir': isIR, 'disasm-pc': isPC, 'disasm-bp': isBP }]}
         onclick={() => onToggleBreakpoint?.(item.addr)}
         onkeydown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') onToggleBreakpoint?.(item.addr);

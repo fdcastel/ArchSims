@@ -13,14 +13,13 @@
 </script>
 
 <span
-  class="segmented"
-  class:seg-xl={size === 'xl'}
-  class:seg-md={size === 'md'}
-  class:seg-sm={size === 'sm'}
-  class:seg-dim={dim}
+  class={[
+    'segmented',
+    { 'seg-xl': size === 'xl', 'seg-md': size === 'md', 'seg-sm': size === 'sm', 'seg-dim': dim },
+  ]}
 >
   {#each chars as c, i (i)}
-    <span class="seg-char" class:seg-blank={c === ' '}>{c}</span>
+    <span class={['seg-char', { 'seg-blank': c === ' ' }]}>{c}</span>
   {/each}
 </span>
 

@@ -260,7 +260,7 @@
   {/snippet}
   {#snippet belowFlags()}
     {#if isSob}
-      {@const register = firstOp & CesarRegisterMask}
+      {const register = $derived(firstOp & CesarRegisterMask)}
       <div class="note">
         <span class="note-key">SOB</span> decremented R{register} to <b>{r[register]}</b>. It
         branches while the result is not zero.
@@ -274,8 +274,7 @@
         {#each PAGES as p (p)}
           <button
             type="button"
-            class="mem-page-btn"
-            class:mem-page-on={chosenPage === p}
+            class={['mem-page-btn', { 'mem-page-on': chosenPage === p }]}
             onclick={() => (chosenPage = p)}
           >
             {fmtHex2(p)}xx
@@ -283,8 +282,7 @@
         {/each}
         <button
           type="button"
-          class="mem-page-btn"
-          class:mem-page-on={chosenPage === null}
+          class={['mem-page-btn', { 'mem-page-on': chosenPage === null }]}
           onclick={() => (chosenPage = null)}
           title="Follow R7 (PC)"
         >

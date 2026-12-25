@@ -87,8 +87,7 @@
 </script>
 
 <div
-  class="sd-backdrop"
-  class:sd-open={open}
+  class={['sd-backdrop', { 'sd-open': open }]}
   onclick={close}
   onkeydown={(e) => e.key === 'Escape' && close()}
   role="button"
@@ -100,7 +99,7 @@
      its 19 controls in the tab order, so keyboard users tabbed into an
      invisible panel (measured: the 14th Tab stop on /neander was `sd-close`).
      `inert` removes them from focus and the a11y tree together. -->
-<aside class="service-drawer" class:sd-open={open} aria-hidden={!open} inert={!open}>
+<aside class={['service-drawer', { 'sd-open': open }]} aria-hidden={!open} inert={!open}>
   <div class="sd-head">
     <div class="sd-head-left">
       <span class="sd-head-icon" aria-hidden="true">⌁</span>
@@ -125,8 +124,7 @@
           {#each paletteOptions as o (o.v)}
             <button
               type="button"
-              class="sd-seg-btn"
-              class:sd-on={$tweaks.palette === o.v}
+              class={['sd-seg-btn', { 'sd-on': $tweaks.palette === o.v }]}
               onclick={() => tweaks.patch({ palette: o.v })}
             >
               {#if o.swatch}<span class="sd-swatch swatch-{o.v}"></span>{/if}
@@ -147,8 +145,7 @@
           {#each baseOptions as o (o.v)}
             <button
               type="button"
-              class="sd-seg-btn"
-              class:sd-on={$tweaks.base === o.v}
+              class={['sd-seg-btn', { 'sd-on': $tweaks.base === o.v }]}
               onclick={() => tweaks.patch({ base: o.v })}
             >
               <span>{o.label}</span>
@@ -168,8 +165,7 @@
           {#each annotationOptions as o (o.v)}
             <button
               type="button"
-              class="sd-seg-btn"
-              class:sd-on={($tweaks.showAnnotations ? 'on' : 'off') === o.v}
+              class={['sd-seg-btn', { 'sd-on': ($tweaks.showAnnotations ? 'on' : 'off') === o.v }]}
               onclick={() => tweaks.patch({ showAnnotations: o.v === 'on' })}
             >
               <span>{o.label}</span>

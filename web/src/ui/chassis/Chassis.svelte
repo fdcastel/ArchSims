@@ -23,11 +23,15 @@
 </script>
 
 <div
-  class="chassis"
-  class:chassis-amber={$tweaks.palette === 'amber'}
-  class:chassis-green={$tweaks.palette === 'green'}
-  class:ann-on={$tweaks.showAnnotations}
-  class:ann-off={!$tweaks.showAnnotations}
+  class={[
+    'chassis',
+    {
+      'chassis-amber': $tweaks.palette === 'amber',
+      'chassis-green': $tweaks.palette === 'green',
+      'ann-on': $tweaks.showAnnotations,
+      'ann-off': !$tweaks.showAnnotations,
+    },
+  ]}
 >
   <div class="scanlines" aria-hidden="true"></div>
 
@@ -74,8 +78,7 @@
     </span>
     <button
       type="button"
-      class="foot-service-btn"
-      class:foot-service-on={serviceOpen}
+      class={['foot-service-btn', { 'foot-service-on': serviceOpen }]}
       onclick={() => (serviceOpen = !serviceOpen)}
       title="Open service panel"
     >

@@ -49,23 +49,23 @@ describe('memfile', () => {
     const file = writeMemFile('neander', bytes);
     expect(readMemFile('ahmes', file)).toEqual(bytes);
     expect(readMemFile('ramses', file)).toEqual(bytes);
-    expect(() => readMemFile('neander', writeMemFile('ahmes', bytes))).toThrowError(/"NDR"/);
-    expect(() => readMemFile('ahmes', writeMemFile('ramses', bytes))).toThrowError(/"AHM"/);
-    expect(() => readMemFile('cesar', file)).toThrowError(/"C16"/);
+    expect(() => readMemFile('neander', writeMemFile('ahmes', bytes))).toThrow(/"NDR"/);
+    expect(() => readMemFile('ahmes', writeMemFile('ramses', bytes))).toThrow(/"AHM"/);
+    expect(() => readMemFile('cesar', file)).toThrow(/"C16"/);
   });
 
   it('refuses a file that is not a memory image, or is cut short', () => {
     const file = writeMemFile('ramses', bytes);
-    expect(() => readMemFile('ramses', file.subarray(0, 400))).toThrowError(/expected 516 bytes/);
-    expect(() => readMemFile('ramses', new Uint8Array(0))).toThrowError(/Not a .mem file/);
+    expect(() => readMemFile('ramses', file.subarray(0, 400))).toThrow(/expected 516 bytes/);
+    expect(() => readMemFile('ramses', new Uint8Array(0))).toThrow(/Not a .mem file/);
     file[0] = 0x05;
-    expect(() => readMemFile('ramses', file)).toThrowError(/Not a .mem file/);
+    expect(() => readMemFile('ramses', file)).toThrow(/Not a .mem file/);
     const cesar = writeMemFile('cesar', new Uint8Array(65536));
-    expect(() => readMemFile('cesar', cesar.subarray(0, 1000))).toThrowError(/65539 bytes/);
+    expect(() => readMemFile('cesar', cesar.subarray(0, 1000))).toThrow(/65539 bytes/);
   });
 
   it('refuses to write a memory of the wrong size', () => {
-    expect(() => writeMemFile('ramses', new Uint8Array(255))).toThrowError(/expected 256 bytes/);
-    expect(() => writeMemFile('cesar', new Uint8Array(256))).toThrowError(/expected 65536 bytes/);
+    expect(() => writeMemFile('ramses', new Uint8Array(255))).toThrow(/expected 256 bytes/);
+    expect(() => writeMemFile('cesar', new Uint8Array(256))).toThrow(/expected 65536 bytes/);
   });
 });

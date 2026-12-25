@@ -47,18 +47,17 @@
     <Etch>SOURCE · {machine.program?.name.toUpperCase()}</Etch>
     <div class="src-list">
       {#each lines as line, i (i)}
-        {@const line1 = i + 1}
-        {@const isPC = line1 === pcLine}
-        {@const isIR = line1 === irLine}
-        {@const isBP = isBreakpointLine(line1)}
-        {@const hasAddr = lineToAddr.has(line1)}
+        {const line1 = $derived(i + 1)}
+        {const isPC = $derived(line1 === pcLine)}
+        {const isIR = $derived(line1 === irLine)}
+        {const isBP = $derived(isBreakpointLine(line1))}
+        {const hasAddr = $derived(lineToAddr.has(line1))}
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <div
-          class="src-row"
-          class:src-pc={isPC}
-          class:src-ir={isIR}
-          class:src-bp={isBP}
-          class:src-clickable={hasAddr}
+          class={[
+            'src-row',
+            { 'src-pc': isPC, 'src-ir': isIR, 'src-bp': isBP, 'src-clickable': hasAddr },
+          ]}
           onclick={() => handleClick(line1)}
           onkeydown={(e) => handleKey(e, line1)}
           role={hasAddr ? 'button' : undefined}

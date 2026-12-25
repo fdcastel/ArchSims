@@ -72,9 +72,9 @@ describe('ramses assembler parity', () => {
 
   it('the hidden register and the Program Counter have no name', () => {
     for (const source of ['LDR PC 10', 'NOT PC']) {
-      expect(() => assembleInstruction(source), source).toThrowError('unknown register: PC');
+      expect(() => assembleInstruction(source), source).toThrow('unknown register: PC');
     }
-    expect(() => assembleInstruction('NOT ?')).toThrowError('expected a register');
+    expect(() => assembleInstruction('NOT ?')).toThrow('expected a register');
   });
 
   it('AssembleProgram works as expected', () => {
@@ -128,16 +128,16 @@ describe('ramses assembler parity', () => {
   });
 
   it('AssembleProgram fails with undeclared label', () => {
-    expect(() => assembleProgram('LDR A :L1')).toThrowError(/Undefined label: L1/);
+    expect(() => assembleProgram('LDR A :L1')).toThrow(/Undefined label: L1/);
   });
 
   it('accepts hex numbers and rejects values over one byte', () => {
     expect(assembleInstruction('LDR A #0x1F')).toEqual(assembleInstruction('LDR A #31'));
-    expect(() => assembleInstruction('LDR A #0x100')).toThrowError(/out of range 0-255: 0x100/);
+    expect(() => assembleInstruction('LDR A #0x100')).toThrow(/out of range 0-255: 0x100/);
   });
 
   it('AssembleProgram fails with duplicate label', () => {
-    expect(() => assembleProgram(':L1\n:L1')).toThrowError(/Duplicate label: L1/);
+    expect(() => assembleProgram(':L1\n:L1')).toThrow(/Duplicate label: L1/);
   });
 
   it('records per-byte source-line mapping and instruction addresses', () => {

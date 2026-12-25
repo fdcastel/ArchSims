@@ -92,7 +92,7 @@
   });
 </script>
 
-<svg class="amo" class:visible aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<svg class={['amo', { visible }]} aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker
       id="amo-head"

@@ -6,6 +6,6 @@
   let { inline = false, children }: Props = $props();
 </script>
 
-<div class="etch" class:etch-inline={inline}>
+<div class={['etch', { 'etch-inline': inline }]}>
   {@render children?.()}
 </div>

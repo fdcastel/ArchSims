@@ -278,7 +278,7 @@ describe('cesar assembler parity', () => {
   });
 
   it('AssembleProgram fails with undeclared label', () => {
-    expect(() => assembleProgram('JMP :L1')).toThrowError(/Undefined label: L1/);
+    expect(() => assembleProgram('JMP :L1')).toThrow(/Undefined label: L1/);
   });
 
   it('AssembleProgram fails with far branches', () => {
@@ -288,7 +288,7 @@ describe('cesar assembler parity', () => {
     :L1
         HLT
     `;
-    expect(() => assembleProgram(program)).toThrowError(/Label out of reach of the branch: L1/);
+    expect(() => assembleProgram(program)).toThrow(/Label out of reach of the branch: L1/);
   });
 
   it('accepts hex, octal and binary numbers', () => {
@@ -300,7 +300,7 @@ describe('cesar assembler parity', () => {
 
   it('a jump to a register is an error', () => {
     for (const source of ['JMP R1', 'JSR R1, R2']) {
-      expect(() => assembleInstruction(source), source).toThrowError(
+      expect(() => assembleInstruction(source), source).toThrow(
         'Line 1: JMP and JSR cannot take a register as the target',
       );
     }
@@ -321,9 +321,7 @@ describe('cesar assembler parity', () => {
     expectCesarState(ahead, { r1: 1, programCounter: 330, memoryAt: [[201, 0x80]] });
 
     for (const source of [':L1 @126 SOB R1, :L1', 'SOB R1, :L1 @131 :L1']) {
-      expect(() => assembleProgram(source), source).toThrowError(
-        'Label out of reach of the branch: L1',
-      );
+      expect(() => assembleProgram(source), source).toThrow('Label out of reach of the branch: L1');
     }
   });
 
@@ -331,14 +329,14 @@ describe('cesar assembler parity', () => {
     expect(assembleInstruction('SOB R1, 127')).toEqual([0x51, 127]);
     expect(assembleInstruction('SOB R1, -128')).toEqual([0x51, 128]);
     for (const number of [128, -129]) {
-      expect(() => assembleInstruction(`SOB R1, ${number}`)).toThrowError(
+      expect(() => assembleInstruction(`SOB R1, ${number}`)).toThrow(
         `Line 1: SOB offset out of range -128..127: ${number}`,
       );
     }
   });
 
   it('AssembleProgram fails with duplicate label', () => {
-    expect(() => assembleProgram(':L1\n:L1')).toThrowError(/Duplicate label: L1/);
+    expect(() => assembleProgram(':L1\n:L1')).toThrow(/Duplicate label: L1/);
   });
 
   it('records per-byte source-line mapping and instruction addresses', () => {

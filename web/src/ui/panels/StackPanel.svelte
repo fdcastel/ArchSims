@@ -37,7 +37,7 @@
     </div>
     <div class="stack-list">
       {#each items as item, i (item.addr)}
-        <div class="stack-row" class:stack-top={item.isTop}>
+        <div class={['stack-row', { 'stack-top': item.isTop }]}>
           <span class="stack-depth">{i === 0 ? '↑TOS' : `+${i}`}</span>
           <span class="stack-addr">{item.addr.toString(16).toUpperCase().padStart(4, '0')}</span>
           <Segmented

@@ -14,11 +14,15 @@
 
 <button
   type="button"
-  class="panel-btn"
-  class:panel-btn-default={variant === 'default'}
-  class:panel-btn-green={variant === 'green'}
-  class:panel-btn-red={variant === 'red'}
-  class:panel-btn-amber={variant === 'amber'}
+  class={[
+    'panel-btn',
+    {
+      'panel-btn-default': variant === 'default',
+      'panel-btn-green': variant === 'green',
+      'panel-btn-red': variant === 'red',
+      'panel-btn-amber': variant === 'amber',
+    },
+  ]}
   onclick={onClick}
   {disabled}
 >

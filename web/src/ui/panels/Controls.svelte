@@ -50,8 +50,7 @@
       {#each SPEEDS as s (s.hz)}
         <button
           type="button"
-          class="speed-btn"
-          class:speed-on={machine.speed === s.hz}
+          class={['speed-btn', { 'speed-on': machine.speed === s.hz }]}
           onclick={() => machine.setSpeed(s.hz)}
         >
           {s.label}

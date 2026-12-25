@@ -98,9 +98,7 @@ export const CesarDisplayMemoryAddress = 0xffdc;
 const CesarMemorySize = 65536;
 
 type Operand =
-  | { kind: 'none' }
-  | { kind: 'reg'; register: number }
-  | { kind: 'addr'; address: number };
+  { kind: 'none' } | { kind: 'reg'; register: number } | { kind: 'addr'; address: number };
 
 const NoOp: Operand = { kind: 'none' };
 

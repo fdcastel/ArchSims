@@ -28,16 +28,16 @@ const machines = [
       </p>
 
       <nav class="nf-chain" aria-label="Machines">
-        {
-          machines.map((m) => (
-            <a class="nf-link" href={`/${m.slug}`}>
-              {m.name}
-            </a>
-          ))
-        }
+        {machines.map((m) => (
+          <a class="nf-link" href={`/${m.slug}`}>
+            {m.name}
+          </a>
+        ))}
       </nav>
 
-      <a class="nf-home" href="/">← INDEX</a>
+      <a class="nf-home" href="/">
+        ← INDEX
+      </a>
     </main>
   </div>
 </Layout>

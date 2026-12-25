@@ -94,49 +94,45 @@ const machines: MachineCard[] = [
     <section class="chain" aria-label="Machine progression">
       <div class="chain-label">PROGRESSION</div>
       <div class="chain-row">
-        {
-          machines.map((m, i) => (
-            <span class="chain-piece">
-              <a class="chain-link" href={`/${m.slug}`}>
-                {m.name}
-              </a>
-              {i < machines.length - 1 && <span class="chain-sep">&rarr;</span>}
-            </span>
-          ))
-        }
+        {machines.map((m, i) => (
+          <span class="chain-piece">
+            <a class="chain-link" href={`/${m.slug}`}>
+              {m.name}
+            </a>
+            {i < machines.length - 1 && <span class="chain-sep">&rarr;</span>}
+          </span>
+        ))}
       </div>
     </section>
 
     <main>
       <ol class="cards">
-        {
-          machines.map((m) => (
-            <li class="plaque">
-              <header class="plaque-head">
-                <span class="plaque-name">{m.name}</span>
-                <span class="plaque-era">{m.era}</span>
-              </header>
-              <p class="plaque-tagline">{m.tagline}</p>
-              <dl class="plaque-stats">
-                {m.stats.map((s) => (
-                  <div class="plaque-stat">
-                    <dt>{s.k}</dt>
-                    <dd>{s.v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p class="plaque-blurb">{m.blurb}</p>
-              <footer class="plaque-foot">
-                <a class="plaque-cta" href={`/${m.slug}`}>
-                  OPEN PANEL &rarr;
-                </a>
-                <a class="plaque-manual" href={`/manuals/${m.manual}`}>
-                  manual
-                </a>
-              </footer>
-            </li>
-          ))
-        }
+        {machines.map((m) => (
+          <li class="plaque">
+            <header class="plaque-head">
+              <span class="plaque-name">{m.name}</span>
+              <span class="plaque-era">{m.era}</span>
+            </header>
+            <p class="plaque-tagline">{m.tagline}</p>
+            <dl class="plaque-stats">
+              {m.stats.map((s) => (
+                <div class="plaque-stat">
+                  <dt>{s.k}</dt>
+                  <dd>{s.v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p class="plaque-blurb">{m.blurb}</p>
+            <footer class="plaque-foot">
+              <a class="plaque-cta" href={`/${m.slug}`}>
+                OPEN PANEL &rarr;
+              </a>
+              <a class="plaque-manual" href={`/manuals/${m.manual}`}>
+                manual
+              </a>
+            </footer>
+          </li>
+        ))}
       </ol>
     </main>
 

@@ -46,7 +46,7 @@
         <div class="ir-group-label">{g.label}</div>
         <div class="ir-bit-row">
           {#each bitsOf(g.bits, g.width) as b, bi (bi)}
-            <div class="ir-bit" class:on={b === 1}>{b}</div>
+            <div class={['ir-bit', { on: b === 1 }]}>{b}</div>
           {/each}
         </div>
         <div class="ir-group-sub">{g.subLabel || '—'}</div>

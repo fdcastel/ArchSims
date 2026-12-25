@@ -15,16 +15,15 @@
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "baseUrl": ".",
     "paths": {
-      "@/core/*": ["src/core/*"],
-      "@/ui/*": ["src/ui/*"],
-      "@/assemblers/*": ["src/assemblers/*"],
-      "@/stores/*": ["src/stores/*"],
-      "@/samples": ["src/samples/index"],
-      "@/samples/*": ["src/samples/*"]
+      "@/core/*": ["./src/core/*"],
+      "@/ui/*": ["./src/ui/*"],
+      "@/assemblers/*": ["./src/assemblers/*"],
+      "@/stores/*": ["./src/stores/*"],
+      "@/samples": ["./src/samples/index"],
+      "@/samples/*": ["./src/samples/*"]
     }
   },
-  "include": ["src/**/*", "tests/**/*", "*.config.*", "*.d.ts", ".astro/**/*.d.ts"],
+  "include": ["./src/**/*", "tests/**/*", "*.config.*", "*.d.ts", ".astro/**/*.d.ts"],
   "exclude": ["node_modules", "dist"]
 }

@@ -36,16 +36,16 @@
 <div class="disp">
   <div class="disp-head">
     <Etch>DISPLAY</Etch>
-    <span class="disp-range"
-      >{start.toString(16).toUpperCase().padStart(4, '0')}..{(start + length - 1)
+    <span class="disp-range">
+      {start.toString(16).toUpperCase().padStart(4, '0')}..{(start + length - 1)
         .toString(16)
         .toUpperCase()
-        .padStart(4, '0')}</span
-    >
+        .padStart(4, '0')}
+    </span>
   </div>
   <div class="disp-screen" role="presentation">
     {#each cells as cell, i (cell.addr)}
-      <div class="disp-cell" class:just-written={i === highlightIdx}>
+      <div class={['disp-cell', { 'just-written': i === highlightIdx }]}>
         <span class="disp-ch">{cell.ch}</span>
       </div>
     {/each}
