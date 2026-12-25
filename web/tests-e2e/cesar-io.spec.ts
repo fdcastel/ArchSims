@@ -1,22 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { closeDrawer, loadMemFile, openDrawer, openMachine, step } from './helpers';
 
-// P9-07 — Cesar-specific I/O panels: KeyboardInput (writes to 0xFFDA),
+// Cesar-specific I/O panels: KeyboardInput (writes to 0xFFDA),
 // DisplayPanel (reads from 0xFFDC..), StackPanel (R6 + words).
 
-async function openDrawer(page: Page): Promise<void> {
-  await page
-    .getByRole('button', { name: /SERVICE PANEL/ })
-    .first()
-    .click();
-  await page.waitForTimeout(150);
-}
-async function closeDrawer(page: Page): Promise<void> {
-  await page
-    .getByRole('button', { name: /Close service panel/i })
-    .first()
-    .click({ force: true });
-  await page.waitForTimeout(150);
-}
 async function loadHelloSample(page: Page): Promise<void> {
   await openDrawer(page);
   const sel = page.locator('select:visible').first();
@@ -75,9 +62,7 @@ test.describe('Cesar I/O panels', () => {
     await expect(disp.locator('.disp-cell')).toHaveCount(36);
   });
 
-  test('loading Hello.Cesar + RUN writes "HELLO" to the display panel (regression: BUG-9, P7-09)', async ({
-    page,
-  }) => {
+  test('loading Hello.Cesar + RUN writes "HELLO" to the display panel', async ({ page }) => {
     await page.goto('/cesar');
     await loadHelloSample(page);
     await page.getByRole('button', { name: /^MAX$/ }).click();
@@ -115,8 +100,20 @@ test.describe('Cesar I/O panels', () => {
         `${m} hides the stack panel on a fresh load (SP === 0)`,
       ).toHaveCount(0);
     }
+  });
 
-    // The visible-after-push path needs a sample that touches R6; none in the
-    // registry does yet, so it stays uncovered rather than faked.
+  test('STACK panel shows the word a JSR pushes', async ({ page }) => {
+    await openMachine(page, 'cesar');
+    await openDrawer(page);
+    // MOV #0x200, R6 ; MOV #0x1234, R5 ; JSR R5, 32
+    const program = [0x93, 0xc6, 0x02, 0x00, 0x93, 0xc5, 0x12, 0x34, 0x65, 0x2f, 0x00, 0x20];
+    await loadMemFile(page, 'C16', { ...program });
+    await closeDrawer(page);
+
+    for (let i = 0; i < 3; i++) await step(page).click();
+    const top = page.locator('.stack .stack-top');
+    await expect(page.locator('.stack .stack-sp')).toHaveText('SP=01FE');
+    await expect(top).toContainText('01FE');
+    await expect(top).toContainText('1234');
   });
 });
