@@ -595,6 +595,8 @@ type CesarTests() =
         DisassembleInstruction [byte Instruction.Bne; 246uy] |>== ("BNE 246", 2)
 
         DisassembleInstruction [byte Instruction.Jmp; byte Register.R1] |>== ("JMP ?", 2) // Invalid!
+        DisassembleInstruction [0x3Fuy; 5uy] |>== ("? 5", 2)                              // Undefined
+        DisassembleInstruction [0x8Cuy; 0x18uy; 0uy; 80uy] |>== ("? 80(R0)", 4)           // Undefined
         DisassembleInstruction [byte Instruction.Jmp; byte Register.R1 ||| byte AddressMode.RegPostInc] |>== ("JMP (R1)+", 2)
         DisassembleInstruction [byte Instruction.Jmp; byte Register.R7 ||| byte AddressMode.RegPostInc; 0uy; 0uy] |>== ("JMP (R7)+", 4)
         DisassembleInstruction [byte Instruction.Jmp; byte Register.R1 ||| byte AddressMode.RegPostIncIndirect] |>== ("JMP ((R1)+)", 2)

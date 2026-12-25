@@ -941,6 +941,13 @@ describe('cesar', () => {
       size: 2,
     });
 
+    // Undefined opcodes
+    expect(cesarDisassembleInstruction([0x3f, 5])).toEqual({ text: '? 5', size: 2 });
+    expect(cesarDisassembleInstruction([0x8c, 0x18, 0, 80])).toEqual({
+      text: '? 80(R0)',
+      size: 4,
+    });
+
     expect(
       cesarDisassembleInstruction([CesarInstruction.Jsr | CesarRegister.R1, CesarRegister.R7]),
     ).toEqual({ text: 'JSR R1, ?', size: 2 });

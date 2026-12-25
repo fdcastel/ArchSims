@@ -621,7 +621,7 @@ module Cesar =
                     | Instruction.Ble -> "BLE " + branchOperand()
                     | Instruction.Bhi -> "BHI " + branchOperand()
                     | Instruction.Bls -> "BLS " + branchOperand()
-                    | _ -> "?"
+                    | _ -> "? " + branchOperand()
 
                 | Instruction.Jmp -> "JMP " + jumpOperand()
                 | Instruction.Sob -> "SOB " + register(data.[0]) + ", " + branchOperand()
@@ -643,7 +643,7 @@ module Cesar =
                     | Instruction.Asl -> "ASL " + targetOperand()
                     | Instruction.Adc -> "ADC " + targetOperand()
                     | Instruction.Sbc -> "SBC " + targetOperand()
-                    | _ -> "?"
+                    | _ -> "? " + targetOperand()
 
                 | Instruction.Mov -> "MOV " + sourceOperand() + ", " + targetOperand()
                 | Instruction.Add -> "ADD " + sourceOperand() + ", " + targetOperand()
