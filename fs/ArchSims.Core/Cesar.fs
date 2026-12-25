@@ -434,13 +434,13 @@ module Cesar =
                 let higherBit = targetValue &&& 0x8000us
                 _flags.Carry <- (targetValue &&& 1us) <> 0us
                 targetValue <- targetValue >>> 1 ||| higherBit
-                _flags.Negative <- not (isNegative targetValue)
+                _flags.Negative <- isNegative targetValue
                 _flags.Overflow <- _flags.Carry <> _flags.Negative
 
             | Instruction.Asl ->
                 _flags.Carry <- (targetValue &&& 0x8000us) <> 0us
                 targetValue <- targetValue <<< 1
-                _flags.Negative <- not (isNegative targetValue)
+                _flags.Negative <- isNegative targetValue
                 _flags.Overflow <- _flags.Carry <> _flags.Negative
 
             | Instruction.Adc ->

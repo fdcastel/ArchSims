@@ -166,13 +166,13 @@ The idiom is `JSR R7, :Sub` paired with `RTS R7` — the link register doubles a
 | `NEG`    | `dst ← −dst`                              | `C=1` unless dst was 0, `V` for 0x8000 |
 | `TST`    | reads `dst`, writes nothing               | `C=0`, `V=0`            |
 | `ROR`/`ROL` | 17-bit rotate through `C`              | `V ← C XOR N` (post-op) |
-| `ASR`/`ASL` | Arithmetic shift right/left            | `C` ← bit shifted out; `V ← NOT (C XOR N)` (post-op), the opposite of `ROR`/`ROL` |
+| `ASR`/`ASL` | Arithmetic shift right/left            | `C` ← bit shifted out; `V ← C XOR N` (post-op), as in `ROR`/`ROL` |
 | `ADC`    | `dst ← dst + C`                           | standard add            |
 | `SBC`    | `dst ← dst − C`                           | `C=0` iff borrow (C was 1 and dst was 0), the opposite of `SUB`/`DEC`; `V` on signed overflow |
 
-This table describes what the code does today. Whether `V` for `ASR`/`ASL` and `C` for `SBC` are right is an open question: see [issue #1](https://github.com/fdcastel/ArchSims/issues/1).
+**Difference from the original simulator.** The original by Weber and Dal Castel sets `V ← NOT (C XOR N)` in `ASR` and `ASL`: it tests the sign the wrong way round, in [Cesar16.pas](../legacy/Cesar16/Cesar16.pas) (`Asr` and `Asl`). There, `ASL` of 1 reports an overflow and `ASL` of 0x4000 does not, so `BLT` is taken after a positive result. ArchSims corrects this on purpose. Everything else in the table is as in the original, including `C` for `SBC`, which also matches the PDP-11. (Decided 2026-12-25 in [issue #1](https://github.com/fdcastel/ArchSims/issues/1).)
 
-When the published Cesar material does not settle a question like these, the PDP-11 is the best guide, because Weber based Cesar on it. That is a strong hint, not a rule: `INC` and `DEC` leave `C` alone on the PDP-11, but update it on Cesar. (Recorded 2026-12-25; the comparison with the PDP-11/40 handbook is in [issue #1](https://github.com/fdcastel/ArchSims/issues/1#issuecomment-8062253211).)
+The original simulator is the reference for Cesar ([legacy/](../legacy/), and the results recorded from it in [oracle/](../oracle/)). Where it looks wrong, the PDP-11 is the best guide, because Weber based Cesar on it. That is a strong hint, not a rule: `INC` and `DEC` leave `C` alone on the PDP-11, but update it on Cesar. (Recorded 2026-12-25; the comparison with the PDP-11/40 handbook is in [issue #1](https://github.com/fdcastel/ArchSims/issues/1#issuecomment-8062253211).)
 
 Note: `CLR` and `TST` are carefully special-cased — `CLR` does not read the operand first, `TST` does not write the result back. UIs should reflect that: `CLR` reads 0 memory words for the operand, `TST` reads but doesn't mark the cell as "written".
 

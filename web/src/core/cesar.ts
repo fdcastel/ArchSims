@@ -514,14 +514,14 @@ export function cesarExecute(cpu: CesarCpu): void {
           const higherBit = target & 0x8000;
           flags.carry = (target & 1) !== 0;
           target = ((target >>> 1) | higherBit) & 0xffff;
-          flags.negative = !isNegative16(target);
+          flags.negative = isNegative16(target);
           flags.overflow = flags.carry !== flags.negative;
           break;
         }
         case CesarInstruction.Asl:
           flags.carry = (target & 0x8000) !== 0;
           target = (target << 1) & 0xffff;
-          flags.negative = !isNegative16(target);
+          flags.negative = isNegative16(target);
           flags.overflow = flags.carry !== flags.negative;
           break;
         case CesarInstruction.Adc:

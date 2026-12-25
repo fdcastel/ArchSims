@@ -697,8 +697,6 @@ describe('cesar', () => {
         carry: (value & 1) !== 0,
       });
 
-      // The overflow flag of ASR and ASL is questioned in
-      // https://github.com/fdcastel/ArchSims/issues/1. These pin what it does today.
       const lsb = (value & 1) !== 0;
       const msb = (value & 0x8000) !== 0;
       const nextBit = (value & 0x4000) !== 0;
@@ -712,11 +710,11 @@ describe('cesar', () => {
         });
       }
       testClrGroupOperation(cpu, CesarInstruction.Asr, value, (value >>> 1) | (value & 0x8000), {
-        overflow: lsb === msb,
+        overflow: lsb !== msb,
         carry: lsb,
       });
       testClrGroupOperation(cpu, CesarInstruction.Asl, value, (value << 1) & 0xffff, {
-        overflow: msb === nextBit,
+        overflow: msb !== nextBit,
         carry: msb,
       });
 

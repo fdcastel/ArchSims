@@ -457,8 +457,6 @@ type CesarTests() =
             cpu.Registers.Flags.Carry <- true
             testClrGroupOperation Instruction.Ror value (value >>> 1 ||| 0x8000us) [FlagsOverflow (value &&& 1us = 0us); FlagsCarry (value &&& 1us <> 0us)]
 
-            // The overflow flag of ASR and ASL is questioned in
-            // https://github.com/fdcastel/ArchSims/issues/1. These pin what it does today.
             let lsb, msb = value &&& 1us <> 0us, value > 0x7FFFus
 
             cpu.Registers.Flags.Carry <- false
@@ -466,8 +464,8 @@ type CesarTests() =
             cpu.Registers.Flags.Carry <- true
             testClrGroupOperation Instruction.Rol value (value <<< 1 ||| 1us) [FlagsOverflow (msb <> (value &&& 0x4000us <> 0us)); FlagsCarry msb]
 
-            testClrGroupOperation Instruction.Asr value (value >>> 1 ||| (value &&& 0x8000us)) [FlagsOverflow (lsb = msb); FlagsCarry lsb]
-            testClrGroupOperation Instruction.Asl value (value <<< 1) [FlagsOverflow (msb = (value &&& 0x4000us <> 0us)); FlagsCarry msb]
+            testClrGroupOperation Instruction.Asr value (value >>> 1 ||| (value &&& 0x8000us)) [FlagsOverflow (lsb <> msb); FlagsCarry lsb]
+            testClrGroupOperation Instruction.Asl value (value <<< 1) [FlagsOverflow (msb <> (value &&& 0x4000us <> 0us)); FlagsCarry msb]
 
             cpu.Registers.Flags.Carry <- false
             testClrGroupOperation Instruction.Adc value value []
