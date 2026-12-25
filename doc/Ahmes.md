@@ -97,10 +97,11 @@ Opcodes given as conventional UFRGS Ahmes encoding — high nibble is the primar
 | `ROL`    | `0xE3`       | 1     | no       | N, Z, **C**   | Rotate left through carry: `tmp ← C; C ← AC[7]; AC ← AC << 1; AC[0] ← tmp` |
 | `HLT`    | `0xF0`       | 1     | no       | Halted        | Stops the CPU                  |
 
-Decoding conventions locked in by [Ahmes.fs](../fs/ArchSims.Core/Ahmes.fs):
+Decoding, as in the original simulator ([Ahmes.fs](../fs/ArchSims.Core/Ahmes.fs), `DecodeInstruction`). The bits that an instruction does not use are ignored, so `0x2F` runs `LDA`:
 
-- **Jump sub-opcodes.** The low bits of the conditional-jump opcodes select the flag and "is/not" flavor: `1001 FF __` for `N`/`V`, `1010 __ __` for `Z`, `1011 FF __` for `C`/`B`. Bytes not listed in the table decode as `NOP` (i.e., they neither branch nor consume an operand).
-- **Shift/rotate sub-opcodes.** `0xE0..0xE3` = `SHR`, `SHL`, `ROR`, `ROL` — any other byte in the `0xE_` range decodes as `NOP`.
+- **Jump sub-opcodes.** The low bits of the conditional-jump opcodes select the flag and "is/not" flavor: `1001 FF __` for `N`/`V`, `1011 FF __` for `C`/`B`. In `0xA_`, `1010 01__` is `JNZ` and everything else is `JZ`.
+- **Shift/rotate sub-opcodes.** The two low bits of `0xE_` select `SHR`, `SHL`, `ROR`, `ROL`.
+- **Gaps.** `0xC_` and `0xD_` do nothing and take one byte, like `NOP`.
 - **Flag rules for `SUB`.** `ADD` sets `C`, `SUB` sets `B`, and the two flags are independent (`SUB` leaves `C` untouched). This matches the more common UFRGS specification and keeps the "one operation, one flag" intuition intact.
 
 ### 3.2 Addressing

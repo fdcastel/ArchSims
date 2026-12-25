@@ -174,3 +174,24 @@ type NeanderTests() =
         assertNeanderState [FlagsHalted true]
         Step cpu
         assertNeanderState [FlagsHalted false]
+
+    [<Test>]
+    member this.``Neander: the low nibble of an opcode is ignored``() =
+        cpu.Memory.Data.[0] <- byte Instruction.Lda ||| 0x0Fuy
+        cpu.Memory.Data.[1] <- 123uy
+        cpu.Memory.Data.[123] <- 45uy
+        Step cpu
+        assertNeanderState [Accumulator 45uy; ProgramCounter 2uy; MemoryReads 3]
+        cpu.Registers.InstructionRegister.OpCode |>== 0x2Fuy
+
+        cpu.Memory.Data.[2] <- byte Instruction.Hlt ||| 0x01uy
+        Step cpu
+        assertNeanderState [ProgramCounter 3uy; FlagsHalted true]
+
+    [<Test>]
+    member this.``Neander: an undefined opcode does nothing``() =
+        for opCode in [0x70uy; 0xB0uy; 0xC0uy; 0xD0uy; 0xE0uy] do
+            Reset cpu
+            cpu.Memory.Data.[0] <- opCode
+            Step cpu
+            assertNeanderState [Accumulator 0uy; ProgramCounter 1uy; MemoryReads 1; MemoryWrites 0; FlagsHalted false]

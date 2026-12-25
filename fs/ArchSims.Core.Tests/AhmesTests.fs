@@ -451,3 +451,26 @@ type AhmesTests() =
         assertAhmesState [FlagsHalted true]
         Step cpu
         assertAhmesState [FlagsHalted false]
+
+    [<Test>]
+    member this.``Ahmes: the unused bits of an opcode are ignored``() =
+        let run opCode =
+            Reset cpu
+            cpu.Registers.Accumulator <- 0x81uy
+            cpu.Registers.Flags.Zero <- false
+            cpu.Registers.Flags.Carry <- true
+            cpu.Memory.Data.[0] <- opCode
+            cpu.Memory.Data.[1] <- 123uy
+            cpu.Memory.Data.[123] <- 0x7Fuy
+            Step cpu
+            let flags = { cpu.Registers.Flags with Halted = cpu.Registers.Flags.Halted }
+            cpu.Registers.Accumulator, cpu.Registers.ProgramCounter, flags
+
+        for (opCode, instruction) in [
+            (0x0Fuy, Instruction.Nop); (0x2Fuy, Instruction.Lda); (0x7Fuy, Instruction.Sub); (0x81uy, Instruction.Jmp)
+            (0x93uy, Instruction.Jn);  (0x97uy, Instruction.Jp);  (0x9Buy, Instruction.Jv);  (0x9Fuy, Instruction.Jnv)
+            (0xA3uy, Instruction.Jz);  (0xA7uy, Instruction.Jnz); (0xA8uy, Instruction.Jz);  (0xAFuy, Instruction.Jz)
+            (0xB3uy, Instruction.Jc);  (0xB7uy, Instruction.Jnc); (0xBBuy, Instruction.Jb);  (0xBFuy, Instruction.Jnb)
+            (0xE4uy, Instruction.Shr); (0xEDuy, Instruction.Shl); (0xEAuy, Instruction.Ror); (0xE7uy, Instruction.Rol)
+            (0xFFuy, Instruction.Hlt)] do
+            run opCode |>== run (byte instruction)

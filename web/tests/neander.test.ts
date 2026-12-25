@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   NeanderInstruction,
   createNeanderCpu,
+  neanderDisassembleInstruction,
   neanderReset,
   neanderStep,
   type NeanderCpu,
@@ -196,5 +197,34 @@ describe('neander', () => {
     expectNeanderState(cpu, { halted: true });
     neanderStep(cpu);
     expectNeanderState(cpu, { halted: false });
+  });
+
+  it('the low nibble of an opcode is ignored', () => {
+    cpu.memory.data[0] = NeanderInstruction.Lda | 0x0f;
+    cpu.memory.data[1] = 123;
+    cpu.memory.data[123] = 45;
+    neanderStep(cpu);
+    expectNeanderState(cpu, { accumulator: 45, programCounter: 2, memoryReads: 3 });
+    expect(cpu.registers.instructionRegister.opCode).toBe(0x2f);
+    expect(neanderDisassembleInstruction([0x2f, 123])).toMatchObject({ text: 'LDA 123', size: 2 });
+
+    cpu.memory.data[2] = NeanderInstruction.Hlt | 0x01;
+    neanderStep(cpu);
+    expectNeanderState(cpu, { programCounter: 3, halted: true });
+  });
+
+  it('an undefined opcode does nothing', () => {
+    for (const opCode of [0x70, 0xb0, 0xc0, 0xd0, 0xe0]) {
+      neanderReset(cpu);
+      cpu.memory.data[0] = opCode;
+      neanderStep(cpu);
+      expectNeanderState(cpu, {
+        accumulator: 0,
+        programCounter: 1,
+        memoryReads: 1,
+        memoryWrites: 0,
+        halted: false,
+      });
+    }
   });
 });

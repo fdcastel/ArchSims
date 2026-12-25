@@ -32,6 +32,16 @@ module Ahmes =
     | Rol = 0xE3uy // 1110 0011
     | Hlt = 0xF0uy // 1111 0000
 
+    /// The instruction that an opcode byte runs, without the bits that it ignores.
+    let DecodeInstruction (opCode: byte): Instruction =
+        let usedBits =
+            match opCode &&& 0xF0uy with
+            | 0x90uy | 0xB0uy -> 0xFCuy                                    // JN, JP, JV, JNV; JC, JNC, JB, JNB
+            | 0xA0uy -> if opCode &&& 0xFCuy = 0xA4uy then 0xFCuy else 0xF0uy // JNZ; everything else is JZ
+            | 0xE0uy -> 0xE3uy                                             // SHR, SHL, ROR, ROL
+            | _ -> 0xF0uy
+        EnumOfValue (opCode &&& usedBits)
+
     type InstructionRegister = {
         mutable OpCode: byte
         mutable OperandAddress: byte
@@ -91,7 +101,7 @@ module Ahmes =
 
         cpu.Registers.InstructionRegister.OpCode <- readByteFromProgramCounterAndAdvance()
         cpu.Registers.InstructionRegister.OperandAddress <-
-            match EnumOfValue cpu.Registers.InstructionRegister.OpCode with
+            match DecodeInstruction cpu.Registers.InstructionRegister.OpCode with
             | Instruction.Sta
             | Instruction.Lda
             | Instruction.Add
@@ -146,7 +156,7 @@ module Ahmes =
             if condition then
                 cpu.Registers.ProgramCounter <- cpu.Registers.InstructionRegister.OperandAddress
 
-        let instruction = EnumOfValue cpu.Registers.InstructionRegister.OpCode
+        let instruction = DecodeInstruction cpu.Registers.InstructionRegister.OpCode
         match instruction with
         | Instruction.Sta ->   // STA addr: MEM(addr) <- AC
             cpu.Registers.Accumulator |> MemoryWriteByte cpu.Memory (int cpu.Registers.InstructionRegister.OperandAddress)

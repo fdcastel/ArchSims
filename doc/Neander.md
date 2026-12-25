@@ -52,7 +52,7 @@ The memory type in [Memory.fs](../fs/ArchSims.Core/Memory.fs) also keeps `ReadCo
 
 ## 3. Instruction Set
 
-All instructions are one or two bytes. The first byte (the "opcode") fully identifies the instruction — Neander does not use sub-opcode bits, address-mode bits, or register-selection bits. The opcodes are chosen so that the high nibble varies — making them easy to decode visually ("0x3_ is always ADD").
+All instructions are one or two bytes. The high nibble of the first byte (the "opcode") identifies the instruction, and the low nibble is ignored: `0x3_` is always `ADD`. Neander does not use sub-opcode bits, address-mode bits, or register-selection bits.
 
 ### 3.1 Instruction table
 
@@ -72,7 +72,7 @@ All instructions are one or two bytes. The first byte (the "opcode") fully ident
 
 (The gaps 0x70, 0xB0..0xE0 are reserved — Ahmes fills several of them with arithmetic and extended-conditional-jump extensions.)
 
-Decoding is by exact match on the full opcode byte: any byte whose value is not one of the eleven above is treated as `NOP`/`HLT` by the F# implementation ([Neander.fs:128-130](../fs/ArchSims.Core/Neander.fs#L128-L130)). This makes the machine robust against garbage memory contents but is worth mentioning in a UI — "unknown opcode" should probably be rendered distinctly in the disassembly.
+Only the high nibble is decoded, as in the original simulator: `0x2F` runs `LDA`. The high nibbles in the gaps do nothing and take one byte, like `NOP`.
 
 ### 3.2 Addressing
 
@@ -178,7 +178,7 @@ A UI that wires to this gets step / run / breakpoints for free.
 2. **Memory grid with three overlays.** Color the cell at `PC` (next-to-execute), the cell at `IR.OperandAddress` (about to be read/written), and any cell written last step. Keep the scheme consistent across the whole simulator family.
 3. **Register tiles.** Two tiles: `AC` and `PC`. Show each simultaneously in hex, decimal, and binary. The machine is small enough that showing all three bases costs nothing and helps with flag intuition (why does `ADD` flip `N` here?).
 4. **Flag lamps.** Exactly three: `N`, `Z`, `Halted`. Render as LEDs. At reset `Z` is on — make sure this is reflected.
-5. **IR decomposition widget.** Show the IR opcode byte as two hex nibbles with the high nibble labeled "instruction" (decodes to the mnemonic) and the low nibble "unused — always 0". This is a direct visual lead-in to Ramses, where the low nibble gains meaning.
+5. **IR decomposition widget.** Show the IR opcode byte as two hex nibbles with the high nibble labeled "instruction" (decodes to the mnemonic) and the low nibble "unused". This is a direct visual lead-in to Ramses, where the low nibble gains meaning.
 6. **Disassembly strip.** Walk memory from address 0, decode 1- or 2-byte instructions inline, and render as an address/bytes/mnemonic list. Mark the instruction that will be fetched next. Since there is only one addressing mode, the disassembly is trivial — `LDA 123` with no decoration needed. (An on-the-fly disassembler following the pattern of `DisassembleInstruction` in [Ramses.fs:221](../fs/ArchSims.Core/Ramses.fs#L221) can be written in a few dozen lines.)
 7. **Data/code ambiguity.** Neander has no way to tell code from data. A useful UI affordance: let the user mark byte ranges as "data (hex)" or "code" and render them differently in the memory grid. The CPU does not care — this is purely a teaching aid.
 8. **"What if I changed this?" mode.** Because the machine is so small, clicking any memory cell to edit its byte and then stepping is a powerful exploration. The core exposes `cpu.Memory.Data` directly — a UI can mutate it freely between steps.

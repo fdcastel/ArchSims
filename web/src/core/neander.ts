@@ -16,6 +16,8 @@ export const NeanderInstruction = {
 
 export type NeanderInstruction = (typeof NeanderInstruction)[keyof typeof NeanderInstruction];
 
+export const NeanderInstructionMask = 0b11110000; // The low nibble is ignored.
+
 export interface NeanderInstructionRegister {
   opCode: number;
   operandAddress: number;
@@ -63,7 +65,7 @@ export function createNeanderCpu(): NeanderCpu {
 }
 
 function instructionTakesOperand(opCode: number): boolean {
-  switch (opCode) {
+  switch (opCode & NeanderInstructionMask) {
     case NeanderInstruction.Sta:
     case NeanderInstruction.Lda:
     case NeanderInstruction.Add:
@@ -92,7 +94,7 @@ export function neanderFetch(cpu: NeanderCpu): void {
 export function neanderExecute(cpu: NeanderCpu): void {
   const r = cpu.registers;
   const ir = r.instructionRegister;
-  const op = ir.opCode;
+  const op = ir.opCode & NeanderInstructionMask;
   const readOperand = (): number => memoryReadByte(cpu.memory, ir.operandAddress);
   const writeAc = (value: number): void => {
     const v = value & 0xff;
@@ -173,7 +175,7 @@ const NEANDER_MNEMONICS: Record<number, string> = {
 export function neanderDisassembleInstruction(content: ArrayLike<number>): DisassembledInstruction {
   if (content.length === 0) return { text: '', size: 0, mnemonic: '' };
   const op = content[0] ?? 0;
-  const mnemonic = NEANDER_MNEMONICS[op] ?? 'NOP';
+  const mnemonic = NEANDER_MNEMONICS[op & NeanderInstructionMask] ?? 'NOP';
   if (instructionTakesOperand(op)) {
     if (content.length < 2) return { text: '', size: 0, mnemonic };
     const operand = content[1] ?? 0;

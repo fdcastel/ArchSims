@@ -29,6 +29,21 @@ export const AhmesInstruction = {
 
 export type AhmesInstruction = (typeof AhmesInstruction)[keyof typeof AhmesInstruction];
 
+/** The instruction that an opcode byte runs, without the bits that it ignores. */
+export function ahmesDecodeInstruction(opCode: number): number {
+  switch (opCode & 0xf0) {
+    case 0x90: // JN, JP, JV, JNV
+    case 0xb0: // JC, JNC, JB, JNB
+      return opCode & 0xfc;
+    case 0xa0: // JNZ; everything else is JZ
+      return (opCode & 0xfc) === AhmesInstruction.Jnz ? AhmesInstruction.Jnz : AhmesInstruction.Jz;
+    case 0xe0: // SHR, SHL, ROR, ROL
+      return opCode & 0xe3;
+    default:
+      return opCode & 0xf0;
+  }
+}
+
 export interface AhmesInstructionRegister {
   opCode: number;
   operandAddress: number;
@@ -89,7 +104,7 @@ export function createAhmesCpu(): AhmesCpu {
 }
 
 function instructionTakesOperand(opCode: number): boolean {
-  switch (opCode) {
+  switch (ahmesDecodeInstruction(opCode)) {
     case AhmesInstruction.Sta:
     case AhmesInstruction.Lda:
     case AhmesInstruction.Add:
@@ -129,7 +144,7 @@ const isNegativeByte = (value: number): boolean => (value & 0xff) > 0x7f;
 export function ahmesExecute(cpu: AhmesCpu): void {
   const r = cpu.registers;
   const ir = r.instructionRegister;
-  const op = ir.opCode;
+  const op = ahmesDecodeInstruction(ir.opCode);
   const flags = r.flags;
   const readOperand = (): number => memoryReadByte(cpu.memory, ir.operandAddress);
 
@@ -304,7 +319,10 @@ const AHMES_MNEMONICS: Record<number, { name: string; category: AhmesCategory }>
 export function ahmesDisassembleInstruction(content: ArrayLike<number>): DisassembledInstruction {
   if (content.length === 0) return { text: '', size: 0, mnemonic: '', category: 'other' };
   const op = content[0] ?? 0;
-  const entry = AHMES_MNEMONICS[op] ?? { name: 'NOP', category: 'other' as const };
+  const entry = AHMES_MNEMONICS[ahmesDecodeInstruction(op)] ?? {
+    name: 'NOP',
+    category: 'other' as const,
+  };
   if (instructionTakesOperand(op)) {
     if (content.length < 2)
       return { text: '', size: 0, mnemonic: entry.name, category: entry.category };

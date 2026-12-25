@@ -76,7 +76,7 @@
   {#snippet belowFlags()}
     <div class="note">
       <span class="note-key">HINT</span>
-      Low nibble is always 0 on Neander. <b>0x70</b> is used by <a href="/ahmes">Ahmes</a> for SUB.
+      Neander ignores the low nibble. <b>0x70</b> is used by <a href="/ahmes">Ahmes</a> for SUB.
     </div>
   {/snippet}
 </MachinePanel>

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  ahmesDisassembleInstruction,
   AhmesInstruction,
   ahmesReset,
   ahmesStep,
@@ -581,5 +582,45 @@ describe('ahmes', () => {
     expect(cpu.registers.flags.carry).toBe(true);
     expect(cpu.registers.flags.overflow).toBe(true);
     expect(cpu.registers.flags.borrow).toBe(true);
+  });
+
+  it('the unused bits of an opcode are ignored', () => {
+    const run = (opCode: number): unknown => {
+      const cpu = createAhmesCpu();
+      cpu.registers.accumulator = 0x81;
+      cpu.registers.flags.zero = false;
+      cpu.registers.flags.carry = true;
+      cpu.memory.data.set([opCode, 123]);
+      cpu.memory.data[123] = 0x7f;
+      ahmesStep(cpu);
+      const { accumulator, programCounter, flags } = cpu.registers;
+      return { accumulator, programCounter, flags, ...ahmesDisassembleInstruction([opCode, 123]) };
+    };
+    const I = AhmesInstruction;
+    for (const [opCode, instruction] of [
+      [0x0f, I.Nop],
+      [0x2f, I.Lda],
+      [0x7f, I.Sub],
+      [0x81, I.Jmp],
+      [0x93, I.Jn],
+      [0x97, I.Jp],
+      [0x9b, I.Jv],
+      [0x9f, I.Jnv],
+      [0xa3, I.Jz],
+      [0xa7, I.Jnz],
+      [0xa8, I.Jz],
+      [0xaf, I.Jz],
+      [0xb3, I.Jc],
+      [0xb7, I.Jnc],
+      [0xbb, I.Jb],
+      [0xbf, I.Jnb],
+      [0xe4, I.Shr],
+      [0xed, I.Shl],
+      [0xea, I.Ror],
+      [0xe7, I.Rol],
+      [0xff, I.Hlt],
+    ] as const) {
+      expect(run(opCode), opCode.toString(16)).toEqual(run(instruction));
+    }
   });
 });

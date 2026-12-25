@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    ahmesDecodeInstruction,
     ahmesDisassembleInstruction,
     AhmesInstruction,
     ahmesRegistersReset,
@@ -38,9 +39,11 @@
     [AhmesInstruction.Rol]: 'rol',
   };
 
+  const shiftOp = $derived(SHIFT_OPS[ahmesDecodeInstruction(opCode)] ?? null);
+
   // The low nibble tells the conditional jumps and the shifts apart.
   const lowNibbleUse = $derived(
-    opCode >= 0x90 && opCode <= 0xbf ? 'sub-op' : SHIFT_OPS[opCode] ? 'shift/rot' : '—',
+    opCode >= 0x90 && opCode <= 0xbf ? 'sub-op' : shiftOp ? 'shift/rot' : '—',
   );
 
   const groups = $derived<BitGroup[]>([
@@ -112,10 +115,6 @@
     </div>
   {/snippet}
   {#snippet belowFlags()}
-    <ShiftRotateAnimation
-      ac={regs.accumulator}
-      carry={regs.flags.carry}
-      op={SHIFT_OPS[opCode] ?? null}
-    />
+    <ShiftRotateAnimation ac={regs.accumulator} carry={regs.flags.carry} op={shiftOp} />
   {/snippet}
 </MachinePanel>

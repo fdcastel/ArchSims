@@ -19,6 +19,8 @@ module Neander =
     | Jz  = 0xA0uy // 1010 0000
     | Hlt = 0xF0uy // 1111 0000
 
+    let InstructionMask = 0b11110000uy // The low nibble is ignored.
+
     type InstructionRegister = {
         mutable OpCode: byte
         mutable OperandAddress: byte
@@ -72,7 +74,7 @@ module Neander =
 
         cpu.Registers.InstructionRegister.OpCode <- readByteFromProgramCounterAndAdvance()
         cpu.Registers.InstructionRegister.OperandAddress <- 
-            match EnumOfValue cpu.Registers.InstructionRegister.OpCode with
+            match cpu.Registers.InstructionRegister.OpCode &&& InstructionMask |> EnumOfValue with
             | Instruction.Sta
             | Instruction.Lda
             | Instruction.Add
@@ -96,7 +98,7 @@ module Neander =
             if condition then
                 cpu.Registers.ProgramCounter <- cpu.Registers.InstructionRegister.OperandAddress                
 
-        let instruction = EnumOfValue cpu.Registers.InstructionRegister.OpCode
+        let instruction = cpu.Registers.InstructionRegister.OpCode &&& InstructionMask |> EnumOfValue
         match instruction with
         | Instruction.Sta ->   // STA addr: MEM(addr) <- AC
             cpu.Registers.Accumulator |> MemoryWriteByte cpu.Memory (int cpu.Registers.InstructionRegister.OperandAddress) 
