@@ -232,19 +232,26 @@ type RamsesEmulatorTests() =
         assertRamsesState [Ra 170uy (* 10101010 *); ProgramCounter 1uy; MemoryReads 1]
 
     [<Test>]
-    member this.``RamsesEmulator: SUB works as expected``() =
+    member this.``RamsesEmulator: SUB sets Carry when there is no borrow``() =
         cpu.Registers.Ra <- 23uy
         cpu.Memory.Data.[0] <- byte Instruction.Sub ||| byte AddressMode.Immediate
         cpu.Memory.Data.[1] <- 12uy
         Step cpu
-        assertRamsesState [Ra (23uy - 12uy); ProgramCounter 2uy; MemoryReads 2; FlagsNegative false; FlagsZero false; FlagsCarry false]
+        assertRamsesState [Ra (23uy - 12uy); ProgramCounter 2uy; MemoryReads 2; FlagsNegative false; FlagsZero false; FlagsCarry true]
 
         Reset cpu
         cpu.Registers.Ra <- 12uy
         cpu.Memory.Data.[0] <- byte Instruction.Sub ||| byte AddressMode.Immediate
         cpu.Memory.Data.[1] <- 23uy
         Step cpu
-        assertRamsesState [Ra (byte(256 + 12 - 23)); ProgramCounter 2uy; MemoryReads 2; FlagsNegative true; FlagsZero false; FlagsCarry true]
+        assertRamsesState [Ra (byte(256 + 12 - 23)); ProgramCounter 2uy; MemoryReads 2; FlagsNegative true; FlagsZero false; FlagsCarry false]
+
+        Reset cpu
+        cpu.Registers.Ra <- 23uy
+        cpu.Memory.Data.[0] <- byte Instruction.Sub ||| byte AddressMode.Immediate
+        cpu.Memory.Data.[1] <- 23uy
+        Step cpu
+        assertRamsesState [Ra 0uy; ProgramCounter 2uy; MemoryReads 2; FlagsNegative false; FlagsZero true; FlagsCarry true]
 
     [<Test>]
     member this.``RamsesEmulator: JMP changes Program Counter``() =

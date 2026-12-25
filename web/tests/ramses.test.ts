@@ -311,7 +311,7 @@ describe.each([
     });
   });
 
-  it('SUB works as expected', () => {
+  it('SUB sets Carry when there is no borrow', () => {
     cpu.registers.ra = 23;
     cpu.memory.data[0] = RamsesInstruction.Sub | RamsesAddressMode.Immediate;
     cpu.memory.data[1] = 12;
@@ -322,7 +322,7 @@ describe.each([
       memoryReads: 2,
       negative: false,
       zero: false,
-      carry: false,
+      carry: true,
     });
 
     reset(cpu);
@@ -336,6 +336,20 @@ describe.each([
       memoryReads: 2,
       negative: true,
       zero: false,
+      carry: false,
+    });
+
+    reset(cpu);
+    cpu.registers.ra = 23;
+    cpu.memory.data[0] = RamsesInstruction.Sub | RamsesAddressMode.Immediate;
+    cpu.memory.data[1] = 23;
+    step(cpu);
+    expectState(cpu, {
+      ra: 0,
+      programCounter: 2,
+      memoryReads: 2,
+      negative: false,
+      zero: true,
       carry: true,
     });
   });

@@ -353,7 +353,7 @@
         ADD #0x100, R3
         SUB R5, R3
         CMP R3, #0xFF
-        BLE :SubHasCarry               ; Carry <- (value <= 0xFF)
+        BGT :SubHasCarry               ; Carry <- (value > 0xFF): no borrow
         MOV #0, :Carry
         BR :SubFinish
     :SubHasCarry

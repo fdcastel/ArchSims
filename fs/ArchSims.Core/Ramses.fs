@@ -180,7 +180,6 @@ module Ramses =
 
         | Instruction.Sub ->   // SUB r oper
             int registerValue + 0x100 - int (readOperand()) |> writeRegisterAndCarry (fun value -> value > 0xFF)
-            cpu.Registers.Flags.Carry <- not cpu.Registers.Flags.Carry
 
         | Instruction.Jmp ->   // JMP addr: PC <- addr
             jumpIf true

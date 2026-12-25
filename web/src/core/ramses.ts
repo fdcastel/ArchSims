@@ -234,7 +234,6 @@ export function ramsesExecute(cpu: RamsesCpu): void {
       break;
     case RamsesInstruction.Sub:
       writeRegisterAndCarry(readRegister() + 0x100 - readOperand(), (full) => full > 0xff);
-      flags.carry = !flags.carry;
       break;
     case RamsesInstruction.Jmp:
       jumpIf(true);

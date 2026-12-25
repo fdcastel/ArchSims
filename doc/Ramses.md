@@ -43,7 +43,7 @@ The IR is programmer-visible in the CLI output and should be visible in the UI �
 | ---------- | ------------------------------------------------------------------- | ---------------- |
 | `Negative` | result bit 7 = 1 (i.e. result > 0x7F)                               | false            |
 | `Zero`     | result = 0                                                          | **true**         |
-| `Carry`    | `ADD`/`SUB`: unsigned overflow; `NEG`: operand was 0; `SHR`: LSB    | false            |
+| `Carry`    | `ADD`: result > 0xFF; `SUB`: no borrow; `NEG`: operand was 0; `SHR`: LSB | false            |
 | `Halted`   | `HLT` just executed                                                 | false            |
 
 Note: `Zero` is `true` in the initial state because the accumulator-like value 0 *is* zero. UIs should reflect this — flag lamps start `-Z-`, not all off.
@@ -90,7 +90,7 @@ Instructions that take no register (`NOP`, `JMP`, `Jxx`, `JSR`, `HLT`) simply ig
 | `OR  r`  | `0100` (0x40)      | 2     | yes     | r      | N, Z          | `r ← r OR MEM[addr]` |
 | `AND r`  | `0101` (0x50)      | 2     | yes     | r      | N, Z          | `r ← r AND MEM[addr]` |
 | `NOT r`  | `0110` (0x60)      | 1     | —       | r      | N, Z          | `r ← NOT r` |
-| `SUB r`  | `0111` (0x70)      | 2     | yes     | r      | N, Z, C       | `r ← r − MEM[addr]`; `C` = *borrow* |
+| `SUB r`  | `0111` (0x70)      | 2     | yes     | r      | N, Z, C       | `r ← r − MEM[addr]`; `C=1` when there is **no** borrow |
 | `JMP`    | `1000` (0x80)      | 2     | yes     | PC     | —             | Unconditional |
 | `JN`     | `1001` (0x90)      | 2     | yes     | PC     | —             | If `N=1` |
 | `JZ`     | `1010` (0xA0)      | 2     | yes     | PC     | —             | If `Z=1` |
@@ -102,10 +102,10 @@ Instructions that take no register (`NOP`, `JMP`, `Jxx`, `JSR`, `HLT`) simply ig
 
 ### 3.2 Notes on individual instructions
 
-- **`SUB`** uses an adder-with-carry trick (`r + 256 − operand`) and then inverts the carry so that `C=1` means a borrow — matching the behavior tested in [fs/ArchSims.Core.Tests/RamsesTests.fs](../fs/ArchSims.Core.Tests/RamsesTests.fs:184).
+- **`SUB`** adds the two's complement of the operand (`r + 256 − operand`), and `C` is the carry out of that addition. So `C=1` means that there was **no** borrow (`r ≥ operand`), and `C=0` that there was one. This is what the original simulator does, and the opposite of Cesar and of Ahmes' `B` flag.
 - **`JSR addr`** stores the current `PC` at `MEM[addr]` and sets `PC ← addr + 1`. Subroutines return by executing a `JMP` through that stored byte (usually `JMP :Label,I` at the end of the subroutine). There is no hardware stack.
 - **`JMP #imm`** is syntactically legal but semantically degenerate: immediate mode for branch instructions reads the next byte as the target, so `JMP #5` is equivalent to `JMP 5`. The Fetch code checks `instruction >= Instruction.Jmp` for this special case ([Ramses.fs:126](../fs/ArchSims.Core/Ramses.fs#L126)).
-- **`NEG`** is implemented as `~r + 1`; its carry rule is "set when the operand was zero" — the only case where `0 − r` does **not** borrow, so it is the opposite of the `SUB` convention.
+- **`NEG`** is implemented as `~r + 1`; its carry rule is "set when the operand was zero" — the only case where `0 − r` does **not** borrow, so it follows the `SUB` convention.
 
 ## 4. Addressing Modes
 

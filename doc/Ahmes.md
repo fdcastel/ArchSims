@@ -51,7 +51,7 @@ Ahmes has **five** status flags plus `Halted`:
 
 Notes:
 
-- `Carry` and `Borrow` are distinct in Ahmes (unlike Ramses, which collapses them into one `C` flag, set after `SUB` when there was a borrow). Ahmes models each operation's intuitive flag: `ADD` produces a `Carry`, `SUB` produces a `Borrow`.
+- `Carry` and `Borrow` are distinct in Ahmes (unlike Ramses, which has only `C`, and after `SUB` sets it when there was **no** borrow). Ahmes models each operation's intuitive flag: `ADD` produces a `Carry`, `SUB` produces a `Borrow`.
 - `Overflow` uses the standard signed-overflow rule (same-signs-in, different-sign-out).
 - Shifts and rotates use `Carry` to receive the bit shifted out.
 - `N` and `Z` are updated by every instruction that writes `AC`.
