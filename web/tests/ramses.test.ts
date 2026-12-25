@@ -506,6 +506,19 @@ describe.each([
     expectClean(cpu);
   });
 
+  it('addresses wrap at the end of memory', () => {
+    cpu.registers.programCounter = 255;
+    cpu.registers.rx = 192;
+    cpu.memory.data.set([65, 77]);
+    cpu.memory.data[255] = RamsesInstruction.Ldr | RamsesAddressMode.Indexed;
+    step(cpu);
+    expectState(cpu, { ra: 77, programCounter: 1, memoryReads: 3 });
+
+    cpu.memory.data.set([RamsesInstruction.Jsr, 255], 1);
+    step(cpu);
+    expectState(cpu, { programCounter: 0, memoryAt: [[255, 3]] });
+  });
+
   it('HLT sets Halted flag', () => {
     cpu.memory.data[1] = RamsesInstruction.Hlt;
     step(cpu);

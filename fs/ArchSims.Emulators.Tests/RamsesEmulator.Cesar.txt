@@ -118,6 +118,7 @@
         MOV (R0), :MapByteIn           ; R1 <- [Ir.OpCode]
         MOV :MapByteOut, R1
         INC R0                         ; Inc [Pc]
+        AND #0xFF, R0                  ; Addresses wrap at 256
 
         MOV #0, R2                     ; R2 <- [Ir.OperandAddress]
             
@@ -170,9 +171,11 @@
         MOV (R0), :MapByteIn           ; [Ir.OperandAddress] <- MEM([Pc]) + [Rx]
         MOV :MapByteOut, R2
         ADD :Rx, R2
+        AND #0xFF, R2
         INC R0                         ; Inc [Pc]
 
     :NoOperand
+        AND #0xFF, R0
         MOV R0, :Pc                    ; [Pc] <- R0
         MOV R1, :IrOpCode              ; [Ir.OpCode] <- R1
         MOV R2, :IrOperand             ; [Ir.OperandAddress] <- R2
@@ -379,6 +382,7 @@
         JSR R7, :WriteMemory
 
         INC R2                         ; [Pc] <- [Ir.OperandAddress] + 1
+        AND #0xFF, R2
         MOV R2, :Pc
         JMP :Nop
 

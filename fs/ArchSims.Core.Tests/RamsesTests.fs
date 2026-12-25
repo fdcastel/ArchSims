@@ -331,6 +331,21 @@ type RamsesTests() =
         assertCpuStateIsClean()
 
     [<Test>]
+    member this.``Ramses: addresses wrap at the end of memory``() =
+        cpu.Registers.ProgramCounter <- 255uy
+        cpu.Registers.Rx <- 192uy
+        cpu.Memory.Data.[255] <- byte Instruction.Ldr ||| byte AddressMode.Indexed
+        cpu.Memory.Data.[0] <- 65uy
+        cpu.Memory.Data.[1] <- 77uy
+        Step cpu
+        assertRamsesState [Ra 77uy; ProgramCounter 1uy; MemoryReads 3]
+
+        cpu.Memory.Data.[1] <- byte Instruction.Jsr
+        cpu.Memory.Data.[2] <- 255uy
+        Step cpu
+        assertRamsesState [ProgramCounter 0uy; MemoryAt (255, 3uy)]
+
+    [<Test>]
     member this.``Ramses: HLT sets Halted flag``() =
         cpu.Memory.Data.[1] <- byte Instruction.Hlt
         Step cpu
