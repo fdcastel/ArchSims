@@ -128,8 +128,7 @@ button {
   border-radius: 3px;
 }
 
-/* Memory cells and disassembly rows are tabindex="-1" (focusable only
- * programmatically) — give them the same treatment when script focuses them. */
+/* The buttons that set breakpoints are packed together, so their ring goes inside. */
 :where(.mcell, .disasm-row, .src-row):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;

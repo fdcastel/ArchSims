@@ -1,5 +1,6 @@
 <script lang="ts">
   import Etch from '../primitives/Etch.svelte';
+  import { handleArrowKeys } from './arrow-keys';
   import { formatByte, fmtHex, fmtHex1, fmtHex2 } from './format';
   import type { Base } from '../../stores/tweaks';
 
@@ -39,6 +40,12 @@
   }: Props = $props();
 
   const bps = $derived(breakpoints ?? new Set<number>());
+
+  // The cell that Tab goes to: the one focused last, while its page is shown.
+  let lastFocused = $state(-1);
+  const tabStop = $derived(
+    lastFocused >= pageStart && lastFocused < pageStart + 256 ? lastFocused : pageStart,
+  );
 
   const rows = $derived(() => {
     const out: number[][] = [];
@@ -95,7 +102,7 @@
       {/if}
     </div>
   </div>
-  <div class="mem-grid">
+  <div class="mem-grid" data-arrow-keys>
     <div class="mrow mrow-header">
       <div class="mrow-label mrow-label-corner"></div>
       {#each Array.from({ length: 16 }, (_, c) => c) as c (c)}
@@ -110,11 +117,11 @@
             class={classFor(addr)}
             data-addr={addr}
             onclick={() => onToggleBreakpoint?.(addr)}
-            onkeydown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') onToggleBreakpoint?.(addr);
-            }}
+            onkeydown={(e) => handleArrowKeys(e, () => onToggleBreakpoint?.(addr), 16)}
+            onfocus={() => (lastFocused = addr)}
             role="button"
-            tabindex="-1"
+            aria-pressed={bps.has(addr)}
+            tabindex={addr === tabStop ? 0 : -1}
             title={`addr ${fmtHex(addr, addrDigits)} (${addr})  value ${fmtHex2(bytes[addr] ?? 0)} / ${bytes[addr] ?? 0}`}
           >
             <span class="mcell-val">{formatByte(bytes[addr] ?? 0, base)}</span>

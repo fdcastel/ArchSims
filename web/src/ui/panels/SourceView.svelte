@@ -1,5 +1,6 @@
 <script lang="ts">
   import Etch from '../primitives/Etch.svelte';
+  import { handleArrowKeys } from './arrow-keys';
   import type { Machine } from './machine.svelte';
 
   let { machine }: { machine: Machine } = $props();
@@ -34,18 +35,17 @@
     machine.toggleBreakpoint(addr);
   }
 
-  function handleKey(e: KeyboardEvent, line1: number): void {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleClick(line1);
-    }
-  }
+  // The line that Tab goes to: the one focused last, while it has code.
+  let lastFocused = $state(0);
+  const tabStop = $derived(
+    lineToAddr.has(lastFocused) ? lastFocused : Math.min(...lineToAddr.keys()),
+  );
 </script>
 
 {#if source}
   <div class="src">
     <Etch>SOURCE · {machine.program?.name.toUpperCase()}</Etch>
-    <div class="src-list">
+    <div class="src-list" data-arrow-keys>
       {#each lines as line, i (i)}
         {const line1 = $derived(i + 1)}
         {const isPC = $derived(line1 === pcLine)}
@@ -59,9 +59,11 @@
             { 'src-pc': isPC, 'src-ir': isIR, 'src-bp': isBP, 'src-clickable': hasAddr },
           ]}
           onclick={() => handleClick(line1)}
-          onkeydown={(e) => handleKey(e, line1)}
+          onkeydown={(e) => handleArrowKeys(e, () => handleClick(line1))}
+          onfocus={() => (lastFocused = line1)}
           role={hasAddr ? 'button' : undefined}
-          tabindex={hasAddr ? -1 : undefined}
+          aria-pressed={hasAddr ? isBP : undefined}
+          tabindex={hasAddr ? (line1 === tabStop ? 0 : -1) : undefined}
           title={line}
         >
           <span class="src-gutter">

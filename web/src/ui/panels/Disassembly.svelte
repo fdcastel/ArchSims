@@ -1,5 +1,6 @@
 <script lang="ts">
   import Etch from '../primitives/Etch.svelte';
+  import { handleArrowKeys } from './arrow-keys';
   import { fmtHex2, fmtHex4 } from './format';
   import type { DisasmItem } from './types';
 
@@ -24,12 +25,17 @@
   }: Props = $props();
 
   const bps = $derived(breakpoints ?? new Set<number>());
+  // The row that Tab goes to: the one focused last, while it is in the list.
+  let lastFocused = $state(-1);
+  const tabStop = $derived(
+    items.some((item) => item.addr === lastFocused) ? lastFocused : items[0]?.addr,
+  );
   const fmtAddr = $derived<(a: number) => string>(addrDigits === 4 ? fmtHex4 : fmtHex2);
 </script>
 
 <div class="disasm">
   <Etch>{title}</Etch>
-  <div class="disasm-list">
+  <div class="disasm-list" data-arrow-keys>
     {#each items as item (item.addr)}
       {const isPC = $derived(item.addr === pc)}
       {const isIR = $derived(item.addr === irAddr)}
@@ -37,11 +43,11 @@
       <div
         class={['disasm-row', { 'disasm-ir': isIR, 'disasm-pc': isPC, 'disasm-bp': isBP }]}
         onclick={() => onToggleBreakpoint?.(item.addr)}
-        onkeydown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') onToggleBreakpoint?.(item.addr);
-        }}
+        onkeydown={(e) => handleArrowKeys(e, () => onToggleBreakpoint?.(item.addr))}
+        onfocus={() => (lastFocused = item.addr)}
         role="button"
-        tabindex="-1"
+        aria-pressed={isBP}
+        tabindex={item.addr === tabStop ? 0 : -1}
         title={item.label ? `:${item.label} ${item.text}` : item.text}
       >
         <span class="disasm-gutter">
