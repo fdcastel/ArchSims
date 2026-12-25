@@ -366,8 +366,8 @@ module Cesar =
         | Instruction.Sob ->   // SOB
             _r.[int register] <- _r.[int register] - 1us
             if _r.[int register] <> 0us then
-                let branchOperand = uint16 _ir.Data.[1]
-                _r.[7] <- _r.[7] - branchOperand
+                let branchOperand = int8 _ir.Data.[1]
+                _r.[7] <- _r.[7] - (uint16 branchOperand)
             
         | Instruction.Jsr ->   // JSR
             match _ir.TargetOperand with

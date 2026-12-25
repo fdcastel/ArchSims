@@ -398,6 +398,15 @@ type CesarTests() =
         assertCesarState [R2 0us; ProgramCounter 12us; MemoryReads 6; InstructionRegisterAt (10, 2)]
 
     [<Test>]
+    member this.``Cesar: SOB with a negative offset branches ahead``() =
+        cpu.Memory.Data.[10] <- byte Instruction.Sob ||| byte Register.R2
+        cpu.Memory.Data.[11] <- 0x80uy // -128
+        cpu.Registers.R.[2] <- 3us
+        cpu.Registers.R.[7] <- 10us
+        Step cpu
+        assertCesarState [R2 2us; ProgramCounter 140us]
+
+    [<Test>]
     member this.``Cesar: JSR jumps to subroutine``() =
         cpu.Memory.Data.[0] <- byte Instruction.Jsr ||| byte Register.R3
         cpu.Memory.Data.[1] <- Indirect ||| byte Register.R1

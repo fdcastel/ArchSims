@@ -574,6 +574,15 @@ describe('cesar', () => {
     });
   });
 
+  it('SOB with a negative offset branches ahead', () => {
+    cpu.memory.data[10] = CesarInstruction.Sob | CesarRegister.R2;
+    cpu.memory.data[11] = 0x80; // -128
+    cpu.registers.r[2] = 3;
+    cpu.registers.r[7] = 10;
+    cesarStep(cpu);
+    expectCesarState(cpu, { r2: 2, programCounter: 140 });
+  });
+
   it('SOB subtracts one and branch', () => {
     cpu.memory.data[10] = CesarInstruction.Sob | CesarRegister.R2;
     cpu.memory.data[11] = 2;

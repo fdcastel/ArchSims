@@ -167,6 +167,7 @@ module CesarAssembler =
 
         let decodeBranchOperand branchOperand isSob =
             match branchOperand with
+            | BranchLiteral b when isSob && (b < -128s || b > 127s) -> failwithf "Deslocamento do SOB fora do intervalo -128..127: %i" b
             | BranchLiteral b -> byte b
             | BranchLabel l -> byte (getReferenceFunc l 1uy isSob)
 
@@ -246,9 +247,8 @@ module CesarAssembler =
 
         let branchOffset label branchAddress target isSob =
             let distance = target - (branchAddress + 2)
-            // SOB subtracts an unsigned byte, so it only branches backwards.
-            let offset, lowest, highest = if isSob then -distance, 0, 255 else distance, -128, 127
-            if offset < lowest || offset > highest then
+            let offset = if isSob then -distance else distance // SOB subtracts its offset.
+            if offset < -128 || offset > 127 then
                 failwithf "Label inacessível a partir de um branch: %s" label
             offset
 

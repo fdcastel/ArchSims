@@ -7,6 +7,7 @@ import {
   CesarRegister,
   cesarStep,
   createCesarCpu,
+  type CesarCpu,
   encodeCesarInstructionTwoOperand,
 } from '@/core/cesar';
 import { expectCesarState } from './helpers';
@@ -73,7 +74,7 @@ describe('cesar assembler parity', () => {
       CesarInstruction.Sob | CesarRegister.R1,
       123,
     ]);
-    expect(assembleInstruction('SOB R2, 234')).toEqual([
+    expect(assembleInstruction('SOB R2, -22')).toEqual([
       CesarInstruction.Sob | CesarRegister.R2,
       234,
     ]);
@@ -302,21 +303,35 @@ describe('cesar assembler parity', () => {
     expect([...bytes.slice(0x10, 0x15)]).toEqual([0xff, 5, 15, 0xff, 0xda]);
   });
 
-  it('SOB reaches a label up to 255 bytes back', () => {
-    const cpu = createCesarCpu();
-    cpu.memory.data.set(assembleProgram('MOV #2, R1\n:L1\n@253\nSOB R1, :L1').bytes);
-    cpu.registers.r[1] = 2;
-    cpu.registers.r[7] = 253;
-    cesarStep(cpu);
-    expectCesarState(cpu, { r1: 1, programCounter: 4 });
-    expect(() => assembleProgram(':L1\n@254\nSOB R1, :L1')).toThrowError(/out of reach/);
+  it('SOB reaches a label from 127 bytes back to 128 ahead', () => {
+    const run = (source: string, address: number): CesarCpu => {
+      const cpu = createCesarCpu();
+      cpu.memory.data.set(assembleProgram(source).bytes);
+      cpu.registers.r[1] = 2;
+      cpu.registers.r[7] = address;
+      cesarStep(cpu);
+      return cpu;
+    };
+    const back = run(':L1 @125 SOB R1, :L1', 125);
+    expectCesarState(back, { r1: 1, programCounter: 0, memoryAt: [[126, 127]] });
+    const ahead = run('@200 SOB R1, :L2 @330 :L2', 200);
+    expectCesarState(ahead, { r1: 1, programCounter: 330, memoryAt: [[201, 0x80]] });
+
+    for (const source of [':L1 @126 SOB R1, :L1', 'SOB R1, :L1 @131 :L1']) {
+      expect(() => assembleProgram(source), source).toThrowError(
+        'Label out of reach of the branch: L1',
+      );
+    }
   });
 
-  it('SOB to a label ahead is an error, because SOB only branches backwards', () => {
-    expect(() => assembleProgram('SOB R1, :L1\nNOP\n:L1')).toThrowError(
-      /Label out of reach of the branch: L1/,
-    );
-    expect([...assembleProgram('SOB R1, :L1\n:L1').bytes.slice(0, 2)]).toEqual([0x51, 0]);
+  it('SOB with a number outside -128..127 is an error', () => {
+    expect(assembleInstruction('SOB R1, 127')).toEqual([0x51, 127]);
+    expect(assembleInstruction('SOB R1, -128')).toEqual([0x51, 128]);
+    for (const number of [128, -129]) {
+      expect(() => assembleInstruction(`SOB R1, ${number}`)).toThrowError(
+        `Line 1: SOB offset out of range -128..127: ${number}`,
+      );
+    }
   });
 
   it('AssembleProgram fails with duplicate label', () => {

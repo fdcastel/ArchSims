@@ -545,6 +545,9 @@ function assembleInstructionFromScanner(s: Scanner, ident: string): InstructionR
     const r = parseRegisterToken(s);
     expectComma(s);
     const branch = parseBranchOperand(s);
+    if (branch.literal !== null && (branch.literal < -128 || branch.literal > 127)) {
+      throw new Error(`Line ${s.line}: SOB offset out of range -128..127: ${branch.literal}`);
+    }
     return encodeSob(CesarInstruction.Sob, r, branch);
   }
 
@@ -618,10 +621,8 @@ export function assembleProgram(input: string): AssembledProgram {
     target: number,
   ): number => {
     const distance = target - (instrStart + 2);
-    // SOB subtracts an unsigned byte, so it only branches backwards.
-    const delta = isSob ? -distance : distance;
-    const [lowest, highest] = isSob ? [0, 255] : [-128, 127];
-    if (delta < lowest || delta > highest) {
+    const delta = isSob ? -distance : distance; // SOB subtracts its offset.
+    if (delta < -128 || delta > 127) {
       throw new Error(`Label out of reach of the branch: ${label}`);
     }
     return delta & 0xff;

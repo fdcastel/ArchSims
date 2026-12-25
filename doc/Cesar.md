@@ -96,7 +96,7 @@ Instructions are grouped by the high nibble of the first opcode byte. Within a g
 - **No-operand** (`NOP`, `RTS`, `HLT`): one byte. `RTS` embeds a register number in its low three bits (the link register, which holds the return address).
 - **Flag ops** (`CCC`, `SCC`): one byte; the low four bits are a flag mask.
 - **Branches**: two bytes. Byte 0 = opcode, byte 1 = 8-bit signed displacement relative to the address *after* the branch.
-- **`SOB`**: two bytes. Low three bits of byte 0 select the register; byte 1 = 8-bit **positive** displacement (always subtracts, i.e. branches backward). The assembler refuses a label that is ahead of the `SOB`, or more than 255 bytes behind it.
+- **`SOB`**: two bytes. Low three bits of byte 0 select the register; byte 1 = 8-bit signed displacement, which is **subtracted**: a positive one branches backward. From the next instruction, `SOB` reaches 127 bytes back and 128 ahead, and the assembler refuses a label or a number beyond that.
 - **One-operand** (`JMP`, `CLR` group): two bytes plus 0..2 extra bytes of immediate/absolute data, depending on the target's addressing mode. Layout:
 
     ```
@@ -136,7 +136,7 @@ Condition decoding (see [Cesar.fs:333-359](../fs/ArchSims.Core/Cesar.fs#L333-L35
 
 ### 3.4 `SOB` (Subtract One and Branch if non-zero)
 
-Single-instruction countdown loop. Byte 1 is an **unsigned** displacement **subtracted** from the next-instruction address, so `SOB` branches backward only — ideal for loop bodies. Stops branching when the register reaches zero.
+Single-instruction countdown loop. Byte 1 is a **signed** displacement **subtracted** from the next-instruction address, so a positive number branches backward: `SOB R1, 7` goes 7 bytes back, where `BR 7` goes 7 ahead. Stops branching when the register reaches zero. On the PDP-11 the offset is unsigned, and `SOB` only branches backward.
 
 ### 3.5 `JSR` / `RTS`
 

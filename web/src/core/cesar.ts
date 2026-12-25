@@ -154,6 +154,7 @@ export function createCesarCpu(): CesarCpu {
 }
 
 const isNegative16 = (value: number): boolean => (value & 0xffff) > 0x7fff;
+const signedByte = (value: number): number => (value > 0x7f ? value - 0x100 : value);
 
 export function encodeCesarInstructionOneOperand(
   instruction: number,
@@ -372,8 +373,7 @@ export function cesarExecute(cpu: CesarCpu): void {
 
     case CesarInstruction.Br: {
       const subInstruction = (CesarInstruction.Br | (firstOpCode & CesarSubInstructionMask)) & 0xff;
-      const branchByte = ir.data[1] ?? 0;
-      const offset = branchByte > 0x7f ? branchByte - 0x100 : branchByte;
+      const offset = signedByte(ir.data[1] ?? 0);
       const branchIf = (cond: boolean): void => {
         if (cond) r[7] = ((r[7] ?? 0) + offset) & 0xffff;
       };
@@ -438,8 +438,7 @@ export function cesarExecute(cpu: CesarCpu): void {
     case CesarInstruction.Sob: {
       r[register] = ((r[register] ?? 0) - 1) & 0xffff;
       if ((r[register] ?? 0) !== 0) {
-        const branchOperand = ir.data[1] ?? 0;
-        r[7] = ((r[7] ?? 0) - branchOperand) & 0xffff;
+        r[7] = ((r[7] ?? 0) - signedByte(ir.data[1] ?? 0)) & 0xffff;
       }
       break;
     }

@@ -38,7 +38,7 @@ type CesarAssemblerTests() =
         AssembleInstruction "JMP -10" |>== [byte Instruction.Jmp; byte Register.R7 ||| byte AddressMode.RegPostIncIndirect; 255uy; 246uy]
 
         AssembleInstruction "SOB R1, 123" |>== [byte Instruction.Sob ||| byte Register.R1; 123uy]
-        AssembleInstruction "SOB R2, 234" |>== [byte Instruction.Sob ||| byte Register.R2; 234uy]
+        AssembleInstruction "SOB R2, -22" |>== [byte Instruction.Sob ||| byte Register.R2; 234uy]
 
         AssembleInstruction "JSR R1, R7" |>== [byte Instruction.Jsr ||| byte Register.R1; byte Register.R7] // Invalid!
         AssembleInstruction "JSR R2, (R7)+" |>== [byte Instruction.Jsr ||| byte Register.R2; byte Register.R7 ||| byte AddressMode.RegPostInc]
@@ -167,19 +167,28 @@ type CesarAssemblerTests() =
                 .With.Message.EqualTo("Label inacessível a partir de um branch: L1"));
 
     [<Test>]
-    member this.``CesarAssembler: SOB reaches a label up to 255 bytes back``() =
-        AssembleProgram this.Cpu ":L1 @253 SOB R1, :L1"
-        this.Cpu.Memory.Data.[254] |>== 255uy
-        this.Cpu.Registers.R.[1] <- 2us
-        this.Cpu.Registers.R.[7] <- 253us
-        Step this.Cpu
+    member this.``CesarAssembler: SOB reaches a label from 127 bytes back to 128 ahead``() =
+        let run source address =
+            AssembleProgram this.Cpu source
+            this.Cpu.Registers.R.[1] <- 2us
+            this.Cpu.Registers.R.[7] <- address
+            Step this.Cpu
+
+        run ":L1 @125 SOB R1, :L1" 125us
+        this.Cpu.Memory.Data.[126] |>== 127uy
         this.AssertCesarState [R1 1us; ProgramCounter 0us]
-        Assert.That((fun () -> AssembleProgram this.Cpu ":L1 @254 SOB R1, :L1"),
-            Throws.TypeOf<System.Exception>()
-                .With.Message.EqualTo("Label inacessível a partir de um branch: L1"));
+        run "@200 SOB R1, :L2 @330 :L2" 200us
+        this.Cpu.Memory.Data.[201] |>== 0x80uy
+        this.AssertCesarState [R1 1us; ProgramCounter 330us]
+
+        for source in [":L1 @126 SOB R1, :L1"; "SOB R1, :L1 @131 :L1"] do
+            Assert.That((fun () -> AssembleProgram this.Cpu source),
+                Throws.TypeOf<System.Exception>()
+                    .With.Message.EqualTo("Label inacessível a partir de um branch: L1"), source)
 
     [<Test>]
-    member this.``CesarAssembler: SOB to a label ahead is an error``() =
-        Assert.That((fun () -> AssembleProgram this.Cpu "SOB R1, :L1 NOP :L1"),
-            Throws.TypeOf<System.Exception>()
-                .With.Message.EqualTo("Label inacessível a partir de um branch: L1"));
+    member this.``CesarAssembler: SOB with a number outside -128..127 is an error``() =
+        AssembleInstruction "SOB R1, 127" |>== [byte Instruction.Sob ||| byte Register.R1; 127uy]
+        AssembleInstruction "SOB R1, -128" |>== [byte Instruction.Sob ||| byte Register.R1; 128uy]
+        for source in ["SOB R1, 128"; "SOB R1, -129"] do
+            Assert.That((fun () -> AssembleInstruction source |> ignore), Throws.TypeOf<System.Exception>(), source)
