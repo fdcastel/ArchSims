@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { tick } from 'svelte';
 
   interface Props {
     /** Container whose bounds the SVG covers. Memory cells inside it must carry `data-addr`. */
@@ -10,13 +10,12 @@
     to: number | null;
     /** Optional short label rendered near the arrowhead. */
     label?: string;
-    /** Override stroke colour. Defaults to `var(--accent)` via CSS. */
-    color?: string;
+    /** First address on screen; the arrow is redrawn when it changes. */
+    pageStart?: number;
   }
 
-  let { container, from, to, label = '', color = '' }: Props = $props();
+  let { container, from, to, label = '', pageStart = 0 }: Props = $props();
 
-  let svgEl: SVGSVGElement | null = $state(null);
   let pathD = $state('');
   let labelX = $state(0);
   let labelY = $state(0);
@@ -80,34 +79,20 @@
     void from;
     void to;
     void container;
+    void pageStart;
     void resizeTick;
     void tick().then(() => recompute());
   });
 
-  onMount(() => {
-    const onResize = (): void => {
-      resizeTick += 1;
-    };
-    window.addEventListener('resize', onResize);
-    let ro: ResizeObserver | null = null;
-    if (container && typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(() => (resizeTick += 1));
-      ro.observe(container);
-    }
-    return () => {
-      window.removeEventListener('resize', onResize);
-      ro?.disconnect();
-    };
+  $effect(() => {
+    if (!container) return;
+    const observer = new ResizeObserver(() => (resizeTick += 1));
+    observer.observe(container);
+    return () => observer.disconnect();
   });
 </script>
 
-<svg
-  bind:this={svgEl}
-  class="amo"
-  class:visible
-  aria-hidden="true"
-  xmlns="http://www.w3.org/2000/svg"
->
+<svg class="amo" class:visible aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker
       id="amo-head"
@@ -125,7 +110,7 @@
     <path
       d={pathD}
       fill="none"
-      stroke={color || 'currentColor'}
+      stroke="currentColor"
       stroke-width="2"
       stroke-dasharray="4 3"
       marker-end="url(#amo-head)"

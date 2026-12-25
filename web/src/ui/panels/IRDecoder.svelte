@@ -1,10 +1,12 @@
 <script lang="ts">
   import Etch from '../primitives/Etch.svelte';
   import Segmented from '../primitives/Segmented.svelte';
+  import { fmtHex } from './format';
   import type { BitGroup, OperandRow } from './types';
 
   interface Props {
-    addr: number;
+    /** Null before the first instruction runs. */
+    addr: number | null;
     addrDigits?: number;
     groups: BitGroup[];
     operands: OperandRow[];
@@ -16,7 +18,7 @@
   const fillerCount = $derived(Math.max(0, minRows - operands.length));
   const fillers = $derived(Array.from({ length: fillerCount }, (_, i) => i));
 
-  const addrText = $derived(addr.toString(16).toUpperCase().padStart(addrDigits, '0'));
+  const addrText = $derived(addr === null ? '-'.repeat(addrDigits) : fmtHex(addr, addrDigits));
 
   const bit = (v: number, i: number): number => (v >> i) & 1;
 

@@ -1,33 +1,25 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { Machine, TweaksStore } from '../../stores/tweaks';
+  import type { Machine as MachineName } from '../../stores/tweaks';
+  import type { Machine } from '../panels/machine.svelte';
+  import ServiceDrawer from './ServiceDrawer.svelte';
   import Lamp from '../primitives/Lamp.svelte';
 
   interface Props {
     machine: Machine;
     title: string;
     sub: string;
-    running?: boolean;
-    halted?: boolean;
-    serial?: string;
-    tweaks: TweaksStore;
-    serviceOpen?: boolean;
+    serial: string;
     children: Snippet;
   }
 
-  let {
-    machine,
-    title,
-    sub,
-    running = false,
-    halted = false,
-    serial = '',
-    tweaks,
-    serviceOpen = $bindable(false),
-    children,
-  }: Props = $props();
+  let { machine, title, sub, serial, children }: Props = $props();
 
-  const MACHINE_ORDER: Machine[] = ['neander', 'ahmes', 'ramses', 'cesar'];
+  const { tweaks } = $derived(machine);
+  const halted = $derived(machine.view.halted);
+  let serviceOpen = $state(false);
+
+  const MACHINE_ORDER: MachineName[] = ['neander', 'ahmes', 'ramses', 'cesar'];
 </script>
 
 <div
@@ -55,12 +47,10 @@
     <div class="chassis-head-right">
       <div class="power">
         <Lamp on={true} red label="PWR" />
-        <Lamp on={running && !halted} label="RUN" />
+        <Lamp on={machine.running} label="RUN" />
         <Lamp on={halted} label="HLT" />
       </div>
-      {#if serial}
-        <div class="serial">{serial}</div>
-      {/if}
+      <div class="serial">{serial}</div>
     </div>
   </header>
 
@@ -75,7 +65,7 @@
         {#if i > 0}
           <span class="chain-sep"> &rarr; </span>
         {/if}
-        {#if m === machine}
+        {#if m === machine.name}
           <b>{m.toUpperCase()}</b>
         {:else}
           <a class="chain-link" href={`/${m}`}>{m.toUpperCase()}</a>
@@ -93,6 +83,8 @@
       <span>SERVICE PANEL</span>
     </button>
   </footer>
+
+  <ServiceDrawer {machine} bind:open={serviceOpen} />
 </div>
 
 <style>

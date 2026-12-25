@@ -1,0 +1,187 @@
+import { flushSync } from 'svelte';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  createNeanderCpu,
+  neanderDisassembleInstruction,
+  NeanderInstruction as I,
+  neanderRegistersReset,
+  neanderStep,
+} from '@/core/neander';
+import {
+  cesarDisassembleInstruction,
+  cesarRegistersReset,
+  cesarStep,
+  createCesarCpu,
+} from '@/core/cesar';
+import { SAMPLES_BY_MACHINE } from '@/samples';
+import { createMachine } from '@/ui/panels/machine.svelte';
+
+// Opens with the "Sum of memory" sample: 00 LDA 80, 02 ADD 81, 04 ADD 82,
+// 06 ADD 83, 08 STA 84, 0A HLT.
+const neander = () =>
+  createMachine({
+    name: 'neander',
+    cpu: createNeanderCpu(),
+    step: neanderStep,
+    resetRegisters: neanderRegistersReset,
+    programCounter: (r) => r.programCounter,
+    disassemble: neanderDisassembleInstruction,
+  });
+const cesar = () =>
+  createMachine({
+    name: 'cesar',
+    cpu: createCesarCpu(),
+    step: cesarStep,
+    resetRegisters: cesarRegistersReset,
+    programCounter: (r) => r.r[7] ?? 0,
+    disassemble: cesarDisassembleInstruction,
+  });
+
+let machine: { pause(): void } | null = null;
+const start = <M extends { pause(): void }>(create: () => M): M => {
+  const created = create();
+  machine = created;
+  return created;
+};
+afterEach(() => machine?.pause());
+
+describe('machine', () => {
+  it('opens with the first sample loaded and nothing executed', () => {
+    const m = start(neander);
+    expect(m.program?.id).toBe('neander-sum');
+    expect(m.view).toMatchObject({ pc: 0, steps: 0, reads: 0, writes: 0, instruction: null });
+    expect(m.view.bytes[0x83]).toBe(0x10);
+  });
+
+  it('reports the data address each instruction touched, not its own bytes', () => {
+    const m = start(neander);
+    m.step(); // LDA 80
+    expect(m.view).toMatchObject({ lastRead: 0x80, lastWrite: null });
+    for (let i = 0; i < 4; i++) m.step(); // ..STA 84
+    expect(m.view).toMatchObject({ lastRead: null, lastWrite: 0x84 });
+    m.step(); // HLT
+    expect(m.view).toMatchObject({ lastRead: null, lastWrite: null, halted: true });
+  });
+
+  it('keeps the address of a taken jump', () => {
+    const m = start(neander);
+    m.load([I.Jmp, 0x40]);
+    m.step();
+    expect(m.view.pc).toBe(0x40);
+    expect(m.view.instruction).toMatchObject({ address: 0, size: 2, text: 'JMP 64' });
+  });
+
+  it('includes a Cesar immediate in the instruction and reports a word by its first byte', () => {
+    const m = start(cesar);
+    m.load([0x93, 0xd9, 0x12, 0x34, 0x01, 0x00]); // MOV #0x1234, 256(R1)
+    m.step();
+    expect(m.view.instruction).toMatchObject({ address: 0, size: 6 });
+    expect(m.view.pc).toBe(6);
+    expect(m.view).toMatchObject({ lastRead: null, lastWrite: 0x100 });
+    expect([...m.view.bytes.slice(0x100, 0x102)]).toEqual([0x12, 0x34]);
+  });
+
+  it('notifies readers after every command', () => {
+    const m = start(neander);
+    const seen: number[] = [];
+    const stop = $effect.root(() => {
+      $effect(() => {
+        seen.push(m.view.steps);
+      });
+    });
+    flushSync();
+    m.step();
+    flushSync();
+    m.reset();
+    flushSync();
+    stop();
+    expect(seen).toEqual([0, 1, 0]);
+  });
+
+  for (const speed of [100, 0]) {
+    it(`stops by itself on HLT at speed ${speed}`, async () => {
+      const m = start(neander);
+      m.setSpeed(speed);
+      m.run();
+      expect(m.running).toBe(true);
+      await vi.waitFor(() => expect(m.running).toBe(false));
+      expect(m.view).toMatchObject({ halted: true, steps: 6 });
+    });
+  }
+
+  it('stops at a breakpoint and runs on from it', async () => {
+    const m = start(neander);
+    m.setSpeed(0);
+    m.toggleBreakpoint(4);
+    m.run();
+    await vi.waitFor(() => expect(m.running).toBe(false));
+    expect(m.view).toMatchObject({ pc: 4, halted: false });
+    m.run();
+    await vi.waitFor(() => expect(m.running).toBe(false));
+    expect(m.view.halted).toBe(true);
+  });
+
+  it('pauses an endless loop, and changes speed without stopping it', async () => {
+    const m = start(neander);
+    m.load([I.Jmp, 0x00]);
+    m.setSpeed(100);
+    m.run();
+    await vi.waitFor(() => expect(m.view.steps).toBeGreaterThan(1));
+    m.setSpeed(0);
+    expect(m.running).toBe(true);
+    await vi.waitFor(() => expect(m.view.steps).toBeGreaterThan(2000));
+    m.pause();
+    const { steps } = m.view;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(m.view.steps).toBe(steps);
+  });
+
+  it('ignores STEP while running or halted', async () => {
+    const m = start(neander);
+    m.load([I.Hlt]);
+    m.step();
+    m.step();
+    m.run();
+    expect(m.running).toBe(false);
+    expect(m.view.steps).toBe(1);
+  });
+
+  it('RESET clears registers and counters but keeps memory and breakpoints', () => {
+    const m = start(neander);
+    m.toggleBreakpoint(8);
+    for (let i = 0; i < 6; i++) m.step();
+    m.reset();
+    expect(m.view).toMatchObject({ pc: 0, steps: 0, reads: 0, halted: false, instruction: null });
+    expect(m.view.registers.accumulator).toBe(0);
+    expect(m.view.bytes[0x84]).toBe(0x1e);
+    expect(m.breakpoints.has(8)).toBe(true);
+    expect(m.program?.id).toBe('neander-sum');
+  });
+
+  it('loading an image forgets the sample; loading a sample replaces all memory', () => {
+    const m = start(neander);
+    m.load(new Uint8Array(256).fill(7));
+    expect(m.program).toBeNull();
+    expect(m.view.bytes[255]).toBe(7);
+    m.loadSample(SAMPLES_BY_MACHINE.neander[0]!);
+    expect(m.program?.id).toBe('neander-sum');
+    expect(m.view.bytes[255]).toBe(0);
+  });
+
+  it('labels the disassembly from the loaded sample only', () => {
+    const m = start(cesar);
+    expect(m.disassembly(0, 96).some((item) => item.label)).toBe(true);
+    m.load([0xf0]);
+    expect(m.disassembly(0, 2)).toEqual([
+      { addr: 0, text: 'HLT', size: 1, bytes: [0xf0], label: undefined },
+      { addr: 1, text: 'NOP', size: 1, bytes: [0], label: undefined },
+    ]);
+  });
+
+  it('poke writes one byte and shows it as the last write', () => {
+    const m = start(cesar);
+    m.poke(0xffda, 0x41);
+    expect(m.view.bytes[0xffda]).toBe(0x41);
+    expect(m.view).toMatchObject({ lastWrite: 0xffda, writes: 1 });
+  });
+});

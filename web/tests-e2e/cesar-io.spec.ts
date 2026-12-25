@@ -44,31 +44,6 @@ test.describe('Cesar I/O panels', () => {
     await expect(inputs, 'two inputs in keyboard panel').toHaveCount(2);
   });
 
-  test('typing "AB" + SEND writes 0x41 and 0x42 to 0xFFDA', async ({ page }) => {
-    await page.goto('/cesar');
-    // Navigate the memory grid to the FFxx page so we can inspect 0xFFDA.
-    await page.getByRole('button', { name: 'FFxx' }).click();
-    await page.waitForTimeout(100);
-
-    const kbd = page.locator('.kbd');
-    const textInput = kbd.locator('input[placeholder*="text" i]').first();
-    await textInput.fill('AB');
-    await kbd
-      .getByRole('button', { name: /^SEND$/ })
-      .first()
-      .click();
-    await page.waitForTimeout(100);
-
-    // MEM[FFDA] is the LAST-received char (previous byte overwritten).
-    // Verify via innerText search — the FFxx page shows two hex bytes
-    // for position FFDA. Easier: read memory directly via page.evaluate of
-    // a data-attr if exposed, otherwise assert the cell text.
-    // MMIO cell for 0xFFDA is the 10th cell of row FFD (index 26 in page).
-    // Simpler: read body text for "42" near "FFDA" region.
-    const bodyText = await page.locator('body').innerText();
-    expect(bodyText, 'page contains hex 42 (last byte written)').toMatch(/\b42\b/);
-  });
-
   test('hex input accepts "7E" and rejects "ZZ" silently', async ({ page }) => {
     await page.goto('/cesar');
     const kbd = page.locator('.kbd');

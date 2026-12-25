@@ -25,18 +25,6 @@ export interface DisasmItem {
   addr: number;
   text: string;
   size: number;
-  bytes?: number[];
-  label?: string;
-}
-
-export interface Counter {
-  label: string;
-  value: number | string;
-  dim?: boolean;
-  digits?: number;
-}
-
-export interface SpeedOption {
-  label: string;
-  hz: number;
+  bytes: number[];
+  label?: string | undefined;
 }

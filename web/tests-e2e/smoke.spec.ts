@@ -22,19 +22,21 @@ async function closeServicePanel(page: Page): Promise<void> {
 
 for (const m of machines) {
   test.describe(`${m} front panel`, () => {
-    test('STEP changes state; RESET restores initial', async ({ page }) => {
+    test('STEP changes the CPU; RESET restores it', async ({ page }) => {
       await page.goto(`/${m}`);
-      const before = await page.locator('body').innerText();
+      // Everything about the CPU; memory is not part of a RESET.
+      const cpu = page.locator('.panel-grid > .col').first();
+      const before = await cpu.innerText();
 
       const step = page.getByRole('button', { name: /STEP/ }).first();
       await step.click();
       await step.click();
       await step.click();
-      const stepped = await page.locator('body').innerText();
-      expect(stepped, 'body should change after STEP').not.toBe(before);
+      const stepped = await cpu.innerText();
+      expect(stepped, 'CPU should change after STEP').not.toBe(before);
 
       await page.getByRole('button', { name: /RESET/ }).first().click();
-      const reset = await page.locator('body').innerText();
+      const reset = await cpu.innerText();
       expect(reset, 'RESET should restore initial state').toBe(before);
     });
 

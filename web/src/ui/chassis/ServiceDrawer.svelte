@@ -1,67 +1,26 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
-  import type { TweaksStore } from '../../stores/tweaks';
-  import type { MemFileKind } from '../../core/memfile';
+  import { untrack } from 'svelte';
   import { readMemFile, writeMemFile } from '../../core/memfile';
-
-  export interface Diagnostics {
-    steps: number;
-    reads: number;
-    writes: number;
-    halted: boolean;
-  }
-
-  export interface SampleChoice {
-    id: string;
-    name: string;
-    description?: string;
-  }
+  import type { Machine } from '../panels/machine.svelte';
 
   interface Props {
+    machine: Machine;
     open?: boolean;
-    onClose?: () => void;
-    tweaks: TweaksStore;
-    diagnostics: Diagnostics;
-    memKind: MemFileKind;
-    memData: () => Uint8Array;
-    onMemLoad: (bytes: Uint8Array) => void;
-    onReset?: () => void;
-    onLoadSample?: () => void;
-    sampleLabel?: string;
-    samples?: readonly SampleChoice[];
-    currentSampleId?: string;
-    onLoadSampleById?: (id: string) => void;
-    extraSections?: Snippet;
   }
 
-  let {
-    open = $bindable(false),
-    onClose,
-    tweaks,
-    diagnostics,
-    memKind,
-    memData,
-    onMemLoad,
-    onReset,
-    onLoadSample,
-    sampleLabel = 'SAMPLE',
-    samples,
-    currentSampleId,
-    onLoadSampleById,
-    extraSections,
-  }: Props = $props();
+  let { machine, open = $bindable(false) }: Props = $props();
 
-  let pendingSampleId = $state<string | undefined>(currentSampleId);
-  $effect(() => {
-    if (currentSampleId !== undefined) pendingSampleId = currentSampleId;
-  });
+  const { tweaks, samples } = $derived(machine);
+  const view = $derived(machine.view);
+
+  let sampleId = $state(untrack(() => machine.program?.id));
+  const sample = $derived(samples.find((s) => s.id === sampleId));
 
   let fileInput: HTMLInputElement | null = $state(null);
   let loadError = $state('');
 
   const close = () => {
     open = false;
-    onClose?.();
   };
 
   // P7-07 / BUG-7: Escape must close the drawer from anywhere, not just
@@ -80,13 +39,12 @@
   });
 
   function handleSave(): void {
-    const bytes = memData();
-    const file = writeMemFile(memKind, bytes);
+    const file = writeMemFile(machine.name, view.bytes);
     const blob = new Blob([file], { type: 'application/octet-stream' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${memKind}-memory.mem`;
+    a.download = `${machine.name}-memory.mem`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -102,8 +60,7 @@
       try {
         loadError = '';
         const buf = new Uint8Array(reader.result as ArrayBuffer);
-        const bytes = readMemFile(memKind, buf);
-        onMemLoad(bytes);
+        machine.load(readMemFile(machine.name, buf));
       } catch (err) {
         loadError = err instanceof Error ? err.message : String(err);
       }
@@ -261,47 +218,25 @@
       <div class="sd-load-error" role="alert">{loadError}</div>
     {/if}
 
-    {#if samples && samples.length > 0 && onLoadSampleById}
-      <div class="sd-row sd-row-col">
-        <div class="sd-row-meta">
-          <div class="sd-row-label">Load sample</div>
-          <div class="sd-row-hint">Bundled programs for this machine</div>
-        </div>
-        <div class="sd-sample-ctrls">
-          <select class="sd-select" bind:value={pendingSampleId} aria-label="Sample program">
-            {#each samples as s (s.id)}
-              <option value={s.id}>{s.name}</option>
-            {/each}
-          </select>
-          <button
-            type="button"
-            class="sd-btn"
-            onclick={() => pendingSampleId && onLoadSampleById(pendingSampleId)}
-          >
-            <span class="sd-btn-icon">↻</span> LOAD
-          </button>
-        </div>
-        {#if pendingSampleId}
-          {@const sel = samples.find((s) => s.id === pendingSampleId)}
-          {#if sel?.description}
-            <div class="sd-sample-desc">{sel.description}</div>
-          {/if}
-        {/if}
+    <div class="sd-row sd-row-col">
+      <div class="sd-row-meta">
+        <div class="sd-row-label">Load sample</div>
+        <div class="sd-row-hint">Bundled programs for this machine</div>
       </div>
-    {:else if onLoadSample}
-      <div class="sd-row">
-        <div class="sd-row-meta">
-          <div class="sd-row-label">Reload sample</div>
-          <div class="sd-row-hint">Reset memory to the bundled sample</div>
-        </div>
-        <div class="sd-row-ctrls">
-          <button type="button" class="sd-btn" onclick={onLoadSample}>
-            <span class="sd-btn-icon">↻</span>
-            {sampleLabel}
-          </button>
-        </div>
+      <div class="sd-sample-ctrls">
+        <select class="sd-select" bind:value={sampleId} aria-label="Sample program">
+          {#each samples as s (s.id)}
+            <option value={s.id}>{s.name}</option>
+          {/each}
+        </select>
+        <button type="button" class="sd-btn" onclick={() => sample && machine.loadSample(sample)}>
+          <span class="sd-btn-icon">↻</span> LOAD
+        </button>
       </div>
-    {/if}
+      {#if sample}
+        <div class="sd-sample-desc">{sample.description}</div>
+      {/if}
+    </div>
   </div>
 
   <div class="sd-section">
@@ -309,31 +244,25 @@
     <div class="sd-diag-grid">
       <div class="sd-diag">
         <div class="sd-diag-k">STEPS</div>
-        <div class="sd-diag-v">{diagnostics.steps}</div>
+        <div class="sd-diag-v">{view.steps}</div>
       </div>
       <div class="sd-diag">
         <div class="sd-diag-k">READS</div>
-        <div class="sd-diag-v">{diagnostics.reads}</div>
+        <div class="sd-diag-v">{view.reads}</div>
       </div>
       <div class="sd-diag">
         <div class="sd-diag-k">WRITES</div>
-        <div class="sd-diag-v">{diagnostics.writes}</div>
+        <div class="sd-diag-v">{view.writes}</div>
       </div>
       <div class="sd-diag">
         <div class="sd-diag-k">HALTED</div>
-        <div class="sd-diag-v">{diagnostics.halted ? 'YES' : 'NO'}</div>
+        <div class="sd-diag-v">{view.halted ? 'YES' : 'NO'}</div>
       </div>
     </div>
-    {#if onReset}
-      <button type="button" class="sd-btn sd-btn-danger" onclick={onReset}>
-        <span class="sd-btn-icon">⏻</span> FULL RESET
-      </button>
-    {/if}
+    <button type="button" class="sd-btn sd-btn-danger" onclick={() => machine.load([])}>
+      <span class="sd-btn-icon">⏻</span> FULL RESET
+    </button>
   </div>
-
-  {#if extraSections}
-    {@render extraSections()}
-  {/if}
 
   <div class="sd-foot">
     <div>SERVICE ACCESS</div>

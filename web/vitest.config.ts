@@ -28,7 +28,7 @@ export default defineConfig({
       // Primitive component tests — JSDOM + Svelte 5 runes via
       // @testing-library/svelte.
       {
-        plugins: [svelte({ hot: false })],
+        plugins: [svelte()],
         resolve: { alias: sharedAlias, conditions: ['browser'] },
         test: {
           name: 'components',

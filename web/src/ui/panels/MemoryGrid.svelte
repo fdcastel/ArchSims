@@ -1,6 +1,6 @@
 <script lang="ts">
   import Etch from '../primitives/Etch.svelte';
-  import { formatByte, fmtHex1, fmtHex2 } from './format';
+  import { formatByte, fmtHex, fmtHex1, fmtHex2 } from './format';
   import type { Base } from '../../stores/tweaks';
 
   interface Props {
@@ -13,9 +13,7 @@
     lastWrite?: number | null;
     effAddr?: number | null;
     breakpoints?: ReadonlySet<number>;
-    hoveredAddr?: number | null;
     onToggleBreakpoint?: (addr: number) => void;
-    onHover?: (addr: number | null) => void;
     pageStart?: number;
     pageSize?: number;
     title?: string;
@@ -34,9 +32,7 @@
     lastWrite = null,
     effAddr = null,
     breakpoints,
-    hoveredAddr = null,
     onToggleBreakpoint,
-    onHover,
     pageStart = 0,
     pageSize = 256,
     title,
@@ -70,7 +66,6 @@
     const isRead = lastRead !== null && addr === lastRead;
     const isWrite = lastWrite !== null && addr === lastWrite;
     const isEff = effAddr !== null && addr === effAddr;
-    const isHover = hoveredAddr === addr;
     const isBP = bps.has(addr);
     const isMmio = mmioRange !== null && addr >= mmioRange.lo && addr <= mmioRange.hi;
     const classes = ['mcell'];
@@ -82,7 +77,6 @@
     if (isWrite) classes.push('mcell-write');
     if (isEff) classes.push('mcell-eff');
     if (isPC) classes.push('mcell-pc');
-    if (isHover) classes.push('mcell-hover');
     if (isBP) classes.push('mcell-bp');
     return classes.join(' ');
   }
@@ -122,14 +116,12 @@
             class={classFor(addr)}
             data-addr={addr}
             onclick={() => onToggleBreakpoint?.(addr)}
-            onmouseenter={() => onHover?.(addr)}
-            onmouseleave={() => onHover?.(null)}
             onkeydown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') onToggleBreakpoint?.(addr);
             }}
             role="button"
             tabindex="-1"
-            title={`addr ${fmtHex2(addr)} (${addr})  value ${fmtHex2(bytes[addr] ?? 0)} / ${bytes[addr] ?? 0}`}
+            title={`addr ${fmtHex(addr, addrDigits)} (${addr})  value ${fmtHex2(bytes[addr] ?? 0)} / ${bytes[addr] ?? 0}`}
           >
             <span class="mcell-val">{formatByte(bytes[addr] ?? 0, base)}</span>
           </div>
@@ -241,7 +233,7 @@
   .mcell-val {
     letter-spacing: 0.04em;
   }
-  .mcell-hover {
+  .mcell:hover {
     background: rgba(255, 255, 255, 0.08);
   }
   .mcell-ir {

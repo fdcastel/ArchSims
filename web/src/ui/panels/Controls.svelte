@@ -2,68 +2,57 @@
   import Etch from '../primitives/Etch.svelte';
   import PanelButton from '../primitives/PanelButton.svelte';
   import Segmented from '../primitives/Segmented.svelte';
-  import type { Counter, SpeedOption } from './types';
+  import type { Machine } from './machine.svelte';
 
-  interface Props {
-    halted: boolean;
-    running: boolean;
-    speed: number;
-    speeds?: SpeedOption[];
-    counters?: Counter[];
-    onStep: () => void;
-    onRun: () => void;
-    onBreak: () => void;
-    onReset: () => void;
-    onSpeed: (hz: number) => void;
-  }
+  let { machine }: { machine: Machine } = $props();
+  const view = $derived(machine.view);
 
-  const DEFAULT_SPEEDS: SpeedOption[] = [
+  const SPEEDS = [
     { label: '1 Hz', hz: 1 },
     { label: '10 Hz', hz: 10 },
     { label: '100 Hz', hz: 100 },
     { label: 'MAX', hz: 0 },
   ];
 
-  let {
-    halted,
-    running,
-    speed,
-    speeds = DEFAULT_SPEEDS,
-    counters = [],
-    onStep,
-    onRun,
-    onBreak,
-    onReset,
-    onSpeed,
-  }: Props = $props();
-
-  function counterText(c: Counter): string {
-    const s = String(c.value);
-    return c.digits ? s.padStart(c.digits, '0') : s;
-  }
+  const counters = $derived([
+    { label: 'STEPS', value: view.steps },
+    { label: 'READS', value: view.reads },
+    { label: 'WRITES', value: view.writes },
+  ]);
 </script>
 
 <div class="controls">
   <Etch>CONTROL</Etch>
   <div class="ctrl-grid">
-    <PanelButton label="STEP" sub="1 INSTR" onClick={onStep} disabled={halted || running} />
-    {#if running}
-      <PanelButton label="BREAK" sub="PAUSE" variant="red" onClick={onBreak} />
+    <PanelButton
+      label="STEP"
+      sub="1 INSTR"
+      onClick={machine.step}
+      disabled={view.halted || machine.running}
+    />
+    {#if machine.running}
+      <PanelButton label="BREAK" sub="PAUSE" variant="red" onClick={machine.pause} />
     {:else}
-      <PanelButton label="RUN" sub="CONTINUOUS" variant="green" onClick={onRun} disabled={halted} />
+      <PanelButton
+        label="RUN"
+        sub="CONTINUOUS"
+        variant="green"
+        onClick={machine.run}
+        disabled={view.halted}
+      />
     {/if}
-    <PanelButton label="RESET" sub="PC ← 00" variant="amber" onClick={onReset} />
+    <PanelButton label="RESET" sub="PC ← 00" variant="amber" onClick={machine.reset} />
   </div>
 
   <div class="ctrl-speed">
     <Etch inline={true}>SPEED</Etch>
     <div class="ctrl-speed-row">
-      {#each speeds as s (s.hz)}
+      {#each SPEEDS as s (s.hz)}
         <button
           type="button"
           class="speed-btn"
-          class:speed-on={speed === s.hz}
-          onclick={() => onSpeed(s.hz)}
+          class:speed-on={machine.speed === s.hz}
+          onclick={() => machine.setSpeed(s.hz)}
         >
           {s.label}
         </button>
@@ -71,16 +60,14 @@
     </div>
   </div>
 
-  {#if counters.length > 0}
-    <div class="ctrl-counters">
-      {#each counters as c (c.label)}
-        <div class="ctr">
-          <span class="ctr-k">{c.label}</span>
-          <Segmented text={counterText(c)} size="sm" dim={c.dim ?? false} />
-        </div>
-      {/each}
-    </div>
-  {/if}
+  <div class="ctrl-counters">
+    {#each counters as c (c.label)}
+      <div class="ctr">
+        <span class="ctr-k">{c.label}</span>
+        <Segmented text={String(c.value).padStart(5, '0')} size="sm" dim={c.label !== 'STEPS'} />
+      </div>
+    {/each}
+  </div>
 </div>
 
 <style>

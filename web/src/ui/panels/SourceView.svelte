@@ -1,34 +1,13 @@
 <script lang="ts">
   import Etch from '../primitives/Etch.svelte';
+  import type { Machine } from './machine.svelte';
 
-  interface Props {
-    /** Raw source text, one line per \n. */
-    source: string;
-    /** Map from byte-address to 1-based source line number. */
-    addrToLine: Map<number, number>;
-    /** Current PC address (post-fetch). */
-    pc: number;
-    /** Address of the currently-in-IR instruction (start). */
-    irAddr?: number;
-    /** Breakpoints set (addresses). Click on a line toggles a breakpoint at
-     *  the lowest address whose addrToLine maps to that line. */
-    breakpoints?: ReadonlySet<number>;
-    onToggleBreakpoint?: (addr: number) => void;
-    title?: string;
-  }
+  let { machine }: { machine: Machine } = $props();
 
-  let {
-    source,
-    addrToLine,
-    pc,
-    irAddr = -1,
-    breakpoints,
-    onToggleBreakpoint,
-    title = 'SOURCE',
-  }: Props = $props();
+  const source = $derived(machine.program?.sourceText);
+  const addrToLine = $derived(machine.program?.addrToLine ?? new Map<number, number>());
 
-  const lines = $derived(source.split('\n'));
-  const bps = $derived(breakpoints ?? new Set<number>());
+  const lines = $derived(source?.split('\n') ?? []);
 
   // Build line-number → lowest-address lookup (reverse of addrToLine).
   const lineToAddr = $derived.by(() => {
@@ -40,19 +19,19 @@
     return m;
   });
 
-  const pcLine = $derived(addrToLine.get(pc) ?? -1);
-  const irLine = $derived(irAddr >= 0 ? (addrToLine.get(irAddr) ?? -1) : -1);
+  const pcLine = $derived(addrToLine.get(machine.view.pc) ?? -1);
+  const irLine = $derived(addrToLine.get(machine.view.instruction?.address ?? -1) ?? -1);
 
   function isBreakpointLine(line1: number): boolean {
     const addr = lineToAddr.get(line1);
     if (addr === undefined) return false;
-    return bps.has(addr);
+    return machine.breakpoints.has(addr);
   }
 
   function handleClick(line1: number): void {
     const addr = lineToAddr.get(line1);
     if (addr === undefined) return;
-    onToggleBreakpoint?.(addr);
+    machine.toggleBreakpoint(addr);
   }
 
   function handleKey(e: KeyboardEvent, line1: number): void {
@@ -63,40 +42,43 @@
   }
 </script>
 
-<div class="src">
-  <Etch>{title}</Etch>
-  <div class="src-list">
-    {#each lines as line, i (i)}
-      {@const line1 = i + 1}
-      {@const isPC = line1 === pcLine}
-      {@const isIR = line1 === irLine}
-      {@const isBP = isBreakpointLine(line1)}
-      {@const hasAddr = lineToAddr.has(line1)}
-      <div
-        class="src-row"
-        class:src-pc={isPC}
-        class:src-ir={isIR}
-        class:src-bp={isBP}
-        class:src-clickable={hasAddr}
-        onclick={() => handleClick(line1)}
-        onkeydown={(e) => handleKey(e, line1)}
-        role={hasAddr ? 'button' : undefined}
-        tabindex={hasAddr ? -1 : undefined}
-        title={line}
-      >
-        <span class="src-gutter">
-          {#if isBP}
-            <span class="src-bp-dot" aria-label="breakpoint">●</span>
-          {:else if isPC}
-            <span class="src-caret" aria-label="PC">▶</span>
-          {/if}
-        </span>
-        <span class="src-ln">{line1.toString().padStart(3, ' ')}</span>
-        <span class="src-text">{line.length === 0 ? ' ' : line}</span>
-      </div>
-    {/each}
+{#if source}
+  <div class="src">
+    <Etch>SOURCE · {machine.program?.name.toUpperCase()}</Etch>
+    <div class="src-list">
+      {#each lines as line, i (i)}
+        {@const line1 = i + 1}
+        {@const isPC = line1 === pcLine}
+        {@const isIR = line1 === irLine}
+        {@const isBP = isBreakpointLine(line1)}
+        {@const hasAddr = lineToAddr.has(line1)}
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <div
+          class="src-row"
+          class:src-pc={isPC}
+          class:src-ir={isIR}
+          class:src-bp={isBP}
+          class:src-clickable={hasAddr}
+          onclick={() => handleClick(line1)}
+          onkeydown={(e) => handleKey(e, line1)}
+          role={hasAddr ? 'button' : undefined}
+          tabindex={hasAddr ? -1 : undefined}
+          title={line}
+        >
+          <span class="src-gutter">
+            {#if isBP}
+              <span class="src-bp-dot" aria-label="breakpoint">●</span>
+            {:else if isPC}
+              <span class="src-caret" aria-label="PC">▶</span>
+            {/if}
+          </span>
+          <span class="src-ln">{line1.toString().padStart(3, ' ')}</span>
+          <span class="src-text">{line.length === 0 ? ' ' : line}</span>
+        </div>
+      {/each}
+    </div>
   </div>
-</div>
+{/if}
 
 <style>
   .src {

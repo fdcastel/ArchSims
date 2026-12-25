@@ -78,11 +78,13 @@ test.describe('IR Decoder panel', () => {
   test('IR address segment shows a hex value at the expected width', async ({ page }) => {
     // Neander is 8-bit addressed (2 hex digits); Cesar is 16-bit (4 digits).
     await page.goto('/neander');
+    await page.getByRole('button', { name: /STEP/ }).first().click();
     const addr8 = page.locator('.ir-decoder .ir-addr');
     const text8 = (await addr8.innerText()).replace(/\s/g, '');
     expect(text8, 'Neander IR addr is 2-hex-digit').toMatch(/^@[0-9A-F]{2}$/);
 
     await page.goto('/cesar');
+    await page.getByRole('button', { name: /STEP/ }).first().click();
     const addr16 = page.locator('.ir-decoder .ir-addr');
     const text16 = (await addr16.innerText()).replace(/\s/g, '');
     expect(text16, 'Cesar IR addr is 4-hex-digit').toMatch(/^@[0-9A-F]{4}$/);

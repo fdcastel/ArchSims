@@ -1,42 +1,28 @@
 <script lang="ts">
   import Etch from '../primitives/Etch.svelte';
   import { CesarKeyboardMemoryAddress } from '../../core/cesar';
+  import { fmtHex2, fmtHex4 } from './format';
 
   interface Props {
-    /** Called with the byte value (0..255) that should be written to 0xFFDA. */
+    /** Receives the byte (0..255) to write to the keyboard address. */
     onSubmit: (byte: number) => void;
-    /** Override the target address shown in the label. */
-    address?: number;
-    title?: string;
   }
 
-  let { onSubmit, address = CesarKeyboardMemoryAddress, title = 'KEYBOARD' }: Props = $props();
+  let { onSubmit }: Props = $props();
 
   let textValue = $state('');
   let hexValue = $state('');
   let recent = $state<string[]>([]);
 
-  const addrText = address.toString(16).toUpperCase().padStart(4, '0');
-
-  function submitBytes(bytes: number[]): void {
-    if (bytes.length === 0) return;
-    for (const b of bytes) {
-      onSubmit(b & 0xff);
-    }
-    recent = [...bytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')), ...recent].slice(
-      0,
-      6,
-    );
+  function submitByte(byte: number): void {
+    onSubmit(byte);
+    recent = [fmtHex2(byte), ...recent].slice(0, 6);
   }
 
   function handleTextSubmit(e: Event): void {
     e.preventDefault();
     if (textValue.length === 0) return;
-    const bytes: number[] = [];
-    for (let i = 0; i < textValue.length; i++) {
-      bytes.push(textValue.charCodeAt(i) & 0xff);
-    }
-    submitBytes(bytes);
+    submitByte(textValue.charCodeAt(0) & 0xff);
     textValue = '';
   }
 
@@ -46,15 +32,15 @@
     if (!trimmed) return;
     const parsed = Number.parseInt(trimmed, 16);
     if (Number.isNaN(parsed) || parsed < 0 || parsed > 0xff) return;
-    submitBytes([parsed]);
+    submitByte(parsed);
     hexValue = '';
   }
 </script>
 
 <div class="kbd">
   <div class="kbd-head">
-    <Etch>{title}</Etch>
-    <span class="kbd-target">&rarr; MEM[{addrText}]</span>
+    <Etch>KEYBOARD</Etch>
+    <span class="kbd-target">&rarr; MEM[{fmtHex4(CesarKeyboardMemoryAddress)}]</span>
   </div>
 
   <form class="kbd-form" onsubmit={handleTextSubmit}>
@@ -64,8 +50,8 @@
       type="text"
       class="kbd-input"
       bind:value={textValue}
-      placeholder="type text, press enter"
-      maxlength="16"
+      placeholder="one key, then enter"
+      maxlength="1"
       autocomplete="off"
     />
     <button type="submit" class="kbd-btn" disabled={textValue.length === 0}> SEND </button>

@@ -27,7 +27,7 @@ const encodeHeader = (signature: string): Uint8Array => {
 const decodeSignature = (file: Uint8Array): string =>
   String.fromCharCode(file[1] ?? 0, file[2] ?? 0, file[3] ?? 0);
 
-export function writeMemFile(kind: MemFileKind, data: Uint8Array): Uint8Array {
+export function writeMemFile(kind: MemFileKind, data: Uint8Array): Uint8Array<ArrayBuffer> {
   const spec = SPECS[kind];
   if (data.length !== spec.size) {
     throw new Error(
