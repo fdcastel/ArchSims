@@ -42,7 +42,7 @@
       {#if i > 0}
         <div class="ir-sep"></div>
       {/if}
-      <div class="ir-group ir-group-{g.color}">
+      <div class="ir-group ir-group-{g.color}" style:flex-grow={g.width}>
         <div class="ir-group-label">{g.label}</div>
         <div class="ir-bit-row">
           {#each bitsOf(g.bits, g.width) as b, bi (bi)}
@@ -107,7 +107,7 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    flex: 1;
+    flex: 1 1 0;
     min-width: 0;
   }
   .ir-group-label {

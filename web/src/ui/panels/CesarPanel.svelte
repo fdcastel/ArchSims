@@ -83,6 +83,11 @@
     }
   };
 
+  const isSob = $derived(instruction === CesarInstruction.Sob);
+  const isBranch = $derived(isSob || instruction === CesarInstruction.Br);
+  // Bytes from the next instruction to the target. SOB subtracts an unsigned offset.
+  const displacement = $derived(isSob ? -secondOp : (secondOp << 24) >> 24);
+
   const isTwoOperand = $derived(
     instruction === CesarInstruction.Mov ||
       instruction === CesarInstruction.Add ||
@@ -125,13 +130,23 @@
         subLabel: 'sub-op',
         color: 'M',
       });
-      groupsArr.push({
-        label: 'T T T',
-        bits: secondOp & 0x3f,
-        width: 6,
-        subLabel: `${modeName(targetMode)} R${targetReg}`,
-        color: 'T',
-      });
+      groupsArr.push(
+        isBranch
+          ? {
+              label: 'offset',
+              bits: secondOp,
+              width: 8,
+              subLabel: String(displacement),
+              color: 'T',
+            }
+          : {
+              label: 'T T T',
+              bits: secondOp & 0x3f,
+              width: 6,
+              subLabel: `${modeName(targetMode)} R${targetReg}`,
+              color: 'T',
+            },
+      );
     } else {
       groupsArr.push({
         label: '- - - -',
@@ -198,7 +213,7 @@
     }
     const usesStack = instruction === CesarInstruction.Jsr || instruction === CesarInstruction.Rts;
     if (usesStack) active.add(6);
-    if (usesStack || instruction === CesarInstruction.Sob) active.add(firstOp & CesarRegisterMask);
+    if (usesStack || isSob) active.add(firstOp & CesarRegisterMask);
     return active;
   });
   const REGISTER_HINTS: Record<number, string> = { 6: 'SP', 7: 'PC' };
@@ -236,7 +251,7 @@
     </div>
   {/snippet}
   {#snippet belowFlags()}
-    {#if instruction === CesarInstruction.Sob}
+    {#if isSob}
       {@const register = firstOp & CesarRegisterMask}
       <div class="note">
         <span class="note-key">SOB</span> decremented R{register} to <b>{r[register]}</b>. It
