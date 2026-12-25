@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { loadSample, machines, openMachine, step } from './helpers';
+import { haltLamp, loadSample, machines, openMachine, step, stepBack } from './helpers';
 
 // What every panel shows after some steps of the first sample of each machine.
 
@@ -210,5 +210,24 @@ for (const [machine, sample, lists, steps] of [
       expect(outside, `after ${i + 1} steps`).toEqual([]);
     }
     expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+  });
+}
+
+for (const machine of machines) {
+  test(`${machine}: STEP BACK shows again what was there before each step`, async ({ page }) => {
+    await openMachine(page, machine);
+    await expect(stepBack(page)).toBeDisabled();
+    const before: object[] = [];
+    while (before.length < 12 && (await step(page).isEnabled())) {
+      before.push(await shown(page));
+      await step(page).click();
+    }
+    expect(before.length).toBeGreaterThan(5);
+    while (before.length > 0) {
+      await stepBack(page).click();
+      expect(await shown(page)).toEqual(before.pop());
+    }
+    await expect(stepBack(page)).toBeDisabled();
+    await expect(haltLamp(page)).not.toHaveClass(/lamp-on/);
   });
 }

@@ -44,6 +44,7 @@ This repository contains two complete implementations: the original F# core plus
   - Neander and Ahmes are programmed by hand, byte by byte in the memory grid
   - The browser keeps the student's program between visits, and a link shares it
     - The link holds the whole program after the `#`, so it never reaches a server
+  - STEP BACK undoes the last instructions, up to 10,000
   - Bundled sample programs loadable from each panel's Service drawer ([web/src/samples/](web/src/samples))
   - Vitest parity suite mirroring the F# NUnit tests ([web/tests/](web/tests))
   - Static-site output (Astro) — no server, no backend

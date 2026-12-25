@@ -33,7 +33,10 @@ for (const t of targets) {
       await page.locator('.reg-tile').first().waitFor({ state: 'visible' });
       // Step once so the panel looks alive: lit flags, a decoded instruction,
       // a PC caret in the disassembly.
-      await page.getByRole('button', { name: /STEP/ }).first().click();
+      await page
+        .getByRole('button', { name: /^STEP\s+1 INSTR/ })
+        .first()
+        .click();
       // Clicking scrolls the button into view, which pushed the chassis header
       // — the machine name, the whole point of the card — off the top of the
       // capture. Return to the top and drop focus so no ring is baked in.

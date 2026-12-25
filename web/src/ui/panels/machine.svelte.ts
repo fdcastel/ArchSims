@@ -7,9 +7,12 @@ import { SAMPLES_BY_MACHINE, defaultSampleFor, type Sample } from '../../samples
 import { createTweaksStore, type Machine as MachineName } from '../../stores/tweaks';
 import { createByteProgram } from './byte-program.svelte';
 import { createEditor } from './editor.svelte';
+import { createHistory } from './history';
 import type { DisasmItem } from './types';
 
 const STEPS_PER_FRAME = 2000;
+/** How far STEP BACK goes. */
+const HISTORY_LENGTH = 10_000;
 
 /** The id of the student's own program, next to the ids of the samples. */
 export const MY_PROGRAM = 'mine';
@@ -62,6 +65,15 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
   let flagsBefore: Record<string, boolean> | null = null; // before that instruction
   let cancelTimer: (() => void) | null = null;
 
+  const history = createHistory<{
+    steps: number;
+    instruction: ExecutedInstruction | null;
+    flagsBefore: Record<string, boolean> | null;
+  }>(cpu, HISTORY_LENGTH);
+  /** Changes the CPU or its memory in a way that STEP BACK can undo. */
+  const record = (change: () => void): void =>
+    history.record({ steps: debug.instructionCount, instruction, flagsBefore }, change);
+
   const programCounter = (): number => spec.programCounter(cpu.registers);
 
   const debug = createDebugger(programCounter, () => {
@@ -70,11 +82,13 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
       { length: LONGEST_INSTRUCTION },
       (_, i) => memory.data[(address + i) % memory.data.length] ?? 0,
     );
-    instruction = { address, ...spec.disassemble(bytes) };
-    memory.lastRead = null;
-    memory.lastWrite = null;
-    flagsBefore = { ...cpu.registers.flags };
-    spec.step(cpu);
+    record(() => {
+      instruction = { address, ...spec.disassemble(bytes) };
+      memory.lastRead = null;
+      memory.lastWrite = null;
+      flagsBefore = { ...cpu.registers.flags };
+      spec.step(cpu);
+    });
     return cpu.registers.flags.halted;
   });
   debug.breakpoints = breakpoints;
@@ -135,6 +149,21 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     if (!running && !cpu.registers.flags.halted) execute(1);
   }
 
+  const canStepBack = $derived.by(() => {
+    void version;
+    return !running && debug.instructionCount > 0 && history.size > 0;
+  });
+
+  /** Undoes the last instruction, and the keys pressed after it. */
+  function stepBack(): void {
+    if (!canStepBack) return;
+    const { instructionCount } = debug;
+    while (history.size > 0 && debug.instructionCount === instructionCount) {
+      ({ steps: debug.instructionCount, instruction, flagsBefore } = history.undo());
+    }
+    version += 1;
+  }
+
   function run(): void {
     if (cpu.registers.flags.halted) return;
     pause();
@@ -172,6 +201,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     debug.instructionCount = 0;
     instruction = null;
     flagsBefore = null;
+    history.clear();
     version += 1;
   }
 
@@ -233,8 +263,10 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
 
   /** Writes a byte the way a device would, such as the Cesar keyboard. */
   function poke(address: number, value: number): void {
-    memory.lastRead = null;
-    memoryWriteByte(memory, address, value);
+    record(() => {
+      memory.lastRead = null;
+      memoryWriteByte(memory, address, value);
+    });
     version += 1;
   }
 
@@ -245,6 +277,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     memory.data[address] = value;
     image[address] = value;
     byteProgram?.save();
+    history.clear();
     version += 1;
   }
 
@@ -308,6 +341,10 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
       return program;
     },
     step,
+    stepBack,
+    get canStepBack() {
+      return canStepBack;
+    },
     run,
     pause,
     setSpeed,

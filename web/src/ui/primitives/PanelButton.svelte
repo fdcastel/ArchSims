@@ -37,7 +37,7 @@
 <style>
   .panel-btn {
     position: relative;
-    padding: 8px 8px;
+    padding: 8px 4px;
     border: 1px solid var(--chassis-edge);
     border-radius: 6px;
     background: linear-gradient(180deg, #3a342c, #1a1713);
@@ -74,8 +74,9 @@
 
   .panel-btn-label {
     font-weight: 700;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.1em;
     font-size: 13px;
+    white-space: nowrap;
     color: var(--silk);
   }
 

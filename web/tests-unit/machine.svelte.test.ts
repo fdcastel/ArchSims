@@ -185,6 +185,71 @@ describe('machine', () => {
     expect(m.view.steps).toBe(1);
   });
 
+  it('STEP BACK shows again what was there before each instruction', () => {
+    const m = start(neander);
+    const flags = () => (['negative', 'zero', 'halted'] as const).map((f) => m.flag(f));
+    const shown = () => ({ ...m.view, flags: flags(), items: m.disassembly(0, 16) });
+    const before: object[] = [];
+    while (!m.view.halted) {
+      before.push(shown());
+      m.step();
+    }
+    expect(before).toHaveLength(6);
+    expect(m.view.bytes[0x84]).toBe(0x1e);
+    while (before.length) {
+      expect(m.canStepBack).toBe(true);
+      m.stepBack();
+      expect(shown()).toEqual(before.pop());
+    }
+    expect(m.view.bytes[0x84]).toBe(0);
+    expect(m.canStepBack).toBe(false);
+    m.stepBack(); // does nothing
+    expect(m.view.steps).toBe(0);
+  });
+
+  it('STEP BACK after a RUN goes back 10,000 instructions, and not while it runs', async () => {
+    const m = start(neander);
+    m.load([I.Lda, 0x80, I.Add, 0x81, I.Sta, 0x80, I.Jmp, 0], null);
+    m.edit(0x81, 1); // counts up in 80
+    m.setSpeed(0);
+    m.run();
+    await vi.waitFor(() => expect(m.view.steps).toBeGreaterThan(12_000));
+    m.stepBack();
+    expect(m.running).toBe(true);
+    m.pause();
+    const { steps } = m.view;
+    while (m.canStepBack) m.stepBack();
+    expect(m.view.steps).toBe(steps - 10_000);
+    expect(m.view.bytes[0x80]).toBe(Math.floor((m.view.steps + 1) / 4) & 0xff);
+  });
+
+  it('STEP BACK also takes back a key that came after the instruction', () => {
+    const m = start(cesar);
+    m.load([0x81, 0x00, 0x00]); // NOT R0 ; NOP
+    m.poke(0xffdb, 0x41);
+    expect(m.canStepBack, 'no instruction yet').toBe(false);
+    m.step();
+    m.poke(0xffdb, 0x42);
+    m.poke(0xffda, 0x80);
+    m.stepBack();
+    expect(m.view.pc).toBe(0);
+    expect([...m.view.bytes.slice(0xffda, 0xffdc)]).toEqual([0, 0x41]);
+    expect(m.view.registers.r[0]).toBe(0);
+  });
+
+  it('there is nothing to step back to after a RESET, a load or a change by hand', () => {
+    const m = start(neander);
+    for (const change of [m.reset, () => m.load([I.Not, I.Not]), () => m.edit(0x90, 1)]) {
+      m.step();
+      expect(m.canStepBack).toBe(true);
+      change();
+      expect(m.canStepBack).toBe(false);
+      const { pc } = m.view;
+      m.stepBack();
+      expect(m.view.pc).toBe(pc);
+    }
+  });
+
   it('RESET clears registers and counters but keeps memory and breakpoints', () => {
     const m = start(neander);
     m.toggleBreakpoint(8);

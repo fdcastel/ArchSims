@@ -11,7 +11,8 @@ export async function openMachine(page: Page, machine: MachineName): Promise<voi
 
 export const button = (page: Page, name: RegExp): Locator =>
   page.getByRole('button', { name }).first();
-export const step = (page: Page): Locator => button(page, /^STEP/);
+export const step = (page: Page): Locator => button(page, /^STEP\s+1 INSTR/);
+export const stepBack = (page: Page): Locator => button(page, /^STEP BACK/);
 export const run = (page: Page): Locator => button(page, /^RUN\s+CONTINUOUS/);
 export const breakButton = (page: Page): Locator => button(page, /^BREAK\s+PAUSE/);
 export const reset = (page: Page): Locator => button(page, /^RESET/);

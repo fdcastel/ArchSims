@@ -25,6 +25,12 @@
   <Etch>CONTROL</Etch>
   <div class="ctrl-grid">
     <PanelButton
+      label="STEP BACK"
+      sub="1 INSTR"
+      onClick={machine.stepBack}
+      disabled={!machine.canStepBack}
+    />
+    <PanelButton
       label="STEP"
       sub="1 INSTR"
       onClick={machine.step}
@@ -78,8 +84,8 @@
   }
   .ctrl-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
     margin-top: 6px;
   }
   .ctrl-speed {
