@@ -2,8 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   button,
   cell,
+  closeDrawer,
   haltLamp,
   loadMemFile,
+  loadSample,
+  openDrawer,
   openMachine,
   register,
   run,
@@ -173,6 +176,80 @@ test('a program without source text can only be replaced', async ({ page }) => {
   await expect(newProgram(page)).toBeVisible();
   await step(page).click();
   await expect(haltLamp(page)).toHaveClass(/lamp-on/);
+});
+
+test.describe('My program', () => {
+  test('is saved while typing and comes back on the next visit', async ({ page }) => {
+    await openMachine(page, 'ramses');
+    await newProgram(page).click();
+    await page.keyboard.type('LDR A #7');
+    await page.reload(); // without ASSEMBLE
+    await expect(title(page)).toHaveText('SOURCE · MY PROGRAM');
+    await expect(page.locator('.src-row')).toHaveText(/LDR A #7/);
+    await expect(cell(page, 1)).toHaveText('07');
+
+    await openMachine(page, 'cesar'); // each machine has its own
+    await expect(title(page)).toHaveText('SOURCE · BITSHIFT.CESAR');
+  });
+
+  test('opens in the editor when it does not assemble', async ({ page }) => {
+    await openMachine(page, 'ramses');
+    await newProgram(page).click();
+    await page.keyboard.type('NOP\nLDR A :Tex');
+    await page.reload();
+    await expect(text(page)).toHaveValue('NOP\nLDR A :Tex');
+    await expect(message(page)).toHaveText('Line 2: undefined label: Tex');
+    await expect(text(page), 'the page does not jump to it').not.toBeFocused();
+    await cancel(page).click(); // the sample is in memory, and the text is still saved
+    await expect(title(page)).toHaveText('SOURCE · BITSHIFT.RAMSES');
+    await page.reload();
+    await expect(text(page)).toHaveValue('NOP\nLDR A :Tex');
+  });
+
+  test('stays in the list when a sample is loaded', async ({ page }) => {
+    await openMachine(page, 'ramses');
+    await openDrawer(page);
+    await expect(page.locator('.sd-select option')).toHaveText(['BitShift.Ramses']);
+    await closeDrawer(page);
+
+    await newProgram(page).click();
+    await text(page).fill('HLT');
+    await assemble(page).click();
+    await expect(page.locator('.sd-select')).toHaveValue('mine');
+    await loadSample(page, 'ramses-bitshift');
+    await expect(title(page)).toHaveText('SOURCE · BITSHIFT.RAMSES');
+    await loadSample(page, 'mine');
+    await expect(title(page)).toHaveText('SOURCE · MY PROGRAM');
+    await expect(cell(page, 0)).toHaveText('F0');
+  });
+
+  test('is not replaced without asking, and CANCEL brings it back', async ({ page }) => {
+    await openMachine(page, 'ramses');
+    await newProgram(page).click();
+    await text(page).fill('HLT');
+    await assemble(page).click();
+    await edit(page).click(); // it is "My program" itself, so no question
+    await cancel(page).click();
+    await loadSample(page, 'ramses-bitshift');
+
+    const questions: string[] = [];
+    let answer = false;
+    page.on('dialog', async (dialog) => {
+      questions.push(dialog.message());
+      await (answer ? dialog.accept() : dialog.dismiss());
+    });
+    await edit(page).click();
+    await expect.poll(() => questions).toEqual(['This will replace "My program". Continue?']);
+    await expect(text(page)).toHaveCount(0);
+
+    answer = true;
+    await edit(page).click();
+    await text(page).fill('NOP');
+    await cancel(page).click();
+    await page.reload();
+    await expect(title(page)).toHaveText('SOURCE · MY PROGRAM');
+    await expect(page.locator('.src-row')).toHaveText(/HLT/);
+  });
 });
 
 for (const machine of ['neander', 'ahmes'] as const) {

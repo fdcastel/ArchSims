@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
   import { readMemFile, writeMemFile } from '../../core/memfile';
-  import type { Machine } from '../panels/machine.svelte';
+  import { MY_PROGRAM, type Machine } from '../panels/machine.svelte';
 
   interface Props {
     machine: Machine;
@@ -13,7 +12,8 @@
   const { tweaks, samples } = $derived(machine);
   const view = $derived(machine.view);
 
-  let sampleId = $state(untrack(() => machine.program?.id));
+  // Follows the program in memory until the user chooses another one.
+  let sampleId = $derived(machine.program?.id ?? samples[0]?.id);
   const sample = $derived(samples.find((s) => s.id === sampleId));
 
   let fileInput: HTMLInputElement | null = $state(null);
@@ -37,6 +37,11 @@
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
+
+  function handleLoad(): void {
+    if (sample) machine.loadSample(sample);
+    else if (sampleId === MY_PROGRAM) machine.editor?.openSaved();
+  }
 
   function handleSave(): void {
     const file = writeMemFile(machine.name, view.bytes);
@@ -223,8 +228,11 @@
           {#each samples as s (s.id)}
             <option value={s.id}>{s.name}</option>
           {/each}
+          {#if machine.editor?.saved}
+            <option value={MY_PROGRAM}>My program</option>
+          {/if}
         </select>
-        <button type="button" class="sd-btn" onclick={() => sample && machine.loadSample(sample)}>
+        <button type="button" class="sd-btn" onclick={handleLoad}>
           <span class="sd-btn-icon">↻</span> LOAD
         </button>
       </div>

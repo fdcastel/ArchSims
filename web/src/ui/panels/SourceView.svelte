@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import Etch from '../primitives/Etch.svelte';
   import { handleArrowKeys } from './arrow-keys';
   import type { Machine } from './machine.svelte';
@@ -48,6 +48,8 @@
   let programEditor: ProgramEditor | null = $state(null);
   let editButton: HTMLButtonElement | null = $state(null);
   let newButton: HTMLButtonElement | null = $state(null);
+
+  onMount(() => editor?.restore());
 
   // The button that has the focus goes away when the editor opens or closes.
   async function open(start: () => void): Promise<void> {

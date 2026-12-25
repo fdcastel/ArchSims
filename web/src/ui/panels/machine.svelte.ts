@@ -10,6 +10,9 @@ import type { DisasmItem } from './types';
 const STEPS_PER_FRAME = 2000;
 const LONGEST_INSTRUCTION = 6;
 
+/** The id of the student's own program, next to the ids of the samples. */
+export const MY_PROGRAM = 'mine';
+
 interface Cpu {
   registers: { flags: { halted: boolean } };
   memory: Memory;
@@ -169,7 +172,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     const { bytes, addrToLine, labels } = spec.assemble!(sourceText);
     breakpoints.clear(); // The addresses may have changed.
     load(bytes, {
-      id: 'mine',
+      id: MY_PROGRAM,
       name: 'My program',
       description: '',
       machine: name,
@@ -181,7 +184,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
   }
 
   const editor = spec.assemble
-    ? createEditor({ source: () => program?.sourceText, open: loadSource, pause })
+    ? createEditor({ name, source: () => program?.sourceText, open: loadSource, pause })
     : null;
 
   /** Writes a byte the way a device would, such as the Cesar keyboard. */
