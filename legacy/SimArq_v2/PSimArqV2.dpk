@@ -1,0 +1,41 @@
+package PSimArqV2;
+
+{$R *.RES}
+{$R 'Displays.dcr'}
+{$R '..\SimArq_v1\Led.dcr'}
+{$R '..\SimArq_v1\Bits.dcr'}
+{$R '..\SimArq_v1\ShadowLabel.dcr'}
+{$ALIGN ON}
+{$ASSERTIONS ON}
+{$BOOLEVAL OFF}
+{$DEBUGINFO ON}
+{$EXTENDEDSYNTAX ON}
+{$IMPORTEDDATA ON}
+{$IOCHECKS ON}
+{$LOCALSYMBOLS ON}
+{$LONGSTRINGS ON}
+{$OPENSTRINGS ON}
+{$OPTIMIZATION ON}
+{$OVERFLOWCHECKS OFF}
+{$RANGECHECKS OFF}
+{$REFERENCEINFO ON}
+{$SAFEDIVIDE OFF}
+{$STACKFRAMES OFF}
+{$TYPEDADDRESS OFF}
+{$VARSTRINGCHECKS ON}
+{$WRITEABLECONST ON}
+{$MINENUMSIZE 1}
+{$IMAGEBASE $00400000}
+{$DESCRIPTION 'Simuladores Arquitetura v2.0'}
+{$IMPLICITBUILD OFF}
+
+requires
+  vcl40;
+
+contains
+  Displays in 'Displays.pas',
+  Led in '..\SimArq_v1\Led.pas',
+  Bits in '..\SimArq_v1\Bits.pas',
+  ShadowLabel in '..\SimArq_v1\ShadowLabel.pas';
+
+end.

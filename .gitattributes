@@ -1,2 +1,6 @@
 # Same line endings on every platform, so Prettier and CI agree with a Windows checkout.
 * text=auto eol=lf
+
+# The original Delphi sources are kept byte for byte (Windows-1252, CRLF).
+legacy/** -text
+legacy/README.md text eol=lf
