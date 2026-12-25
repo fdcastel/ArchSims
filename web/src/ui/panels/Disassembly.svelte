@@ -2,6 +2,7 @@
   import Etch from '../primitives/Etch.svelte';
   import { handleArrowKeys } from './arrow-keys';
   import { fmtHex2, fmtHex4 } from './format';
+  import { explainJump } from './jump-conditions';
   import type { DisasmItem } from './types';
 
   interface Props {
@@ -30,6 +31,11 @@
   const tabStop = $derived(
     items.some((item) => item.addr === lastFocused) ? lastFocused : items[0]?.addr,
   );
+  // The whole text, which may be cut in the row, and when a jump jumps.
+  const tooltip = ({ label, text }: DisasmItem): string => {
+    const explanation = explainJump(text);
+    return (label ? `:${label} ` : '') + text + (explanation && ` · ${explanation}`);
+  };
   const fmtAddr = $derived<(a: number) => string>(addrDigits === 4 ? fmtHex4 : fmtHex2);
 </script>
 
@@ -48,7 +54,7 @@
         role="button"
         aria-pressed={isBP}
         tabindex={item.addr === tabStop ? 0 : -1}
-        title={item.label ? `:${item.label} ${item.text}` : item.text}
+        title={tooltip(item)}
       >
         <span class="disasm-gutter">
           {#if isBP}

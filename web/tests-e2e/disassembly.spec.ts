@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openMachine } from './helpers';
 
 // Disassembly panel wiring: PC caret tracks the program counter,
 // clicking rows invokes the breakpoint toggle, Enter/Space activate rows
@@ -139,4 +140,11 @@ test.describe('Disassembly panel', () => {
       ).toBe(1);
     });
   }
+});
+
+test('the tooltip of a conditional jump tells when it jumps', async ({ page }) => {
+  await openMachine(page, 'ramses');
+  const row = (text: string) => page.locator('.disasm-row', { hasText: text });
+  await expect(row('JZ 7')).toHaveAttribute('title', 'JZ  7 · jumps if Z = 1');
+  await expect(row('JMP 2')).toHaveAttribute('title', 'JMP 2');
 });
