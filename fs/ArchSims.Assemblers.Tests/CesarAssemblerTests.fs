@@ -28,7 +28,6 @@ type CesarAssemblerTests() =
         AssembleInstruction "BNE -10" |>== [byte Instruction.Bne; 246uy]
         AssembleInstruction "BNE 246" |>== [byte Instruction.Bne; 246uy]
 
-        AssembleInstruction "JMP R7" |>== [byte Instruction.Jmp; byte Register.R7] // Invalid!
         AssembleInstruction "JMP (R7)+" |>== [byte Instruction.Jmp; byte Register.R7 ||| byte AddressMode.RegPostInc]
         AssembleInstruction "JMP ((R7)+)" |>== [byte Instruction.Jmp; byte Register.R7 ||| byte AddressMode.RegPostIncIndirect]
 
@@ -40,7 +39,6 @@ type CesarAssemblerTests() =
         AssembleInstruction "SOB R1, 123" |>== [byte Instruction.Sob ||| byte Register.R1; 123uy]
         AssembleInstruction "SOB R2, -22" |>== [byte Instruction.Sob ||| byte Register.R2; 234uy]
 
-        AssembleInstruction "JSR R1, R7" |>== [byte Instruction.Jsr ||| byte Register.R1; byte Register.R7] // Invalid!
         AssembleInstruction "JSR R2, (R7)+" |>== [byte Instruction.Jsr ||| byte Register.R2; byte Register.R7 ||| byte AddressMode.RegPostInc]
         AssembleInstruction "JSR R3, ((R7)+)" |>== [byte Instruction.Jsr ||| byte Register.R3; byte Register.R7 ||| byte AddressMode.RegPostIncIndirect]
 
@@ -165,6 +163,13 @@ type CesarAssemblerTests() =
         Assert.That(test, 
             Throws.TypeOf<System.Exception>()
                 .With.Message.EqualTo("Label inacessível a partir de um branch: L1"));
+
+    [<Test>]
+    member this.``CesarAssembler: a jump to a register is an error``() =
+        for source in ["JMP R1"; "JSR R1, R2"] do
+            Assert.That((fun () -> AssembleInstruction source |> ignore),
+                Throws.TypeOf<System.Exception>()
+                    .With.Message.EqualTo("JMP e JSR não aceitam um registrador como destino"), source)
 
     [<Test>]
     member this.``CesarAssembler: SOB reaches a label from 127 bytes back to 128 ahead``() =

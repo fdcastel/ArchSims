@@ -353,6 +353,14 @@ function parseBranchOperand(s: Scanner): BranchOperand {
   return { literal: lit, label: null };
 }
 
+function parseJumpTarget(s: Scanner): Operand {
+  const target = parseOperand(s);
+  if (target.kind === 'reg' && target.mode === CesarAddressMode.Register) {
+    throw new Error(`Line ${s.line}: JMP and JSR cannot take a register as the target`);
+  }
+  return target;
+}
+
 function parseRegisterToken(s: Scanner): number {
   s.skipSpacesAndComments();
   const r = tryParseRegister(s);
@@ -537,7 +545,7 @@ function assembleInstructionFromScanner(s: Scanner, ident: string): InstructionR
   if (upper === 'JSR') {
     const r = parseRegisterToken(s);
     expectComma(s);
-    const op = parseOperand(s);
+    const op = parseJumpTarget(s);
     return encodeOneOperandLike(CesarInstruction.Jsr, op, r);
   }
 
@@ -552,7 +560,7 @@ function assembleInstructionFromScanner(s: Scanner, ident: string): InstructionR
   }
 
   if (upper === 'JMP') {
-    const op = parseOperand(s);
+    const op = parseJumpTarget(s);
     return encodeOneOperandLike(CesarInstruction.Jmp, op);
   }
 

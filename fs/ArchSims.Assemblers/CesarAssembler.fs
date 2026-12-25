@@ -192,6 +192,10 @@ module CesarAssembler =
         | InstructionType.BranchOnly (i, o) -> 
             [byte i; decodeBranchOperand o false]
 
+        | InstructionType.JumpOnly (_, RegisterMode (_, AddressMode.Register))
+        | InstructionType.RegisterAndJump (_, _, RegisterMode (_, AddressMode.Register)) ->
+            failwith "JMP e JSR não aceitam um registrador como destino"
+
         | InstructionType.JumpOnly (i, o) -> 
             let r, m, a = decodeOperand o 2uy
             let result = EncodeInstructionOneOperand i m r

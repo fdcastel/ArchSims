@@ -132,7 +132,7 @@ Condition decoding (see [Cesar.fs:333-359](../fs/ArchSims.Core/Cesar.fs#L333-L35
 
 ### 3.3 `JMP`
 
-`JMP` takes a one-operand target but forbids pure-register mode (`mode = 0`) — jumping "into" a register has no meaning. The implementation silently does nothing in that case ([Cesar.fs:361-364](../fs/ArchSims.Core/Cesar.fs#L361-L364)); the disassembler prints `JMP ?`.
+`JMP` takes a one-operand target but forbids pure-register mode (`mode = 0`) — jumping "into" a register has no meaning. The assembler refuses it, and so does the original. As raw bytes it does nothing, and the disassembler prints `JMP ?`. The same goes for `JSR`.
 
 ### 3.4 `SOB` (Subtract One and Branch if non-zero)
 

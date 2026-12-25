@@ -35,7 +35,6 @@ describe('cesar assembler parity', () => {
     expect(assembleInstruction('BNE -10')).toEqual([CesarInstruction.Bne, 246]);
     expect(assembleInstruction('BNE 246')).toEqual([CesarInstruction.Bne, 246]);
 
-    expect(assembleInstruction('JMP R7')).toEqual([CesarInstruction.Jmp, CesarRegister.R7]);
     expect(assembleInstruction('JMP (R7)+')).toEqual([
       CesarInstruction.Jmp,
       CesarRegister.R7 | CesarAddressMode.RegPostInc,
@@ -79,10 +78,6 @@ describe('cesar assembler parity', () => {
       234,
     ]);
 
-    expect(assembleInstruction('JSR R1, R7')).toEqual([
-      CesarInstruction.Jsr | CesarRegister.R1,
-      CesarRegister.R7,
-    ]);
     expect(assembleInstruction('JSR R2, (R7)+')).toEqual([
       CesarInstruction.Jsr | CesarRegister.R2,
       CesarRegister.R7 | CesarAddressMode.RegPostInc,
@@ -301,6 +296,14 @@ describe('cesar assembler parity', () => {
     expect(assembleInstruction('CLR -0x10(R1)')).toEqual(assembleInstruction('CLR -16(R1)'));
     const { bytes } = assembleProgram('@0x10 0xFF 0b101 0o17 0xffda');
     expect([...bytes.slice(0x10, 0x15)]).toEqual([0xff, 5, 15, 0xff, 0xda]);
+  });
+
+  it('a jump to a register is an error', () => {
+    for (const source of ['JMP R1', 'JSR R1, R2']) {
+      expect(() => assembleInstruction(source), source).toThrowError(
+        'Line 1: JMP and JSR cannot take a register as the target',
+      );
+    }
   });
 
   it('SOB reaches a label from 127 bytes back to 128 ahead', () => {
