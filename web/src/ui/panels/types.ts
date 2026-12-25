@@ -17,6 +17,17 @@ export interface BitGroup {
   color: BitGroupColor;
 }
 
+/** An arrow between two cells of the memory grid. */
+export interface MemoryArrow {
+  from: number;
+  to: number;
+  label: string;
+  /** The accent colour when missing. */
+  color?: string;
+  /** Bends to the other side, to stay apart from an arrow with the same ends. */
+  otherSide?: boolean;
+}
+
 export interface OperandRow {
   key: string;
   value: string;

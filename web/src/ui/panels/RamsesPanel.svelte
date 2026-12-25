@@ -17,7 +17,7 @@
   import SourceView from './SourceView.svelte';
   import { fmtBin8, fmtHex2 } from './format';
   import { createMachine } from './machine.svelte';
-  import type { BitGroup, FlagSpec, OperandRow } from './types';
+  import type { BitGroup, FlagSpec, MemoryArrow, OperandRow } from './types';
 
   const machine = createMachine({
     name: 'ramses',
@@ -89,6 +89,17 @@
     },
   ]);
 
+  const arrows = $derived.by<MemoryArrow[]>(() => {
+    if (!instruction || effectiveAddress === null) return [];
+    const { address } = instruction;
+    const result = [{ from: (address + 1) & 0xff, to: effectiveAddress, label: modeName }];
+    if (operation !== RamsesInstruction.Jsr) return result;
+    // There is no stack: the address of the next instruction goes into the routine.
+    const label = `RETURN ${fmtHex2(address + 2)}`;
+    const from = (address + 2) & 0xff;
+    return [...result, { from, to: effectiveAddress, label, color: '#ef4444', otherSide: true }];
+  });
+
   const operands = $derived.by<OperandRow[]>(() => {
     const rows = [{ key: 'OPCODE', value: fmtHex2(opCode), hint: fmtBin8(opCode) }];
     if (instruction && effectiveAddress !== null) {
@@ -121,7 +132,7 @@
   {operands}
   operandRows={3}
   {effectiveAddress}
-  addressMode={modeName}
+  {arrows}
   disassembly={machine.disassembly(0, 256)}
 >
   {#snippet registers()}
@@ -140,8 +151,8 @@
   {#snippet belowMemory()}
     {#if operation === RamsesInstruction.Jsr}
       <div class="note">
-        <span class="note-key">JSR</span>
-        Return byte is written <b>into</b> the called routine (no stack) — see the WRITE-highlighted cell.
+        <span class="note-key">JSR</span> There is no stack: the return address goes <b>into</b> the called
+        routine (red arrow).
       </div>
     {/if}
   {/snippet}

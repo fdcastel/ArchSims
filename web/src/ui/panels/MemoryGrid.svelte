@@ -536,6 +536,7 @@
     }
     .mem-head {
       flex-wrap: wrap;
+      margin-bottom: 20px; /* the labels of the arrows go here */
     }
     .mem-grid {
       padding: 4px;

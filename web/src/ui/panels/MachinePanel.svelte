@@ -1,15 +1,15 @@
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte';
   import Chassis from '../chassis/Chassis.svelte';
-  import AddressingModeArrow from './AddressingModeArrow.svelte';
   import Controls from './Controls.svelte';
   import CopyLink from './CopyLink.svelte';
   import Disassembly from './Disassembly.svelte';
   import FlagBank from './FlagBank.svelte';
   import IRDecoder from './IRDecoder.svelte';
+  import MemoryArrows from './MemoryArrows.svelte';
   import MemoryGrid from './MemoryGrid.svelte';
   import type { Machine } from './machine.svelte';
-  import type { BitGroup, DisasmItem, FlagSpec, OperandRow } from './types';
+  import type { BitGroup, DisasmItem, FlagSpec, MemoryArrow, OperandRow } from './types';
 
   // The layout the four machines share. Each machine's own panel supplies its
   // registers and instruction decoding, and fills the slots it needs.
@@ -29,8 +29,8 @@
     /** Most operand rows this machine can show, so the controls never move. */
     operandRows: number;
     effectiveAddress: number | null;
-    /** Name of the addressing mode; draws an arrow from operand to effective address. */
-    addressMode?: string;
+    /** Arrows that the last instruction draws in memory, such as from an operand to its address. */
+    arrows?: MemoryArrow[];
     disassembly: DisasmItem[];
     disassemblyTitle?: string;
     pageStart?: number;
@@ -56,7 +56,7 @@
     operands,
     operandRows,
     effectiveAddress,
-    addressMode = '',
+    arrows = [],
     disassembly,
     disassemblyTitle,
     pageStart = 0,
@@ -149,14 +149,8 @@
             </div>
           {/if}
         </MemoryGrid>
-        {#if $tweaks.showAnnotations && addressMode && instruction}
-          <AddressingModeArrow
-            container={memoryElement}
-            from={instruction.address + 1}
-            to={effectiveAddress}
-            label={addressMode}
-            {pageStart}
-          />
+        {#if $tweaks.showAnnotations && arrows.length > 0}
+          <MemoryArrows container={memoryElement} {arrows} {pageStart} />
         {/if}
       </div>
       {@render belowMemory?.()}

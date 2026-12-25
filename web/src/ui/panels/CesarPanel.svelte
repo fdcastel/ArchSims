@@ -20,8 +20,9 @@
   import StackPanel from './StackPanel.svelte';
   import { fmtBin8, fmtHex2, fmtHex4 } from './format';
   import { createMachine } from './machine.svelte';
+  import { operandOrigins } from './operand-origins';
   import { sobLoopRegisters } from './sob-loops';
-  import type { BitGroup, FlagSpec, OperandRow } from './types';
+  import type { BitGroup, FlagSpec, MemoryArrow, OperandRow } from './types';
 
   const machine = createMachine({
     name: 'cesar',
@@ -170,6 +171,23 @@
     return groupsArr;
   });
 
+  // From the instruction to the address of each operand, in the colours of the IR.
+  const arrows = $derived.by<MemoryArrow[]>(() => {
+    if (!view.instruction) return [];
+    const origins = operandOrigins(view.instruction.address, firstOp, secondOp);
+    const result: MemoryArrow[] = [];
+    if (ir.sourceOperand.kind === 'addr') {
+      const to = ir.sourceOperand.address;
+      const label = modeName(sourceMode);
+      result.push({ from: origins.source, to, label, color: '#4ec2b4', otherSide: true });
+    }
+    if (targetAddress !== null) {
+      const label = modeName(targetMode);
+      result.push({ from: origins.target, to: targetAddress, label, color: '#d6864e' });
+    }
+    return result;
+  });
+
   const operands = $derived.by<OperandRow[]>(() => {
     const rows: OperandRow[] = [{ key: 'OPCODE', value: fmtHex2(firstOp), hint: fmtBin8(firstOp) }];
     if (irSize >= 2) {
@@ -247,7 +265,7 @@
   {operands}
   operandRows={4}
   effectiveAddress={targetAddress}
-  addressMode={targetAddress !== null && irSize >= 2 ? modeName(targetMode) : ''}
+  {arrows}
   disassembly={machine.disassembly(windowStart, windowStart + 96)}
   pageStart={page * 256}
   memoryTitle={`MEMORY · ${fmtHex2(page)}xx`}
