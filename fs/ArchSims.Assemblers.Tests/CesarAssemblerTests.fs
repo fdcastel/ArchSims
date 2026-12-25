@@ -100,7 +100,7 @@ type CesarAssemblerTests() =
             SOB R1, :L1
             JMP :L1
             BR :L3           ; Test branch/jump forward
-            SOB R3, :L3
+            SOB R3, :L1
             JMP :L3
             NOP
             NOP
@@ -125,7 +125,7 @@ type CesarAssemblerTests() =
                                 81uy;7uy;                      // SOB R1, :L1     (7)
                                 64uy;47uy;0uy;20uy;            // JMP :L1
                                 48uy;8uy;                      // BR :L3          (8)
-                                83uy;250uy;                    // SOB R3, :L3     (-6)
+                                83uy;15uy;                     // SOB R3, :L1     (15)
                                 64uy;47uy;0uy;41uy;            // JMP :L3         (:L3 = 41)
                                 0uy;                           // NOP
                                 0uy;                           // NOP
@@ -163,5 +163,23 @@ type CesarAssemblerTests() =
                 HLT
             """
         Assert.That(test, 
+            Throws.TypeOf<System.Exception>()
+                .With.Message.EqualTo("Label inacessível a partir de um branch: L1"));
+
+    [<Test>]
+    member this.``CesarAssembler: SOB reaches a label up to 255 bytes back``() =
+        AssembleProgram this.Cpu ":L1 @253 SOB R1, :L1"
+        this.Cpu.Memory.Data.[254] |>== 255uy
+        this.Cpu.Registers.R.[1] <- 2us
+        this.Cpu.Registers.R.[7] <- 253us
+        Step this.Cpu
+        this.AssertCesarState [R1 1us; ProgramCounter 0us]
+        Assert.That((fun () -> AssembleProgram this.Cpu ":L1 @254 SOB R1, :L1"),
+            Throws.TypeOf<System.Exception>()
+                .With.Message.EqualTo("Label inacessível a partir de um branch: L1"));
+
+    [<Test>]
+    member this.``CesarAssembler: SOB to a label ahead is an error``() =
+        Assert.That((fun () -> AssembleProgram this.Cpu "SOB R1, :L1 NOP :L1"),
             Throws.TypeOf<System.Exception>()
                 .With.Message.EqualTo("Label inacessível a partir de um branch: L1"));

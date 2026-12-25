@@ -244,14 +244,19 @@ module CesarAssembler =
         let labels = new Dictionary<string, uint16>()
         let deferredLabels = new Dictionary<string, List<DeferredAddress>>()
 
+        let branchOffset label branchAddress target isSob =
+            let distance = target - (branchAddress + 2)
+            // SOB subtracts an unsigned byte, so it only branches backwards.
+            let offset, lowest, highest = if isSob then -distance, 0, 255 else distance, -128, 127
+            if offset < lowest || offset > highest then
+                failwithf "Label inacessível a partir de um branch: %s" label
+            offset
+
         let getLabelAddress label offset isSob =
             match labels.TryGetValue(label) with
             | true, labelValue -> 
                 if offset = 1uy then                    // Offset = 1: Branch instruction.
-                    let delta = (int labelValue - (address + 2)) * (if isSob then -1 else 1)
-                    if delta < -128 || delta > 127 then
-                        failwithf "Label inacessível a partir de um branch: %s" label
-                    uint16 delta
+                    uint16 (branchOffset label address (int labelValue) isSob)
                 else
                     labelValue
             | _ ->
@@ -275,10 +280,7 @@ module CesarAssembler =
                     // (*) ...and fix it now, when we have the value
                     for (a, o, is) in deferredValues do
                         if o = 1uy then                    // Offset = 1: Branch instruction.
-                            let delta = (int value - (int a + 2)) * (if is then -1 else 1)
-                            if delta < -128 || delta > 127 then
-                                failwithf "Label inacessível a partir de um branch: %s" label
-                            cpu.Memory.Data.[int a + int o] <- byte delta
+                            cpu.Memory.Data.[int a + int o] <- byte (branchOffset label (int a) (int value) is)
                         else
                             cpu.Memory.Data.[int a + int o] <- byte (value >>> 8)
                             cpu.Memory.Data.[int a + int o + 1] <- byte value
