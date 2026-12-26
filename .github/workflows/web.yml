@@ -8,6 +8,7 @@ on:
   pull_request:
     paths:
       - 'web/**'
+      - 'doc/**'
       - 'oracle/vectors/**'
       - 'fs/ArchSims.Emulators.Tests/RamsesEmulator.Cesar.txt'
       - '.github/workflows/web.yml'
@@ -15,6 +16,7 @@ on:
     branches: [master, web]
     paths:
       - 'web/**'
+      - 'doc/**'
       - 'oracle/vectors/**'
       - 'fs/ArchSims.Emulators.Tests/RamsesEmulator.Cesar.txt'
       - '.github/workflows/web.yml'
