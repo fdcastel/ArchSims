@@ -12,7 +12,7 @@ Highlights:
 - Flags `N`, `Z`, `V`, `C` plus a `Halted` bit.
 - Memory-mapped I/O: the top 38 bytes of memory (0xFFDA..0xFFFF) are accessed at **byte** granularity; the keyboard is mapped at 0xFFDA..0xFFDB, the display starts at 0xFFDC.
 
-Source of truth: [fs/ArchSims.Core/Cesar.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Cesar.fs), [fs/ArchSims.Core/Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs), [fs/ArchSims.Assemblers/CesarAssembler.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Assemblers/CesarAssembler.fs).
+Source of truth: [fs/ArchSims.Core/Cesar.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Cesar.fs), [fs/ArchSims.Core/Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs), [fs/ArchSims.Assemblers/CesarAssembler.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Assemblers/CesarAssembler.fs). The web version runs their TypeScript ports, [web/src/core/cesar.ts](https://github.com/fdcastel/ArchSims/blob/master/web/src/core/cesar.ts) and [web/src/assemblers/cesar.ts](https://github.com/fdcastel/ArchSims/blob/master/web/src/assemblers/cesar.ts).
 
 ## 2. Programmer's Model
 
@@ -290,7 +290,7 @@ All arithmetic goes through `aluAdd a b carryIn`:
 
 ## 6. Assembly Language
 
-Parser: [CesarAssembler.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Assemblers/CesarAssembler.fs). Same general shape as the Ramses assembler.
+Parser: [CesarAssembler.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Assemblers/CesarAssembler.fs). Same general shape as the Ramses assembler. The editor of the web version uses the TypeScript port, which gives the same bytes.
 
 ### 6.1 Directives
 
@@ -363,21 +363,27 @@ Save mode writes a `.mem` file of the original simulator: `0x03 'C' '1' '6'`, th
 
 ## 8. UI Design Suggestions
 
-1. **Register view.** Eight 16-bit registers fit in a single column. Label `R6` as "SP" and `R7` as "PC" (or display both names). Show each value in hex and decimal. Highlight the one that just changed; highlight `R6` and `R7` whenever `JSR`/`RTS`/branch/jump fires.
-2. **Flag lamps plus shortcuts.** Four flags (N, Z, V, C) and `Halted`. Consider adding two one-click buttons next to them that assemble `CCC NZVC` / `SCC NZVC` and step — a didactic way to show `CCC`/`SCC` in isolation.
+Each item ends with what the web version does.
+
+1. **Register view.** Eight 16-bit registers fit in a single column. Label `R6` as "SP" and `R7` as "PC" (or display both names). Show each value in hex and decimal. Highlight the one that just changed; highlight `R6` and `R7` whenever `JSR`/`RTS`/branch/jump fires. *Web: eight tiles, each in hex, decimal and signed decimal; `R6` and `R7` also say SP and PC. A tile is lit when the last instruction used its register; `R7` is always lit.*
+2. **Flag lamps plus shortcuts.** Four flags (N, Z, V, C) and `Halted`. Consider adding two one-click buttons next to them that assemble `CCC NZVC` / `SCC NZVC` and step — a didactic way to show `CCC`/`SCC` in isolation. *Web: the lamps, yes; the buttons, no.*
 3. **Memory view — three zones.** The 64 KiB address space benefits from a zoomable hex dump where:
     - program area (default focus) is shown as disassembled instructions alongside bytes,
     - the stack (memory around `R6`) is shown as a separate "stack" panel sliding upward from 0xFFD9,
     - the 36-byte display area (0xFFDC..0xFFFF) is a dedicated strip rendered as ASCII. The keyboard area (0xFFDA..0xFFDB) gets an input box that sends one key.
-4. **Display as a first-class widget.** Programs "print" by writing bytes to 0xFFDC and up with `MOV`. A text-mode display showing those 36 bytes live, updating on every memory write in that range, is the single most motivating UI element — it is the difference between "calculator simulator" and "computer".
-5. **Disassembly gutter.** `DisassembleInstruction` returns `(text, size)` pairs. Render the program area as a three-column view: address, raw bytes, disassembly. Highlight the instruction currently in the IR (capture `R7` before the step; `R7` minus the IR size is wrong after a taken branch or jump).
-6. **Addressing-mode explainer.** Eight modes are the main conceptual hurdle. On hover over an operand, animate the effective-address derivation: show `(R3)+` decomposing into "read R3", "fetch MEM[R3]", "R3 ← R3 + 2". The `Operand` union (`NoOp` / `Reg` / `Addr`) already carries the answer — just display it.
-7. **Two-operand arrows.** For `MOV src, dst` and friends, draw a ghost arrow from source operand's resolved location to target. `CMP` is a useful special case: arrow stops at the ALU and nothing flows to the target — makes "CMP doesn't write" obvious.
-8. **Stack visualization.** Trigger only when `R6` is first written (or non-zero). Render the stack as an upward-growing column of words starting at `R6`. Distinct arrows for `JSR` (decrement + push) vs `RTS` (pop + increment) are clearer than a generic animation.
-9. **`SOB` loop counter.** A short visualization — decrement the target register on each `SOB` execution, show how many iterations remain. Cesar programs use this constantly. The web version shows it on the tile of the register, while the next instruction is inside the loop.
-10. **Branch range hints.** When the user types an assembly line like `BNE :Label`, the assembler may fail with `label out of reach of the branch`. A UI could preview the computed displacement in real time and color the mnemonic red when the target is out of the −128..+127 window.
-11. **Self-modifying code.** `BitShift.Cesar` relies on self-modifying bytes. A "last write" overlay on the program area is invaluable when the UI is stepped slowly — the user watches a new `ROR` operand byte get written and then re-executed.
-12. **Memory access granularity indicator.** Word vs byte access is invisible in the code but important above 0xFFD9. Marking the transition line in the memory view (e.g., a different background color for 0xFFDA..0xFFFF) prevents confusion when a `MOV` writes a single byte instead of the expected word.
-13. **Step-through fidelity.** Fetch has side effects (register increments, PC advance, operand pre-evaluation). If the UI offers a "sub-step" view, the natural stages are: (a) read opcode byte(s), (b) decode source operand, (c) decode target operand, (d) execute, (e) update flags. Each maps directly to lines in `Fetch`/`Execute`.
-14. **Breakpoints.** `DebuggerSetBreakpoint address` works on the fetched `R7` value, so UI "click a disassembly line to break" maps cleanly. Keep the same API as Ramses for visual and code consistency.
-15. **Speed.** Because Cesar can run larger programs, a logarithmic speed slider (1, 10, 100, 1000, 10000 ops/s, unlimited) works better than linear. At "unlimited" the CLI's 1000-step ceiling becomes a bottleneck — consider tuning `DebuggerRun` or exposing the step limit.
+
+    *Web: the memory grid shows one page of 256 bytes. It follows the PC, and the PAGE buttons choose another page. The DISASSEMBLY list shows 96 bytes around the PC. STACK, DISPLAY and KEYBOARD are panels of their own.*
+4. **Display as a first-class widget.** Programs "print" by writing bytes to 0xFFDC and up with `MOV`. A text-mode display showing those 36 bytes live, updating on every memory write in that range, is the single most motivating UI element — it is the difference between "calculator simulator" and "computer". *Web: yes.*
+5. **Disassembly gutter.** `DisassembleInstruction` returns `(text, size)` pairs. Render the program area as a three-column view: address, raw bytes, disassembly. Highlight the instruction currently in the IR (capture `R7` before the step; `R7` minus the IR size is wrong after a taken branch or jump). *Web: yes.*
+6. **Addressing-mode explainer.** Eight modes are the main conceptual hurdle. On hover over an operand, animate the effective-address derivation: show `(R3)+` decomposing into "read R3", "fetch MEM[R3]", "R3 ← R3 + 2". The `Operand` union (`NoOp` / `Reg` / `Addr`) already carries the answer — just display it. *Web: no animation. The IR panel gives the mode of each operand, and its register or effective address.*
+7. **Two-operand arrows.** For `MOV src, dst` and friends, draw a ghost arrow from source operand's resolved location to target. `CMP` is a useful special case: arrow stops at the ALU and nothing flows to the target — makes "CMP doesn't write" obvious. *Web: other arrows: from the instruction to the address of each operand, in the colour of the operand. Annotations must be on.*
+8. **Stack visualization.** Trigger only when `R6` is first written (or non-zero). Render the stack as an upward-growing column of words starting at `R6`. Distinct arrows for `JSR` (decrement + push) vs `RTS` (pop + increment) are clearer than a generic animation. *Web: the STACK panel shows eight words from `R6` up, once the program has used the stack. No arrows.*
+9. **`SOB` loop counter.** A short visualization — decrement the target register on each `SOB` execution, show how many iterations remain. Cesar programs use this constantly. *Web: yes, on the tile of the register, while the next instruction is inside the loop.*
+10. **Branch range hints.** When the user types an assembly line like `BNE :Label`, the assembler may fail with `label out of reach of the branch`. A UI could preview the computed displacement in real time and color the mnemonic red when the target is out of the −128..+127 window. *Web: no preview. The editor shows the error and marks its line when you press ASSEMBLE.*
+11. **Self-modifying code.** `BitShift.Cesar` relies on self-modifying bytes. A "last write" overlay on the program area is invaluable when the UI is stepped slowly — the user watches a new `ROR` operand byte get written and then re-executed. *Web: yes, the WRITE colour.*
+12. **Memory access granularity indicator.** Word vs byte access is invisible in the code but important above 0xFFD9. Marking the transition line in the memory view (e.g., a different background color for 0xFFDA..0xFFFF) prevents confusion when a `MOV` writes a single byte instead of the expected word. *Web: yes, the MMIO colour.*
+13. **Step-through fidelity.** Fetch has side effects (register increments, PC advance, operand pre-evaluation). If the UI offers a "sub-step" view, the natural stages are: (a) read opcode byte(s), (b) decode source operand, (c) decode target operand, (d) execute, (e) update flags. Each maps directly to lines in `Fetch`/`Execute`. *Web: no. STEP runs one whole instruction.*
+14. **Breakpoints.** `DebuggerSetBreakpoint address` works on the fetched `R7` value, so UI "click a disassembly line to break" maps cleanly. Keep the same API as Ramses for visual and code consistency. *Web: yes: click a line of the DISASSEMBLY list or of the SOURCE panel.*
+15. **Speed.** Because Cesar can run larger programs, a logarithmic speed slider (1, 10, 100, 1000, 10000 ops/s, unlimited) works better than linear. At "unlimited" the CLI's 1000-step ceiling becomes a bottleneck — consider tuning `DebuggerRun` or exposing the step limit. *Web: 1 Hz, 10 Hz, 100 Hz and MAX. RUN has no limit of steps.*
+
+The web version also has STEP BACK, which undoes the last instructions (up to 10,000), SHARE, which gives a link to your program, and sample programs in the SERVICE panel.
