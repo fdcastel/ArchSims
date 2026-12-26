@@ -80,7 +80,7 @@ pwsh Samples/Demo-Cesar-Debug.ps1
 
 ### Prerequisites
 
-  - [Node.js 22.23+](https://nodejs.org/)
+  - [Node.js 26](https://nodejs.org/)
   - [pnpm 12](https://pnpm.io/installation)
 
 ### Install, test, develop
