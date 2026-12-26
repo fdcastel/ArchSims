@@ -136,7 +136,7 @@ The `Halted` flag follows the Neander convention: set at end of `HLT` execution,
 ## 5. Programming Notes
 
 - **Two-byte addition.** With `SUB`, `ADD`, and `C`, Ahmes programs can do 16-bit unsigned arithmetic: add the low bytes, propagate `C` into the high-byte add by branching on `JC`. This is the first UFRGS simulator where multi-precision arithmetic is feasible.
-- **Signed comparison.** `SUB` followed by `JN` compares for "less than (signed, no overflow)". With `V` also considered, students can build the equivalents of `JLT`/`JGE` seen later in Cesar.
+- **Signed comparison.** `SUB` followed by `JN` compares for "less than (signed, no overflow)". With `V` also considered, students can build the equivalents of the `BLT`/`BGE` seen later in Cesar.
 - **Shift = multiply/divide by two.** `SHL` once is `×2` (with `C` catching overflow); `SHR` once is unsigned `÷2`. `ROR`/`ROL` through `C` are what you use when chaining shifts across multiple bytes.
 - **No `SAR` (arithmetic shift right).** To divide a signed number by two with sign preservation, the programmer must first copy bit 7 and reapply it by hand — a nice exercise that motivates Cesar's `ASR`.
 
