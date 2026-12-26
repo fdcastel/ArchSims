@@ -36,11 +36,11 @@ A two-byte structure holding:
 - `OpCode` — the instruction byte just fetched (with register and addressing-mode fields already embedded),
 - `OperandAddress` — the effective 8-bit address computed during fetch (0 for no-operand instructions).
 
-The IR is programmer-visible in the CLI output and should be visible in the UI — it is the best single explanation of "what is about to execute".
+The IR is programmer-visible in the CLI output and should be visible in the UI — it is the best single explanation of "what just executed": after a step, it holds the instruction that ran.
 
 ### 2.3 Flags
 
-| Flag       | Set by                                                              | Cleared on reset |
+| Flag       | Set by                                                              | After reset      |
 | ---------- | ------------------------------------------------------------------- | ---------------- |
 | `Negative` | result bit 7 = 1 (i.e. result > 0x7F)                               | false            |
 | `Zero`     | result = 0                                                          | **true**         |
@@ -57,7 +57,7 @@ Note: `Zero` is `true` in the initial state because the accumulator-like value 0
 - No memory-mapped I/O and no stack; subroutines use a self-linking convention (see `JSR`).
 - `PC` wraps naturally at 0xFF → 0x00.
 
-The core instruments reads and writes via `MemoryReadByte`/`MemoryWriteByte`, keeping `ReadCount`/`WriteCount` counters that the CLI never prints but that a UI can display as a "memory accesses this step" indicator.
+The core instruments reads and writes via `MemoryReadByte`/`MemoryWriteByte`, keeping `ReadCount`/`WriteCount`, the totals since the last reset. The CLI never prints them; the web version shows them as READS and WRITES.
 
 ## 3. Instruction Encoding
 
@@ -112,12 +112,12 @@ Instructions that take no register (`NOP`, `JMP`, `Jxx`, `JSR`, `HLT`) simply ig
 
 Four modes, encoded in the two low bits of the OpCode:
 
-| Mode        | Bits | Assembly suffix | Effective address                            | Extra memory reads |
-| ----------- | ---- | --------------- | -------------------------------------------- | ------------------ |
-| Direct      | `00` | `N`             | `N`                                          | 0 (fetch only)     |
-| Indirect    | `01` | `N,I`           | `MEM[N]`                                     | +1                 |
-| Immediate   | `02` | `#N`            | `N` itself (the operand byte)                | 0                  |
-| Indexed     | `03` | `N,X`           | `(N + RX) mod 256`                           | 0                  |
+| Mode        | Bits | Assembly suffix | Effective address                            | Memory reads of `LDR` |
+| ----------- | ---- | --------------- | -------------------------------------------- | --------------------- |
+| Direct      | `00` | `N`             | `N`                                          | 3                     |
+| Indirect    | `01` | `N,I`           | `MEM[N]`                                     | 4                     |
+| Immediate   | `10` | `#N`            | the address of the operand byte, which holds `N` | 2                 |
+| Indexed     | `11` | `N,X`           | `(N + RX) mod 256`                           | 3                     |
 
 Important subtleties, visible in `Fetch` ([Ramses.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ramses.fs)):
 
@@ -142,7 +142,7 @@ Important subtleties, visible in `Fetch` ([Ramses.fs](https://github.com/fdcaste
 2. Perform the operation, update the target register/memory and the flags as per the instruction table.
 3. Set `Halted` iff the instruction was `HLT`.
 
-The reference implementation never throws on "invalid" opcodes — any byte whose high-nibble is not a recognized instruction is treated as `NOP`/`HLT`. The CLI's `RunningForever` stop reason after 1000 instructions ([fs/ArchSims.Core/Debugger.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Debugger.fs)) guards against infinite loops.
+There are no invalid opcodes: each of the 16 values of the high nibble is an instruction. The CLI's `RunningForever` stop reason after 1000 instructions ([fs/ArchSims.Core/Debugger.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Debugger.fs)) guards against infinite loops.
 
 ## 6. Assembly Language
 
@@ -151,7 +151,8 @@ Parser: FParsec-based, defined in [RamsesAssembler.fs](https://github.com/fdcast
 ### 6.1 Lexical rules
 
 - Case-insensitive mnemonics and register names.
-- Labels start with `:` and follow with one letter then letters/digits: `:Start`, `:Loop1`.
+- Labels start with `:` and follow with one letter then letters/digits: `:Start`, `:Loop1`. They are case-sensitive: `:Loop` and `:loop` are two labels.
+- Numbers are decimal, or have a prefix: `0x1F` (hexadecimal), `0o17` (octal), `0b101` (binary). They go from 0 to 255; there are no negative numbers.
 - Comments start with `;` and run to end of line.
 - Whitespace and comments separate tokens freely.
 
@@ -169,9 +170,11 @@ Parser: FParsec-based, defined in [RamsesAssembler.fs](https://github.com/fdcast
 NOP | HLT
 NOT r | NEG r | SHR r                        r ∈ {A, B, X}
 JMP op | JN op | JZ op | JC op | JSR op
-STR r, op | LDR r, op | ADD r, op
-OR  r, op | AND r, op | SUB r, op
+STR r op | LDR r op | ADD r op
+OR  r op | AND r op | SUB r op
 ```
+
+There is no comma between the register and the operand: `LDR A, 10` is an error.
 
 Operand `op` is one of:
 
@@ -184,7 +187,7 @@ Operand `op` is one of:
 | `:Label` | Direct    | `JMP :Loop`   |
 | `:Label,I`, `:Label,X`, `#:Label` | as above, with the label's address as `N` |
 
-Forward label references are resolved in a single deferred pass. Duplicate or unresolved labels raise a Portuguese error message with the line (`Linha 4: Label duplicado: L1`, `Linha 2: Label indefinido: L1`). With several unresolved labels, the message is about the one used first.
+Forward label references are resolved in a single deferred pass. A duplicate or undefined label is an error, and the message gives the line (`Line 4: duplicate label: L1`, `Line 2: undefined label: L1`). With several unresolved labels, the message is about the one used first.
 
 ### 6.4 Example — `BitShift.Ramses.txt`
 
@@ -219,18 +222,18 @@ Loads 0x80 into each register in turn and shifts right until zero — a visually
 CLI entry point: [fs/ArchSims.CmdLine/Main.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.CmdLine/Main.fs) dispatches to [RamsesCmdLine.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.CmdLine/RamsesCmdLine.fs).
 
 ```
-ArchSims.CmdLine.exe BitShift.Ramses.txt -Cpu Ramses -Mode Interactive -Output Decimal -Speed 10
+dotnet run --project fs/ArchSims.CmdLine -- Samples/BitShift.Ramses.txt -Cpu Ramses -Mode Interactive -Output Decimal -Speed 10
 ```
 
-Output line format (decimal):
+Output line format (decimal), here after the first instruction, `LDR A #128`:
 
 ```
-Ra:  0 Rb:  0 Rx:  0 PC:  2 IR: [LDR A 128  ] -Z-
+Ra:128 Rb:  0 Rx:  0 PC:  2 IR: [LDR A #1    ] N--
 ```
 
 - Three flag slots in fixed order: `N Z C` (each either the letter or `-`).
-- `IR` column shows the disassembled current/last instruction.
-- Binary output prints each register as eight decimal 0/1 digits (one line per register), useful for teaching bit operations.
+- `IR` column shows the instruction that just ran, with its effective address in the place of the operand byte. So the line above says `#1`, the address of the byte that holds 128.
+- Binary output prints each register as eight 0/1 digits (`Ra:10000000`), useful for teaching bit operations.
 
 Save mode writes a `.mem` file of the original simulator: `0x03 'R' 'M' 'S'`, then each of the 256 bytes of memory followed by a zero (516 bytes in all). The original Ramses, and the web version, also load the `NDR` files of Neander.
 
@@ -238,7 +241,7 @@ Save mode writes a `.mem` file of the original simulator: `0x03 'R' 'M' 'S'`, th
 
 A few recommendations that follow directly from the architecture:
 
-1. **Fit on one screen.** 256 bytes fit comfortably in a 16×16 hex grid. Highlight the current `PC`, last read, last written (three distinct colors). The core already exposes `ReadCount`/`WriteCount` per step if you want a "changed cells" animation.
+1. **Fit on one screen.** 256 bytes fit comfortably in a 16×16 hex grid. Highlight the current `PC`, last read, last written (three distinct colors).
 2. **Register panel.** Show `RA`, `RB`, `RX`, `PC` as four small tiles. Render each value in three bases simultaneously (hex, decimal, binary) — the architecture is small enough that showing all three costs nothing.
 3. **Flag lamps.** Three flags plus `Halted`. Model them as LEDs. Remember `Z` starts lit.
 4. **Instruction register view.** The IR holds both the opcode byte and the effective address. Decode it visually: split the opcode byte into `IIII / RR / MM` fields, color each bit-group, and show the mnemonic + effective operand underneath. This single widget explains the encoding to a student in a way a table cannot.
