@@ -39,7 +39,7 @@
   }
 </script>
 
-<div class="kbd">
+<div class="kbd" data-view="keyboard">
   <div class="kbd-head">
     <Etch>KEYBOARD</Etch>
     <span class="kbd-target" role="status">

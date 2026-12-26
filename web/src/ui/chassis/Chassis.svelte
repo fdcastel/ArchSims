@@ -1,8 +1,9 @@
 <script lang="ts">
+  import '../../styles/phone.css';
   import type { Snippet } from 'svelte';
-  import type { Machine as MachineName } from '../../stores/tweaks';
   import type { Machine } from '../panels/machine.svelte';
   import ServiceDrawer from './ServiceDrawer.svelte';
+  import { MACHINE_ORDER } from '../../stores/tweaks';
   import Lamp from '../primitives/Lamp.svelte';
 
   interface Props {
@@ -18,8 +19,6 @@
   const { tweaks } = $derived(machine);
   const halted = $derived(machine.view.halted);
   let serviceOpen = $state(false);
-
-  const MACHINE_ORDER: MachineName[] = ['neander', 'ahmes', 'ramses', 'cesar'];
 </script>
 
 <div
@@ -55,6 +54,9 @@
         <Lamp on={halted} label="HLT" />
       </div>
       <div class="serial">{serial}</div>
+      <button type="button" class="head-service" onclick={() => (serviceOpen = true)}>
+        SERVICE
+      </button>
     </div>
   </header>
 
@@ -165,24 +167,13 @@
     border-radius: 4px;
   }
 
-  @media (max-width: 640px) {
-    .chassis-head-right {
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .serial {
-      font-size: 9px;
-      padding: 2px 6px;
-      letter-spacing: 0.14em;
-    }
-    .chassis-title {
-      font-size: 18px;
-      letter-spacing: 0.25em;
-    }
-  }
-
   .chassis-main {
     display: block;
+  }
+
+  /* A phone shows this one, and not the footer. */
+  .head-service {
+    display: none;
   }
 
   .chassis-foot {

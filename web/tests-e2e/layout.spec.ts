@@ -100,6 +100,7 @@ for (const machine of machines) {
   test(`${machine}: the memory grid fits its card on a phone`, async ({ page }) => {
     await resize(page, 375, 812);
     await openMachine(page, machine);
+    await button(page, /^MEMORY$/).click();
     for (const base of [/^HEX$/, /^DEC$/]) {
       await openDrawer(page);
       await button(page, base).click();

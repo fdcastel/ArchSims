@@ -5,8 +5,10 @@ import { button, openDrawer, openMachine, step } from './helpers';
 // The rules of WCAG 2.2 AA that a program can check, such as contrast and the
 // size of buttons, on the states a student sees and not only on the first one.
 
-async function check(page: Page, state: string): Promise<void> {
-  const { violations } = await new AxeBuilder({ page })
+async function check(page: Page, state: string, exclude: string[] = []): Promise<void> {
+  const builder = new AxeBuilder({ page });
+  for (const selector of exclude) builder.exclude(selector);
+  const { violations } = await builder
     // Rows like the ones before them, which take two thirds of the time.
     .exclude('.mrow:nth-child(n+6)')
     .exclude('.disasm-row:nth-child(n+20)')
@@ -56,6 +58,23 @@ for (const machine of ['neander', 'ahmes', 'ramses', 'cesar'] as const) {
       }
     });
   }
+}
+
+// Sixteen cells of the 24px that WCAG asks for are wider than a phone, so the grid
+// is left out. Its colours are the same on a wide screen, which is tested above.
+for (const machine of ['neander', 'ahmes', 'ramses', 'cesar'] as const) {
+  test(`${machine} on a phone follows WCAG AA`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 412, height: 743 });
+    await openMachine(page, machine);
+    for (let i = 0; i < 3; i++) await step(page).click();
+    for (const view of await page.locator('.view-switch button').all()) {
+      await view.click();
+      await check(page, await view.innerText(), ['.mem-grid']);
+    }
+    await openDrawer(page);
+    await check(page, 'with the drawer open', ['.mem-grid']);
+  });
 }
 
 test('the first page follows WCAG AA', async ({ page }) => {

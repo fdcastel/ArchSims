@@ -21,6 +21,8 @@ pnpm install
 
 ## Change how a panel looks
 
+The styles are in each component. The layout on a phone is the exception: all of it is in [src/styles/phone.css](src/styles/phone.css).
+
 CI compares the panels with the pictures in [tests-e2e/panels.spec.ts-snapshots](tests-e2e/panels.spec.ts-snapshots). When they differ, the `playwright-report` artifact of the run shows both versions and the difference.
 
 If the change is intended, push it to a branch, take new pictures there, look at each one, and commit them with the change:

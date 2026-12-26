@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { tick, type Snippet } from 'svelte';
+  import { tick } from 'svelte';
   import Etch from '../primitives/Etch.svelte';
   import { handleArrowKeys } from './arrow-keys';
+  import { keepInView } from './keep-in-view';
   import { formatByte, fmtHex, fmtHex1, fmtHex2, parseByte } from './format';
   import type { Base } from '../../stores/tweaks';
 
@@ -27,8 +28,6 @@
     mmioRange?: { lo: number; hi: number } | null;
     /** A message under the grid. */
     notice?: string;
-    /** More buttons under the grid. */
-    children?: Snippet;
   }
 
   let {
@@ -50,7 +49,6 @@
     addrDigits = 2,
     mmioRange = null,
     notice = '',
-    children,
   }: Props = $props();
 
   const bps = $derived(breakpoints ?? new Set<number>());
@@ -179,7 +177,7 @@
   }
 </script>
 
-<div class={['mem-wrap', { 'wide-addr': addrDigits === 4 }]}>
+<div class={['mem-wrap', { 'wide-addr': addrDigits === 4, 'in-decimal': base === 'dec' }]}>
   <div class="mem-head">
     <Etch>{title}</Etch>
     <div class="mem-legend">
@@ -202,7 +200,7 @@
       {/each}
     </div>
     {#each rows() as row (row[0])}
-      <div class="mrow">
+      <div class="mrow" {@attach row.includes(pc) && keepInView}>
         <div class="mrow-label">{rowLabel(row[0] ?? 0)}<span class="mrow-label-zero">0</span></div>
         {#each row as addr (addr)}
           <div
@@ -285,7 +283,6 @@
         <button type="submit" class="mem-tool">ENTER → {fmtHex(nextAddr, addrDigits)}</button>
       </form>
     {/if}
-    {@render children?.()}
   </div>
   <div id="mem-problem" role="alert">
     {#if problem || notice}<p class="mem-problem">{problem || notice}</p>{/if}
@@ -352,12 +349,7 @@
     letter-spacing: 0.16em;
     color: var(--silk-dim);
   }
-  .mem-tools :global(.mem-more) {
-    display: flex;
-    gap: 6px;
-    margin-left: auto;
-  }
-  .mem-tools :global(.mem-tool) {
+  .mem-tool {
     min-height: 24px;
     padding: 3px 8px;
     background: rgba(0, 0, 0, 0.3);
@@ -368,10 +360,10 @@
     letter-spacing: 0.12em;
     cursor: pointer;
   }
-  .mem-tools :global(.mem-tool:hover) {
+  .mem-tool:hover {
     color: var(--silk);
   }
-  .mem-tools .mem-tool.mem-tool-on {
+  .mem-tool.mem-tool-on {
     background: var(--accent);
     border-color: var(--accent);
     color: #0a0806;
@@ -522,40 +514,5 @@
   .lg-mmio {
     color: var(--accent);
     border-color: var(--accent);
-  }
-
-  /* Sixteen columns leave about 18px for a cell on a phone. */
-  @media (max-width: 640px) {
-    .mem-wrap {
-      --label-width: 16px;
-      --grid-gap: 1px;
-      padding: 6px;
-    }
-    .mem-wrap.wide-addr {
-      --label-width: 24px;
-    }
-    .mem-head {
-      flex-wrap: wrap;
-      margin-bottom: 20px; /* the labels of the arrows go here */
-    }
-    .mem-grid {
-      padding: 4px;
-    }
-    .mrow-label {
-      letter-spacing: 0;
-    }
-    .mcell {
-      font-size: 9px;
-    }
-    .mcell-val {
-      letter-spacing: 0;
-    }
-    .mem-edit {
-      margin-left: 0;
-    }
-    /* iOS zooms the page when a text box with smaller letters gets the focus. */
-    .mem-edit input {
-      font-size: 16px;
-    }
   }
 </style>

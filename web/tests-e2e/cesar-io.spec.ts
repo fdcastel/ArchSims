@@ -112,7 +112,7 @@ test('the stack appears when it is used, with the word that a JSR pushes', async
   await loadMemFile(page, 'C16', { ...program });
   await closeDrawer(page);
 
-  await expect(page.locator('.stack')).toHaveCount(0); // until the program uses R6
+  await expect(page.locator('.stack')).toBeHidden(); // until the program uses R6
   for (let i = 0; i < 3; i++) await step(page).click();
   const top = page.locator('.stack .stack-top');
   await expect(page.locator('.stack .stack-sp')).toHaveText('SP=01FE');

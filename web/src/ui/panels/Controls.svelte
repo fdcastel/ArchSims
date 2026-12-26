@@ -14,6 +14,9 @@
     { label: 'MAX', hz: 0 },
   ];
 
+  const speed = $derived(SPEEDS.findIndex((s) => s.hz === machine.speed));
+  const nextSpeed = (): void => machine.setSpeed(SPEEDS[(speed + 1) % SPEEDS.length]!.hz);
+
   const counters = $derived([
     { label: 'STEPS', value: view.steps },
     { label: 'READS', value: view.reads },
@@ -47,6 +50,9 @@
         disabled={view.halted}
       />
     {/if}
+    <div class="ctrl-next-speed">
+      <PanelButton label={SPEEDS[speed]!.label} sub="SPEED" onClick={nextSpeed} />
+    </div>
     <PanelButton label="RESET" sub="PC ← 00" variant="amber" onClick={machine.reset} />
   </div>
 
@@ -87,6 +93,10 @@
     grid-template-columns: repeat(4, 1fr);
     gap: 6px;
     margin-top: 6px;
+  }
+  /* A phone has room for one button, and not for the row of speeds. */
+  .ctrl-next-speed {
+    display: none;
   }
   .ctrl-speed {
     margin-top: 8px;

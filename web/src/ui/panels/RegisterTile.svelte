@@ -7,9 +7,11 @@
     width?: 8 | 16;
     active?: boolean;
     hint?: string;
+    /** What a phone shows in place of the hint. */
+    shortHint?: string;
   }
 
-  let { name, value, width = 8, active = false, hint = '' }: Props = $props();
+  let { name, value, width = 8, active = false, hint = '', shortHint = '' }: Props = $props();
 
   const mask = $derived(width === 16 ? 0xffff : 0xff);
   const masked = $derived(value & mask);
@@ -29,7 +31,7 @@
   <div class="reg-head">
     <span class="reg-name">{name}</span>
     {#if hint}
-      <span class="reg-hint">{hint}</span>
+      <span class="reg-hint" data-short={shortHint}>{hint}</span>
     {/if}
   </div>
   <div class="reg-value">
@@ -113,15 +115,5 @@
     font-size: 9px;
     letter-spacing: 0.12em;
     color: var(--silk-dim);
-  }
-
-  @media (max-width: 640px) {
-    .reg-tile {
-      padding: 8px 8px;
-    }
-    .reg-sub-row {
-      flex-direction: column;
-      gap: 4px;
-    }
   }
 </style>

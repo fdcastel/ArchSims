@@ -26,15 +26,18 @@
     }),
   );
 
-  const hidden = $derived(sp === 0 && !showEmpty);
+  const unused = $derived(sp === 0 && !showEmpty);
 </script>
 
-{#if !hidden}
-  <div class="stack">
-    <div class="stack-head">
-      <Etch>STACK · R6</Etch>
-      <span class="stack-sp">SP={sp.toString(16).toUpperCase().padStart(4, '0')}</span>
-    </div>
+<div class={['stack', { 'stack-unused': unused }]} data-view="stack">
+  <div class="stack-head">
+    <Etch>STACK · R6</Etch>
+    <span class="stack-sp">SP={sp.toString(16).toUpperCase().padStart(4, '0')}</span>
+  </div>
+  {#if unused}
+    <!-- Only a phone shows it, where the stack has a place of its own. -->
+    <p class="stack-none">The program has not used the stack yet.</p>
+  {:else}
     <div class="stack-list">
       {#each items as item, i (item.addr)}
         <div class={['stack-row', { 'stack-top': item.isTop }]}>
@@ -48,15 +51,23 @@
         </div>
       {/each}
     </div>
-  </div>
-{/if}
+  {/if}
+</div>
 
 <style>
+  .stack-unused {
+    display: none;
+  }
   .stack {
     background: var(--chassis-2);
     border: 1px solid var(--chassis-edge);
     border-radius: 6px;
     padding: 10px 12px;
+  }
+  .stack-none {
+    margin: 8px 0;
+    font-size: 11px;
+    color: var(--silk-dim);
   }
   .stack-head {
     display: flex;
@@ -103,11 +114,5 @@
     letter-spacing: 0.1em;
     color: var(--silk-dim);
     font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
-  }
-
-  @media (max-width: 640px) {
-    .stack-row {
-      grid-template-columns: 36px 36px 1fr;
-    }
   }
 </style>

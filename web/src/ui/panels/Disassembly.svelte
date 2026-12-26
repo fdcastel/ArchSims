@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import Etch from '../primitives/Etch.svelte';
   import { handleArrowKeys } from './arrow-keys';
   import { fmtHex2, fmtHex4 } from './format';
@@ -14,6 +15,8 @@
     title?: string;
     onToggleBreakpoint?: (addr: number) => void;
     breakpoints?: ReadonlySet<number>;
+    /** Buttons under the list. */
+    children?: Snippet;
   }
 
   let {
@@ -24,6 +27,7 @@
     title = 'DISASSEMBLY',
     onToggleBreakpoint,
     breakpoints,
+    children,
   }: Props = $props();
 
   const bps = $derived(breakpoints ?? new Set<number>());
@@ -40,9 +44,9 @@
   const fmtAddr = $derived<(a: number) => string>(addrDigits === 4 ? fmtHex4 : fmtHex2);
 </script>
 
-<div class="disasm">
+<div class="disasm" data-view="disasm">
   <Etch>{title}</Etch>
-  <div class="disasm-list" data-arrow-keys>
+  <div class="disasm-list" data-arrow-keys data-scrolls>
     {#each items as item (item.addr)}
       {const isPC = $derived(item.addr === pc)}
       {const isIR = $derived(item.addr === irAddr)}
@@ -87,6 +91,7 @@
       </div>
     {/each}
   </div>
+  {@render children?.()}
 </div>
 
 <style>

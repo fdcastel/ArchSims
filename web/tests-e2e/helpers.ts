@@ -11,9 +11,9 @@ export async function openMachine(page: Page, machine: MachineName): Promise<voi
 
 export const button = (page: Page, name: RegExp): Locator =>
   page.getByRole('button', { name }).first();
-export const step = (page: Page): Locator => button(page, /^STEP\s+1 INSTR/);
+export const step = (page: Page): Locator => button(page, /^STEP(\s+1 INSTR)?$/);
 export const stepBack = (page: Page): Locator => button(page, /^STEP BACK/);
-export const run = (page: Page): Locator => button(page, /^RUN\s+CONTINUOUS/);
+export const run = (page: Page): Locator => button(page, /^RUN(\s+CONTINUOUS)?$/);
 export const breakButton = (page: Page): Locator => button(page, /^BREAK\s+PAUSE/);
 export const reset = (page: Page): Locator => button(page, /^RESET/);
 
@@ -25,7 +25,7 @@ export const haltLamp = (page: Page): Locator =>
   page.locator('.chassis-head-right .lamp[aria-label="HLT"]');
 
 export async function openDrawer(page: Page): Promise<void> {
-  await button(page, /SERVICE PANEL/).click();
+  await button(page, /SERVICE/).click(); // in the footer, or in the header on a phone
   await expect(page.locator('aside.service-drawer')).toHaveClass(/sd-open/);
 }
 

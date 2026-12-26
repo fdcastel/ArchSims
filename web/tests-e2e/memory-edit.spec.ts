@@ -169,6 +169,7 @@ test('fits on a phone, without the zoom of iOS', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   for (const machine of ['neander', 'cesar'] as const) {
     await openMachine(page, machine);
+    await button(page, /^MEMORY$/).click();
     await valueTool(page).click();
     await cell(page, 3).click();
     await expect(box(page)).toHaveCSS('font-size', '16px');

@@ -250,7 +250,7 @@
 
   const loopRegisters = $derived(sobLoopRegisters(view.bytes, pc));
   /** The passes left in a SOB loop, with the current one: 0 - 1 is not 0, so 0 is the most. */
-  const passesLeft = (value: number): string => `loop · ${value || 65536} left`;
+  const passesLeft = (value: number): number => value || 65536;
 </script>
 
 <MachinePanel
@@ -266,6 +266,7 @@
   operandRows={4}
   effectiveAddress={targetAddress}
   {arrows}
+  moreViews={{ stack: 'STACK', keyboard: 'KEYS' }}
   disassembly={machine.disassembly(windowStart, windowStart + 96)}
   pageStart={page * 256}
   memoryTitle={`MEMORY · ${fmtHex2(page)}xx`}
@@ -279,13 +280,16 @@
           {value}
           width={16}
           active={activeRegs.has(i)}
-          hint={loopRegisters.has(i) ? passesLeft(value) : (REGISTER_HINTS[i] ?? '')}
+          hint={loopRegisters.has(i)
+            ? `loop · ${passesLeft(value)} left`
+            : (REGISTER_HINTS[i] ?? '')}
+          shortHint={loopRegisters.has(i) ? `×${passesLeft(value)}` : REGISTER_HINTS[i]}
         />
       {/each}
     </div>
   {/snippet}
   {#snippet aboveMemory()}
-    <div class="mem-head-extra">
+    <div class="mem-head-extra" data-view="memory">
       <span class="mem-page-k">PAGE</span>
       <div class="mem-page-row">
         {#each PAGES as p (p)}

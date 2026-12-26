@@ -35,7 +35,7 @@ async function edit(page: Page, address: number, value: string): Promise<void> {
 async function copiedLink(page: Page): Promise<string> {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await button(page, /^SHARE$/).click();
-  await expect(page.locator('.mem-tools .link-status')).toHaveText('Link copied');
+  await expect(page.locator('.disasm .link-status')).toHaveText('Link copied');
   return page.evaluate(() => navigator.clipboard.readText());
 }
 
@@ -186,7 +186,7 @@ for (const machine of ['ramses', 'cesar'] as const) {
     await openMachine(page, machine);
     await edit(page, 0x50, '7F');
     await expect(cell(page, 0x50)).toHaveText('7F');
-    await expect(page.locator('.mem-more')).toHaveCount(0);
+    await expect(page.locator('.disasm .program-buttons')).toHaveCount(0);
     await page.reload();
     await expect(cell(page, 0x50)).toHaveText('00');
   });

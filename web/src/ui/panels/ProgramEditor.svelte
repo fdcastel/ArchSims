@@ -98,11 +98,11 @@
 <div id="ed-message" role="alert">
   {#if editor.error}<p class="src-problem">{editor.error.message}</p>{/if}
 </div>
-<div class="src-buttons">
-  <button type="button" class="src-btn src-btn-go" title="Ctrl+Enter" onclick={assemble}>
+<div class="program-buttons">
+  <button type="button" class="program-btn program-btn-go" title="Ctrl+Enter" onclick={assemble}>
     ASSEMBLE
   </button>
-  <button type="button" class="src-btn" onclick={cancel}>CANCEL</button>
+  <button type="button" class="program-btn" onclick={cancel}>CANCEL</button>
 </div>
 
 <style>
@@ -165,12 +165,5 @@
     font: inherit;
     letter-spacing: inherit;
     white-space: pre;
-  }
-  /* iOS zooms the page when a text box with smaller letters gets the focus. */
-  @media (max-width: 640px) {
-    .ed {
-      font-size: 16px;
-      line-height: 24px;
-    }
   }
 </style>

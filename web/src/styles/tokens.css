@@ -101,6 +101,36 @@ button {
   display: inline-block;
 }
 
+/* The buttons under a program, such as EDIT and SHARE ------- */
+
+.program-buttons {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.program-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(180deg, #2a2520, #161311);
+  color: var(--silk);
+  border: 1px solid var(--chassis-edge);
+  border-radius: 3px;
+  padding: 4px 10px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  cursor: pointer;
+}
+.program-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.program-btn-go {
+  background: linear-gradient(180deg, #225c3a, #0f2d1c);
+  color: #c5ffd9;
+}
+
 @media (max-width: 640px) {
   .chassis {
     padding: 12px;

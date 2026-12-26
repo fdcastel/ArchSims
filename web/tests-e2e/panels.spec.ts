@@ -16,11 +16,15 @@ const machines = [
   { name: 'cesar', steps: 35, arrow: true },
 ] as const;
 
-// One width on each side of the breakpoint that puts the panel in one column.
-for (const width of [1440, 1024]) {
+// One width on each side of the breakpoint that puts the panel in one column, and a phone.
+for (const [width, height] of [
+  [1440, 900],
+  [1024, 900],
+  [412, 743],
+] as const) {
   for (const { name, steps, arrow } of machines) {
     test(`${name} looks the same at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height });
       await openMachine(page, name);
       for (let i = 0; i < steps; i++) await step(page).click();
       await expect(page.locator('.amo.visible')).toHaveCount(arrow ? 1 : 0);

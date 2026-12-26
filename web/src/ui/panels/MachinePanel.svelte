@@ -36,6 +36,8 @@
     pageStart?: number;
     memoryTitle?: string;
     mmioRange?: { lo: number; hi: number };
+    /** What a phone can show besides the program and the memory, by the name in its `data-view`. */
+    moreViews?: Record<string, string>;
     registers: Snippet;
     belowFlags?: Snippet;
     aboveMemory?: Snippet;
@@ -62,6 +64,7 @@
     pageStart = 0,
     memoryTitle,
     mmioRange,
+    moreViews,
     registers,
     belowFlags,
     aboveMemory,
@@ -84,8 +87,19 @@
 
   onMount(() => byteProgram?.restore());
 
+  // A phone shows one of these at a time. It opens where the student writes the
+  // program: in memory, or as text on the machines with an assembler.
+  const views = $derived(
+    byteProgram
+      ? { memory: 'MEMORY', disasm: 'PROGRAM' }
+      : { source: 'PROGRAM', memory: 'MEMORY', disasm: 'DISASM', ...moreViews },
+  );
+  let chosenView = $state('');
+  const shown = $derived(chosenView || Object.keys(views)[0]);
+
   let grid: MemoryGrid | null = $state(null);
   function startNew(): void {
+    chosenView = 'memory';
     machine.clear();
     void grid?.editFrom(0);
   }
@@ -96,8 +110,13 @@
 <svelte:window onhashchange={byteProgram?.openLink} />
 
 <Chassis {machine} {title} {sub} {serial}>
-  <div class="panel-grid" style:--right-column={rightColumn} style:--list-height={listHeight}>
-    <section class="col">
+  <div
+    class="panel-grid"
+    data-shown={shown}
+    style:--right-column={rightColumn}
+    style:--list-height={listHeight}
+  >
+    <section class="col col-state">
       {@render registers()}
       <FlagBank {flags} title={flagsTitle} />
       {@render belowFlags?.()}
@@ -111,47 +130,43 @@
       <Controls {machine} />
     </section>
 
+    <div class="view-switch" role="group" aria-label="What to show">
+      {#each Object.entries(views) as [id, label] (id)}
+        <button type="button" aria-pressed={id === shown} onclick={() => (chosenView = id)}>
+          {label}
+        </button>
+      {/each}
+    </div>
+
     <section class="col">
       {@render aboveMemory?.()}
-      <div class="memory" bind:this={memoryElement}>
-        <MemoryGrid
-          bind:this={grid}
-          bytes={view.bytes}
-          base={$tweaks.base}
-          pc={view.pc}
-          irStart={instruction?.address}
-          irSize={instruction?.size}
-          lastRead={view.lastRead}
-          lastWrite={view.lastWrite}
-          effAddr={effectiveAddress}
-          {breakpoints}
-          onToggleBreakpoint={toggleBreakpoint}
-          {data}
-          onMarkData={markData}
-          onEdit={edit}
-          {pageStart}
-          {addrDigits}
-          title={memoryTitle ?? (ownName ? `MEMORY · ${ownName.toUpperCase()}` : undefined)}
-          {mmioRange}
-          notice={byteProgram?.linkProblem}
-        >
-          {#if byteProgram}
-            <div class="mem-more">
-              <button
-                type="button"
-                class="mem-tool"
-                title="Clears the memory, to write a new program."
-                onclick={startNew}
-              >
-                NEW
-              </button>
-              <Share class="mem-tool" link={byteProgram.link} />
-            </div>
+      <div class="memory-view" data-view="memory" data-scrolls>
+        <div class="memory" bind:this={memoryElement}>
+          <MemoryGrid
+            bind:this={grid}
+            bytes={view.bytes}
+            base={$tweaks.base}
+            pc={view.pc}
+            irStart={instruction?.address}
+            irSize={instruction?.size}
+            lastRead={view.lastRead}
+            lastWrite={view.lastWrite}
+            effAddr={effectiveAddress}
+            {breakpoints}
+            onToggleBreakpoint={toggleBreakpoint}
+            {data}
+            onMarkData={markData}
+            onEdit={edit}
+            {pageStart}
+            {addrDigits}
+            title={memoryTitle ?? (ownName ? `MEMORY · ${ownName.toUpperCase()}` : undefined)}
+            {mmioRange}
+            notice={byteProgram?.linkProblem}
+          />
+          {#if $tweaks.showAnnotations && arrows.length > 0}
+            <MemoryArrows container={memoryElement} {arrows} {pageStart} />
           {/if}
-        </MemoryGrid>
-        {#if $tweaks.showAnnotations && arrows.length > 0}
-          <MemoryArrows container={memoryElement} {arrows} {pageStart} />
-        {/if}
+        </div>
       </div>
       {@render belowMemory?.()}
     </section>
@@ -166,7 +181,21 @@
         onToggleBreakpoint={toggleBreakpoint}
         title={disassemblyTitle ??
           ['DISASSEMBLY', machine.program?.name.toUpperCase()].filter(Boolean).join(' · ')}
-      />
+      >
+        {#if byteProgram}
+          <div class="program-buttons">
+            <button
+              type="button"
+              class="program-btn"
+              title="Clears the memory, to write a new program."
+              onclick={startNew}
+            >
+              NEW
+            </button>
+            <Share link={byteProgram.link} />
+          </div>
+        {/if}
+      </Disassembly>
       {@render belowDisassembly?.()}
     </section>
   </div>
@@ -186,6 +215,10 @@
     .panel-grid {
       grid-template-columns: 1fr;
     }
+  }
+  /* Only a phone has it: phone.css. */
+  .view-switch {
+    display: none;
   }
   .col {
     display: flex;

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { readMemFile, writeMemFile } from '../../core/memfile';
+  import { MACHINE_ORDER } from '../../stores/tweaks';
   import { MY_PROGRAM, type Machine } from '../panels/machine.svelte';
 
   interface Props {
@@ -117,6 +118,17 @@
     </div>
     <button type="button" class="sd-close" onclick={close} aria-label="Close">×</button>
   </div>
+
+  <!-- A phone does not show the footer, so its links are here. -->
+  <nav class="sd-section sd-machines" aria-label="Machines">
+    {#each MACHINE_ORDER as m (m)}
+      <a class="sd-btn" href={`/${m}`} aria-current={m === machine.name ? 'page' : undefined}>
+        {m.toUpperCase()}
+      </a>
+    {/each}
+    <a class="sd-btn" href="/">HOME</a>
+    <a class="sd-btn" href={`/manuals/${machine.name}`}>MANUAL</a>
+  </nav>
 
   <div class="sd-section">
     <div class="sd-section-title">DISPLAY</div>
@@ -366,6 +378,9 @@
   .sd-section {
     padding: 16px 20px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+  .sd-machines {
+    display: none;
   }
   .sd-section-title {
     font-size: 10px;

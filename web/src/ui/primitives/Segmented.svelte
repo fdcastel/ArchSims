@@ -53,17 +53,6 @@
     letter-spacing: 0.14em;
   }
 
-  @media (max-width: 640px) {
-    .seg-xl {
-      font-size: 28px;
-      letter-spacing: 0.08em;
-    }
-    .seg-sm {
-      font-size: 9px;
-      letter-spacing: 0.05em;
-    }
-  }
-
   .seg-dim {
     color: var(--silk-dim);
     text-shadow: none;

@@ -12,7 +12,8 @@ export interface Tweaks {
   showAnnotations: boolean;
 }
 
-export type Machine = 'neander' | 'ahmes' | 'ramses' | 'cesar';
+export const MACHINE_ORDER = ['neander', 'ahmes', 'ramses', 'cesar'] as const;
+export type Machine = (typeof MACHINE_ORDER)[number];
 
 export const TWEAKS_DEFAULTS: Tweaks = {
   palette: 'green',

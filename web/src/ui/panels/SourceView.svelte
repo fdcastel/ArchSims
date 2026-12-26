@@ -65,13 +65,13 @@
 
 <svelte:window onhashchange={editor?.openLink} />
 
-<div class="src">
+<div class="src" data-view="source">
   {#if editor && editing}
     <Etch>SOURCE · EDITING</Etch>
     <ProgramEditor bind:this={programEditor} {editor} onClose={focusButton} />
   {:else}
     <Etch>{['SOURCE', machine.program?.name.toUpperCase()].filter(Boolean).join(' · ')}</Etch>
-    <div class="src-list" data-arrow-keys>
+    <div class="src-list" data-arrow-keys data-scrolls>
       {#each lines as line, i (i)}
         {const line1 = $derived(i + 1)}
         {const isPC = $derived(line1 === pcLine)}
@@ -108,11 +108,11 @@
       {/each}
     </div>
     {#if editor}
-      <div class="src-buttons">
+      <div class="program-buttons">
         {#if source !== undefined}
           <button
             type="button"
-            class="src-btn"
+            class="program-btn"
             bind:this={editButton}
             onclick={() => open(editor.edit)}
           >
@@ -121,14 +121,14 @@
         {/if}
         <button
           type="button"
-          class="src-btn"
+          class="program-btn"
           bind:this={newButton}
           onclick={() => open(editor.startNew)}
         >
           NEW
         </button>
         {#if source}
-          <Share class="src-btn" link={editor.link} />
+          <Share link={editor.link} />
         {/if}
       </div>
     {/if}
@@ -163,30 +163,6 @@
     margin: 0;
     padding: 2px 6px;
     color: var(--silk-dim);
-  }
-  .src :global(.src-buttons) {
-    display: flex;
-    gap: 6px;
-    margin-top: 8px;
-  }
-  .src :global(.src-btn) {
-    background: linear-gradient(180deg, #2a2520, #161311);
-    color: var(--silk);
-    border: 1px solid var(--chassis-edge);
-    border-radius: 3px;
-    padding: 4px 10px;
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .src :global(.src-btn:hover) {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .src :global(.src-btn-go) {
-    background: linear-gradient(180deg, #225c3a, #0f2d1c);
-    color: #c5ffd9;
   }
   .src-row {
     display: grid;
