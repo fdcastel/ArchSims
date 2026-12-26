@@ -20,7 +20,14 @@
   }
 </script>
 
-<button type="button" class={className} onclick={copy}>COPY LINK</button>
+<button
+  type="button"
+  class={className}
+  title="Copies a link that opens this program."
+  onclick={copy}
+>
+  SHARE
+</button>
 <span class="link-status" role="status">{copied ? 'Link copied' : ''}</span>
 
 <style>

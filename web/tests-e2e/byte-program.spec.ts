@@ -34,7 +34,7 @@ async function edit(page: Page, address: number, value: string): Promise<void> {
 
 async function copiedLink(page: Page): Promise<string> {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await button(page, /^COPY LINK$/).click();
+  await button(page, /^SHARE$/).click();
   await expect(page.locator('.mem-tools .link-status')).toHaveText('Link copied');
   return page.evaluate(() => navigator.clipboard.readText());
 }

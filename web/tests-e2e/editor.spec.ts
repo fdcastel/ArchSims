@@ -256,7 +256,7 @@ test.describe('My program', () => {
 test.describe('links', () => {
   async function copiedLink(page: Page): Promise<string> {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await button(page, /^COPY LINK$/).click();
+    await button(page, /^SHARE$/).click();
     await expect(page.locator('.src .link-status')).toHaveText('Link copied');
     return page.evaluate(() => navigator.clipboard.readText());
   }
@@ -326,7 +326,7 @@ test.describe('links', () => {
       await dialog.dismiss();
       return link;
     });
-    await button(page, /^COPY LINK$/).click();
+    await button(page, /^SHARE$/).click();
     expect(await shown).toMatch(/\/ramses\/?#p=/);
   });
 });

@@ -2,7 +2,7 @@
   import { onMount, tick } from 'svelte';
   import Etch from '../primitives/Etch.svelte';
   import { handleArrowKeys } from './arrow-keys';
-  import CopyLink from './CopyLink.svelte';
+  import Share from './Share.svelte';
   import { keepInView } from './keep-in-view';
   import type { Machine } from './machine.svelte';
   import ProgramEditor from './ProgramEditor.svelte';
@@ -128,7 +128,7 @@
           NEW
         </button>
         {#if source}
-          <CopyLink class="src-btn" link={editor.link} />
+          <Share class="src-btn" link={editor.link} />
         {/if}
       </div>
     {/if}

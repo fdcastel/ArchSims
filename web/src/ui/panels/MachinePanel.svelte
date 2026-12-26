@@ -2,7 +2,7 @@
   import { onMount, type Snippet } from 'svelte';
   import Chassis from '../chassis/Chassis.svelte';
   import Controls from './Controls.svelte';
-  import CopyLink from './CopyLink.svelte';
+  import Share from './Share.svelte';
   import Disassembly from './Disassembly.svelte';
   import FlagBank from './FlagBank.svelte';
   import IRDecoder from './IRDecoder.svelte';
@@ -145,7 +145,7 @@
               >
                 NEW
               </button>
-              <CopyLink class="mem-tool" link={byteProgram.link} />
+              <Share class="mem-tool" link={byteProgram.link} />
             </div>
           {/if}
         </MemoryGrid>
