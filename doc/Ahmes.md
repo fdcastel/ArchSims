@@ -17,9 +17,9 @@ Family position:
 
 Because Ahmes preserves Neander's "one accumulator, one addressing mode" simplicity, a student's mental model carries over intact — the only new lesson is "more flags, more arithmetic, more branches."
 
-Source of truth: [fs/ArchSims.Core/Ahmes.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ahmes.fs), [fs/ArchSims.Core/Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs).
+Source of truth: [fs/ArchSims.Core/Ahmes.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ahmes.fs), [fs/ArchSims.Core/Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs). The web version runs their TypeScript port, [web/src/core/ahmes.ts](https://github.com/fdcastel/ArchSims/blob/master/web/src/core/ahmes.ts).
 
-Note: the codebase does not ship an assembler for Ahmes (only Ramses and Cesar have one — this is intentional, matching Neander). The CLI runner also does not dispatch Ahmes ([Main.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.CmdLine/Main.fs) raises `Not implemented: Ahmes`). Programs are exercised through the `Ahmes` F# module directly and through the test suite ([fs/ArchSims.Core.Tests/AhmesTests.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core.Tests/AhmesTests.fs)).
+Ahmes has no assembler, on purpose, like Neander: you write the machine code by hand. In the web version you type the bytes into the memory grid (see §6). The command-line runner does not run Ahmes ([Main.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.CmdLine/Main.fs) answers `Not implemented: Ahmes`); the F# module is used through its tests ([AhmesTests.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core.Tests/AhmesTests.fs)).
 
 ## 2. Programmer's Model
 
@@ -142,7 +142,7 @@ The `Halted` flag follows the Neander convention: set at end of `HLT` execution,
 
 ## 6. Small Example Programs
 
-Ahmes does not ship an assembler (intentional — same convention as Neander). Programs are shown as hand-assembled bytes, in the Neander style.
+Ahmes has no assembler, so the examples are bytes to enter by hand, as in Neander. In the web version, press NEW under the program list and type them: each Enter writes the byte and goes to the next address.
 
 ### 6.1 16-bit addition
 
@@ -190,15 +190,15 @@ The program ends with `0xF8` (−8) at `0x80`. It shows the student why a later 
 
 ## 7. UI Design Suggestions
 
-Ahmes looks almost exactly like Neander on screen — the UI should emphasize the differences rather than redecorate what is already there.
+Ahmes looks almost exactly like Neander on screen — the UI should emphasize the differences rather than redecorate what is already there. Each item ends with what the web version does.
 
-1. **Extend the flag row.** Use the same lamp component as Neander but add `C`, `V`, `B`. Keep `N Z V C B` order for consistency with Ramses (`N Z _ C`) and Cesar (`N Z V C`). When the current instruction cannot touch a flag, fade its lamp; it prevents the false impression that e.g. `OR` updated `V`.
-2. **Instruction-category badge.** Since the instruction set grew to 24 opcodes, color-code them in the disassembly: Neander-original (teal), arithmetic extension (orange), shift/rotate (purple), extended jumps (yellow). Students recognize "this is new" at a glance.
-3. **Flag-change indicator.** On each step, briefly flash any flag lamp that changed state. In an ISA where `SUB` touches `N`/`Z`/`V`/`B` but not `C`, seeing *exactly* which lamps blink per instruction builds correct intuition faster than a cheatsheet.
-4. **Carry/Borrow distinction.** Because Ahmes distinguishes `C` from `B`, make the two lamps visually distinct (different icon, not just different position). A student who has internalized Ramses's single `C` may otherwise expect one to feed the other.
-5. **16-bit scratchpad widget.** Many Ahmes teaching exercises produce two-byte results. A small "joined cell" overlay in the memory grid — "these two bytes form a 16-bit value, here's its decimal/signed interpretation" — makes multi-byte arithmetic tractable without forcing mental hex arithmetic.
-6. **Shift/rotate animation.** The shift/rotate instructions beg for an 8-cell bit strip widget showing `AC`'s bits, with an arrow from the outgoing end into `C` and (for rotates) from `C` back into the opposite end. This single animation conveys the difference between `SHR`/`SHL`/`ROR`/`ROL` more clearly than any prose.
-7. **Conditional-jump predicate tooltip.** For every `Jxx`, show the predicate on hover (`JNC → if C=0, PC ← a`). Given that there are ten conditional-jump mnemonics, this drastically reduces look-up friction.
-8. **Disassembler.** Following the pattern of `DisassembleInstruction` in [Ramses.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ramses.fs), an Ahmes disassembler should be straightforward. It needs to decode the four-way sub-opcode switch for conditional jumps and the four-way sub-opcode switch for shifts/rotates — the only non-trivial decoding in the ISA.
-9. **Memory files.** The original saves `0x03 'A' 'H' 'M'`, then each of the 256 bytes of memory followed by a zero. It also loads the `NDR` files of Neander. The web version does the same.
-10. **Borrowing Neander UI.** Ahmes shares Neander's memory layout, cycle, and accumulator. A well-factored UI should reuse the memory grid, IR widget, register tiles, and debugger wiring from the Neander frontend, parameterizing only the flag row, the opcode decoder, and the disassembler. This also makes it easier to present "the same program running on Neander" side by side to show where Ahmes's new flags and instructions help.
+1. **Extend the flag row.** Use the same lamp component as Neander but add `C`, `V`, `B`. Keep `N Z V C B` order for consistency with Ramses (`N Z _ C`) and Cesar (`N Z V C`). When the current instruction cannot touch a flag, fade its lamp; it prevents the false impression that e.g. `OR` updated `V`. *Web: the lamps are in this order. They do not fade: a ring marks a lamp that the last instruction changed.*
+2. **Instruction-category badge.** Since the instruction set grew to 24 opcodes, color-code them in the disassembly: Neander-original (teal), arithmetic extension (orange), shift/rotate (purple), extended jumps (yellow). Students recognize "this is new" at a glance. *Web: a letter, not a colour, when annotations are on: `N` for Neander's instructions, `A` for `SUB`, `S` for shifts and rotates, `J` for the new jumps.*
+3. **Flag-change indicator.** On each step, briefly flash any flag lamp that changed state. In an ISA where `SUB` touches `N`/`Z`/`V`/`B` but not `C`, seeing *exactly* which lamps blink per instruction builds correct intuition faster than a cheatsheet. *Web: yes, the ring of item 1.*
+4. **Carry/Borrow distinction.** Because Ahmes distinguishes `C` from `B`, make the two lamps visually distinct (different icon, not just different position). A student who has internalized Ramses's single `C` may otherwise expect one to feed the other. *Web: two lamps of the same shape, named `carry` and `borrow`.*
+5. **16-bit scratchpad widget.** Many Ahmes teaching exercises produce two-byte results. A small "joined cell" overlay in the memory grid — "these two bytes form a 16-bit value, here's its decimal/signed interpretation" — makes multi-byte arithmetic tractable without forcing mental hex arithmetic. *Web: no.*
+6. **Shift/rotate animation.** The shift/rotate instructions beg for an 8-cell bit strip widget showing `AC`'s bits, with an arrow from the outgoing end into `C` and (for rotates) from `C` back into the opposite end. This single animation conveys the difference between `SHR`/`SHL`/`ROR`/`ROL` more clearly than any prose. *Web: the SHIFT / ROTATE panel under the flags shows the eight bits, `C`, and where each bit goes.*
+7. **Conditional-jump predicate tooltip.** For every `Jxx`, show the predicate on hover (`JNC → if C=0, PC ← a`). Given that there are ten conditional-jump mnemonics, this drastically reduces look-up friction. *Web: yes, in the program list: `jumps if C = 0`.*
+8. **Disassembler.** Following the pattern of `DisassembleInstruction` in [Ramses.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ramses.fs), an Ahmes disassembler should be straightforward. It needs to decode the four-way sub-opcode switch for conditional jumps and the four-way sub-opcode switch for shifts/rotates — the only non-trivial decoding in the ISA. *Web: `ahmesDisassembleInstruction` in [ahmes.ts](https://github.com/fdcastel/ArchSims/blob/master/web/src/core/ahmes.ts). The F# core has none.*
+9. **Memory files.** The original saves `0x03 'A' 'H' 'M'`, then each of the 256 bytes of memory followed by a zero. It also loads the `NDR` files of Neander. The web version does the same, with SAVE .MEM and LOAD .MEM in the SERVICE panel.
+10. **Borrowing Neander UI.** Ahmes shares Neander's memory layout, cycle, and accumulator. A well-factored UI should reuse the memory grid, IR widget, register tiles, and debugger wiring from the Neander frontend, parameterizing only the flag row, the opcode decoder, and the disassembler. This also makes it easier to present "the same program running on Neander" side by side to show where Ahmes's new flags and instructions help. *Web: one component, `MachinePanel.svelte`, lays out the four machines. There is no side-by-side view.*
