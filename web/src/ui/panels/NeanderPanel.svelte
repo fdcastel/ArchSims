@@ -59,7 +59,7 @@
   {machine}
   title="NEANDER"
   sub="8-BIT · ACCUMULATOR · 256 BYTES"
-  serial="SN-0001 / AP-1971"
+  serial="SN-0001"
   rightColumn="18rem"
   {flags}
   {groups}

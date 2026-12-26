@@ -257,7 +257,7 @@
   {machine}
   title="CESAR"
   sub="16-BIT · 8 REGS · 8 ADDRESSING MODES · 64 KIB"
-  serial="SN-0512 / AP-1991"
+  serial="SN-0512"
   rightColumn="22rem"
   {flags}
   flagsTitle="FLAGS · N Z V C"

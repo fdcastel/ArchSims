@@ -124,7 +124,7 @@
   {machine}
   title="RAMSES"
   sub="8-BIT · THREE REGS · 4 ADDRESSING MODES"
-  serial="SN-0117 / AP-1985"
+  serial="SN-0117"
   rightColumn="20rem"
   listHeight="270px"
   {flags}

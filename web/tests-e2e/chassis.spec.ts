@@ -81,7 +81,7 @@ for (const machine of machines) {
   test(`${machine}: has its name, and links to the other three`, async ({ page }) => {
     await openMachine(page, machine);
     await expect(page.locator('h1')).toHaveText(machine.toUpperCase());
-    await expect(page.locator('.serial')).toHaveText(/^SN-\d+ \/ AP-\d+$/);
+    await expect(page.locator('.serial')).toHaveText(/^SN-\d+$/);
     const chain = page.locator('.chassis-foot-mid');
     await expect(chain).toHaveText(/NEANDER\s*→\s*AHMES\s*→\s*RAMSES\s*→\s*CESAR/);
     await expect(chain.locator('b')).toHaveText(machine.toUpperCase());

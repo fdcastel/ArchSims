@@ -99,7 +99,7 @@
   {machine}
   title="AHMES"
   sub="8-BIT · AHMES EXTENSIONS · 24 OPCODES"
-  serial="SN-0042 / AP-1973"
+  serial="SN-0042"
   rightColumn="18rem"
   {flags}
   flagsTitle="FLAGS · N Z V C B"
