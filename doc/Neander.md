@@ -122,7 +122,7 @@ These counts are visible in the test assertions ([NeanderTests.fs](https://githu
 
 ## 7. Small Example Programs
 
-Neander has no assembler, so the examples are bytes to enter by hand. In the web version, press NEW under the program list and type them: `20`, Enter, `10`, Enter, and so on. Each Enter writes the byte and goes to the next address; to continue somewhere else, click that cell. The browser keeps your program between visits, and SHARE gives a link to it.
+Neander has no assembler, so the examples are bytes to enter by hand. In the web version, press NEW under the DISASSEMBLY list and type them: `20`, Enter, `10`, Enter, and so on. Each Enter writes the byte and goes to the next address; to continue somewhere else, click that cell. The browser keeps your program between visits, and SHARE gives a link to it.
 
 ### 7.1 Add two numbers
 
@@ -176,7 +176,7 @@ A UI that wires to this gets step / run / breakpoints for free.
 
 These ideas guided the web version. Each item ends with what the web version does.
 
-1. **One-screen rule.** 256 bytes fit in a 16×16 hex grid. Render memory, registers, flags, and a small disassembly panel all on one screen; scrolling defeats the teaching purpose of Neander. *Web: yes. A phone shows the registers, and the memory or the program list.*
+1. **One-screen rule.** 256 bytes fit in a 16×16 hex grid. Render memory, registers, flags, and a small disassembly panel all on one screen; scrolling defeats the teaching purpose of Neander. *Web: yes. A phone shows the registers, and the memory or the DISASSEMBLY list.*
 2. **Memory grid with three overlays.** Color the cell at `PC` (next-to-execute), the cell at `IR.OperandAddress` (about to be read/written), and any cell written last step. Keep the scheme consistent across the whole simulator family. *Web: the legend above the grid names the colors: PC, IR (the instruction that just ran), READ and WRITE (the cell that it read or wrote), BP (breakpoint) and DATA.*
 3. **Register tiles.** Two tiles: `AC` and `PC`. Show each simultaneously in hex, decimal, and binary. The machine is small enough that showing all three bases costs nothing and helps with flag intuition (why does `ADD` flip `N` here?). *Web: yes.*
 4. **Flag lamps.** Exactly three: `N`, `Z`, `Halted`. Render as LEDs. At reset `Z` is on — make sure this is reflected. *Web: yes. A ring marks a lamp that the last instruction changed.*
@@ -186,7 +186,7 @@ These ideas guided the web version. Each item ends with what the web version doe
 8. **"What if I changed this?" mode.** Because the machine is so small, clicking any memory cell to edit its byte and then stepping is a powerful exploration. The core exposes `cpu.Memory.Data` directly — a UI can mutate it freely between steps. *Web: choose VALUE under the memory grid, click a cell and type.*
 9. **Missing features are the lesson.** Consider tooltips on the gaps in the opcode table ("0x70 is used by Ahmes for SUB"). A UI that motivates the next simulator is a teaching tool; a UI that pretends the family doesn't exist is just a visualizer. *Web: a hint under the flags says it.*
 10. **Step-through animation.** Fetch is easy to split visually: (a) PC points to opcode, (b) opcode moves into IR, (c) PC advances, (d) operand byte moves into IR.OperandAddress, (e) PC advances again. Execute is one cycle: arrow from IR.OperandAddress to the memory cell, arrow back to AC (or the other way for STA). Slow-stepping this for beginners explains more than any text. *Web: no. STEP runs one whole instruction.*
-11. **Breakpoints.** The `DebuggerSetBreakpoint` API takes an address; clicking an address in the memory grid to toggle a breakpoint is the cheapest, clearest binding. *Web: yes, and a click on a line of the program list does the same.*
+11. **Breakpoints.** The `DebuggerSetBreakpoint` API takes an address; clicking an address in the memory grid to toggle a breakpoint is the cheapest, clearest binding. *Web: yes, and a click on a line of the DISASSEMBLY list does the same.*
 12. **Memory files.** The original saves `0x03 'N' 'D' 'R'`, then each of the 256 bytes of memory followed by a zero. *Web: SAVE .MEM and LOAD .MEM in the SERVICE panel write and read these files.*
 
 The web version also has STEP BACK, which undoes the last instructions (up to 10,000), and sample programs in the SERVICE panel.

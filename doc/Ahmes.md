@@ -142,7 +142,7 @@ The `Halted` flag follows the Neander convention: set at end of `HLT` execution,
 
 ## 6. Small Example Programs
 
-Ahmes has no assembler, so the examples are bytes to enter by hand, as in Neander. In the web version, press NEW under the program list and type them: each Enter writes the byte and goes to the next address.
+Ahmes has no assembler, so the examples are bytes to enter by hand, as in Neander. In the web version, press NEW under the DISASSEMBLY list and type them: each Enter writes the byte and goes to the next address.
 
 ### 6.1 16-bit addition
 
@@ -198,7 +198,7 @@ Ahmes looks almost exactly like Neander on screen — the UI should emphasize th
 4. **Carry/Borrow distinction.** Because Ahmes distinguishes `C` from `B`, make the two lamps visually distinct (different icon, not just different position). A student who has internalized Ramses's single `C` may otherwise expect one to feed the other. *Web: two lamps of the same shape, named `carry` and `borrow`.*
 5. **16-bit scratchpad widget.** Many Ahmes teaching exercises produce two-byte results. A small "joined cell" overlay in the memory grid — "these two bytes form a 16-bit value, here's its decimal/signed interpretation" — makes multi-byte arithmetic tractable without forcing mental hex arithmetic. *Web: no.*
 6. **Shift/rotate animation.** The shift/rotate instructions beg for an 8-cell bit strip widget showing `AC`'s bits, with an arrow from the outgoing end into `C` and (for rotates) from `C` back into the opposite end. This single animation conveys the difference between `SHR`/`SHL`/`ROR`/`ROL` more clearly than any prose. *Web: the SHIFT / ROTATE panel under the flags shows the eight bits, `C`, and where each bit goes.*
-7. **Conditional-jump predicate tooltip.** For every `Jxx`, show the predicate on hover (`JNC → if C=0, PC ← a`). Given that there are ten conditional-jump mnemonics, this drastically reduces look-up friction. *Web: yes, in the program list: `jumps if C = 0`.*
+7. **Conditional-jump predicate tooltip.** For every `Jxx`, show the predicate on hover (`JNC → if C=0, PC ← a`). Given that there are ten conditional-jump mnemonics, this drastically reduces look-up friction. *Web: yes, in the DISASSEMBLY list: `jumps if C = 0`.*
 8. **Disassembler.** Following the pattern of `DisassembleInstruction` in [Ramses.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ramses.fs), an Ahmes disassembler should be straightforward. It needs to decode the four-way sub-opcode switch for conditional jumps and the four-way sub-opcode switch for shifts/rotates — the only non-trivial decoding in the ISA. *Web: `ahmesDisassembleInstruction` in [ahmes.ts](https://github.com/fdcastel/ArchSims/blob/master/web/src/core/ahmes.ts). The F# core has none.*
 9. **Memory files.** The original saves `0x03 'A' 'H' 'M'`, then each of the 256 bytes of memory followed by a zero. It also loads the `NDR` files of Neander. The web version does the same, with SAVE .MEM and LOAD .MEM in the SERVICE panel.
 10. **Borrowing Neander UI.** Ahmes shares Neander's memory layout, cycle, and accumulator. A well-factored UI should reuse the memory grid, IR widget, register tiles, and debugger wiring from the Neander frontend, parameterizing only the flag row, the opcode decoder, and the disassembler. This also makes it easier to present "the same program running on Neander" side by side to show where Ahmes's new flags and instructions help. *Web: one component, `MachinePanel.svelte`, lays out the four machines. There is no side-by-side view.*
