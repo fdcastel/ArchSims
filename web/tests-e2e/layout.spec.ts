@@ -1,5 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { button, closeDrawer, machines, openDrawer, openMachine, step } from './helpers';
+import {
+  button,
+  closeDrawer,
+  loadSample,
+  machines,
+  openDrawer,
+  openMachine,
+  step,
+} from './helpers';
 
 // Nothing may be cut, cover something else or make the page scroll sideways.
 
@@ -83,6 +91,28 @@ for (const machine of machines) {
     for (const width of [360, 768, ...widths, 1159, 1161, 1199, 1201, 1239, 1241]) {
       await resize(page, width, 900);
       expect(await problems(page), `at ${width}px`).toEqual([]);
+    }
+  });
+
+  // A long label may end in "…", but not the instruction.
+  test(`${machine}: the disassembly shows every instruction whole`, async ({ page }) => {
+    await openMachine(page, machine);
+    const samples = page.locator('.sd-select option');
+    for (const id of await samples.evaluateAll((all) => all.map((o) => o.getAttribute('value')!))) {
+      await loadSample(page, id);
+      for (const width of [412, 1024, 1241, 1440]) {
+        await resize(page, width, 900);
+        if (width === 412) await button(page, /^(DISASM|PROGRAM)$/).click();
+        const cut = await page.locator('.disasm-mnem').evaluateAll((all) => {
+          const text = document.createRange();
+          return all.flatMap((e) => {
+            text.selectNodeContents(e); // scrollWidth is rounded, and a fraction already cuts
+            const missing = text.getBoundingClientRect().width - e.getBoundingClientRect().width;
+            return missing > 0.05 ? [e.textContent] : [];
+          });
+        });
+        expect(cut, `${id} at ${width}px`).toEqual([]);
+      }
     }
   });
 

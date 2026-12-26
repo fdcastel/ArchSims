@@ -44,7 +44,7 @@
   const fmtAddr = $derived<(a: number) => string>(addrDigits === 4 ? fmtHex4 : fmtHex2);
 </script>
 
-<div class="disasm" data-view="disasm">
+<div class={['disasm', { 'wide-addr': addrDigits === 4 }]} data-view="disasm">
   <Etch>{title}</Etch>
   <div class="disasm-list" data-arrow-keys data-scrolls>
     {#each items as item (item.addr)}
@@ -110,9 +110,14 @@
     max-height: var(--list-height);
     overflow-y: auto;
   }
+  /* Only Cesar has addresses of 4 digits and instructions of 4 bytes. */
+  .wide-addr {
+    --address: 48px;
+    --bytes: 84px;
+  }
   .disasm-row {
     display: grid;
-    grid-template-columns: 18px 48px 84px 1fr;
+    grid-template-columns: 18px var(--address, 24px) var(--bytes, 40px) 1fr;
     align-items: center;
     gap: 8px;
     padding: 3px 6px;
@@ -191,8 +196,8 @@
   .disasm-mnem {
     letter-spacing: 0.06em;
     font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
-    flex: 1 1 auto;
-    min-width: 0;
+    flex: 1 0 auto;
+    max-width: 100%;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
