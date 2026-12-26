@@ -28,7 +28,7 @@ Two bytes:
 - `OpCode` — the instruction byte just fetched,
 - `OperandAddress` — the operand byte (`0` if the instruction takes no operand).
 
-The IR is programmer-visible in the core types (`InstructionRegister` in [Neander.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Neander.fs)) and is the single best widget to show "what will execute next".
+The IR is programmer-visible in the core types (`InstructionRegister` in [Neander.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Neander.fs)) and is the single best widget to show "what just executed": after a step, it holds the instruction that ran.
 
 ### 2.3 Flags
 
@@ -118,7 +118,7 @@ These counts are visible in the test assertions ([NeanderTests.fs](https://githu
 - **No carry.** `ADD` of `0xFF + 0x01` yields `0x00` with `Z=1` and no other trace. Multi-byte arithmetic is not possible without extending the ISA (Ahmes adds `C` and `SUB`).
 - **Conditional jumps are absolute.** `JN 128` means "jump to address 128 if negative", regardless of where the `JN` itself lives. There are no relative branches.
 - **Subroutines do not exist.** `JMP` is the only way to transfer control. A teaching exercise often compared against is Ramses's `JSR` — Neander shows why that was added.
-- **Unused opcodes are silent.** Bytes like `0x70` (which Ramses uses for `SUB`) are executed as `NOP`. A curious student can discover the reserved range by running garbage bytes.
+- **Unused opcodes are silent.** Bytes like `0x70` (which Ahmes and Ramses use for `SUB`) are executed as `NOP`. A curious student can discover the reserved range by running garbage bytes.
 
 ## 7. Small Example Programs
 
