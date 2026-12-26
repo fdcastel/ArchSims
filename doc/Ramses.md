@@ -11,7 +11,7 @@ Ramses is an 8-bit didactic computer, the third in the family of hypothetical ma
 
 Everything in Ramses is still 8-bit: the word size, each register, the Program Counter, and memory addresses. This keeps programs small and makes register/memory state easy to show on a single screen — a useful constraint for UI design.
 
-Source of truth for this document: [fs/ArchSims.Core/Ramses.fs](../fs/ArchSims.Core/Ramses.fs), [fs/ArchSims.Core/Memory.fs](../fs/ArchSims.Core/Memory.fs), [fs/ArchSims.Assemblers/RamsesAssembler.fs](../fs/ArchSims.Assemblers/RamsesAssembler.fs).
+Source of truth for this document: [fs/ArchSims.Core/Ramses.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ramses.fs), [fs/ArchSims.Core/Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs), [fs/ArchSims.Assemblers/RamsesAssembler.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Assemblers/RamsesAssembler.fs).
 
 ## 2. Programmer's Model
 
@@ -105,7 +105,7 @@ Instructions that take no register (`NOP`, `JMP`, `Jxx`, `JSR`, `HLT`) simply ig
 
 - **`SUB`** adds the two's complement of the operand (`r + 256 − operand`), and `C` is the carry out of that addition. So `C=1` means that there was **no** borrow (`r ≥ operand`), and `C=0` that there was one. This is what the original simulator does, and the opposite of Cesar and of Ahmes' `B` flag.
 - **`JSR addr`** stores the current `PC` at `MEM[addr]` and sets `PC ← addr + 1`. Subroutines return by executing a `JMP` through that stored byte (usually `JMP :Label,I` at the end of the subroutine). There is no hardware stack.
-- **`JMP #imm`** is syntactically legal but semantically degenerate: immediate mode for branch instructions reads the next byte as the target, so `JMP #5` is equivalent to `JMP 5`. The Fetch code checks `instruction >= Instruction.Jmp` for this special case ([Ramses.fs:126](../fs/ArchSims.Core/Ramses.fs#L126)).
+- **`JMP #imm`** is syntactically legal but semantically degenerate: immediate mode for branch instructions reads the next byte as the target, so `JMP #5` is equivalent to `JMP 5`. The Fetch code checks `instruction >= Instruction.Jmp` for this special case.
 - **`NEG`** is implemented as `~r + 1`; its carry rule is "set when the operand was zero" — the only case where `0 − r` does **not** borrow, so it follows the `SUB` convention.
 
 ## 4. Addressing Modes
@@ -119,7 +119,7 @@ Four modes, encoded in the two low bits of the OpCode:
 | Immediate   | `02` | `#N`            | `N` itself (the operand byte)                | 0                  |
 | Indexed     | `03` | `N,X`           | `(N + RX) mod 256`                           | 0                  |
 
-Important subtleties visible in [Ramses.fs:123-128](../fs/ArchSims.Core/Ramses.fs#L123-L128):
+Important subtleties, visible in `Fetch` ([Ramses.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ramses.fs)):
 
 - **Immediate + branch**: when the instruction opcode is `>= JMP` (0x80), immediate mode is treated as direct — the operand byte *is* the jump address. There is no "jump to literal" vs "jump to addr" distinction in practice.
 - **Indirect is single-level**: `MEM[operand-byte]` is the final address; no further dereferencing.
@@ -131,22 +131,22 @@ Important subtleties visible in [Ramses.fs:123-128](../fs/ArchSims.Core/Ramses.f
 
 `Step cpu` performs `Fetch` then `Execute`. No interrupts, no cycle counting — one instruction per step.
 
-**Fetch** ([Ramses.fs:95](../fs/ArchSims.Core/Ramses.fs#L95)):
+**Fetch**:
 
 1. Read byte at `PC`, store in `IR.OpCode`, increment `PC`.
 2. If the instruction has an operand, compute the effective address according to the mode and store it in `IR.OperandAddress`. This may consume one more byte from `PC`.
 
-**Execute** ([Ramses.fs:131](../fs/ArchSims.Core/Ramses.fs#L131)):
+**Execute**:
 
 1. Decode register and instruction from `IR.OpCode`.
 2. Perform the operation, update the target register/memory and the flags as per the instruction table.
 3. Set `Halted` iff the instruction was `HLT`.
 
-The reference implementation never throws on "invalid" opcodes — any byte whose high-nibble is not a recognized instruction is treated as `NOP`/`HLT`. The CLI's `RunningForever` stop reason after 1000 instructions ([fs/ArchSims.Core/Debugger.fs](../fs/ArchSims.Core/Debugger.fs)) guards against infinite loops.
+The reference implementation never throws on "invalid" opcodes — any byte whose high-nibble is not a recognized instruction is treated as `NOP`/`HLT`. The CLI's `RunningForever` stop reason after 1000 instructions ([fs/ArchSims.Core/Debugger.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Debugger.fs)) guards against infinite loops.
 
 ## 6. Assembly Language
 
-Parser: FParsec-based, defined in [RamsesAssembler.fs](../fs/ArchSims.Assemblers/RamsesAssembler.fs).
+Parser: FParsec-based, defined in [RamsesAssembler.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Assemblers/RamsesAssembler.fs).
 
 ### 6.1 Lexical rules
 
@@ -184,7 +184,7 @@ Operand `op` is one of:
 | `:Label` | Direct    | `JMP :Loop`   |
 | `:Label,I`, `:Label,X`, `#:Label` | as above, with the label's address as `N` |
 
-Forward label references are resolved in a single deferred pass ([RamsesAssembler.fs:118](../fs/ArchSims.Assemblers/RamsesAssembler.fs#L118)). Duplicate or unresolved labels raise a Portuguese error message with the line (`Linha 4: Label duplicado: L1`, `Linha 2: Label indefinido: L1`). With several unresolved labels, the message is about the one used first.
+Forward label references are resolved in a single deferred pass. Duplicate or unresolved labels raise a Portuguese error message with the line (`Linha 4: Label duplicado: L1`, `Linha 2: Label indefinido: L1`). With several unresolved labels, the message is about the one used first.
 
 ### 6.4 Example — `BitShift.Ramses.txt`
 
@@ -216,7 +216,7 @@ Loads 0x80 into each register in turn and shifts right until zero — a visually
 
 ## 7. Running a Program
 
-CLI entry point: [fs/ArchSims.CmdLine/Main.fs](../fs/ArchSims.CmdLine/Main.fs) dispatches to [RamsesCmdLine.fs](../fs/ArchSims.CmdLine/RamsesCmdLine.fs).
+CLI entry point: [fs/ArchSims.CmdLine/Main.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.CmdLine/Main.fs) dispatches to [RamsesCmdLine.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.CmdLine/RamsesCmdLine.fs).
 
 ```
 ArchSims.CmdLine.exe BitShift.Ramses.txt -Cpu Ramses -Mode Interactive -Output Decimal -Speed 10

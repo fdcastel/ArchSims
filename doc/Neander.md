@@ -6,9 +6,9 @@ Neander is the simplest member of the UFRGS family of didactic machines (Neander
 
 This simplicity is the point. Neander is meant to be the first computer a student ever sees the inside of — and the architecture rewards a UI that shows every register, every flag, and every byte of memory simultaneously on one screen.
 
-Source of truth: [fs/ArchSims.Core/Neander.fs](../fs/ArchSims.Core/Neander.fs), [fs/ArchSims.Core/Memory.fs](../fs/ArchSims.Core/Memory.fs).
+Source of truth: [fs/ArchSims.Core/Neander.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Neander.fs), [fs/ArchSims.Core/Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs).
 
-Note: the current codebase does not ship an assembler for Neander (only Ramses and Cesar have one). The CLI runner also does not dispatch Neander ([fs/ArchSims.CmdLine/Main.fs:77](../fs/ArchSims.CmdLine/Main.fs#L77) raises `Not implemented: Neander`). Programs are exercised through the `Neander` F# module directly and through the test suite ([fs/ArchSims.Core.Tests/NeanderTests.fs](../fs/ArchSims.Core.Tests/NeanderTests.fs)).
+Note: the current codebase does not ship an assembler for Neander (only Ramses and Cesar have one). The CLI runner also does not dispatch Neander ([Main.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.CmdLine/Main.fs) raises `Not implemented: Neander`). Programs are exercised through the `Neander` F# module directly and through the test suite ([fs/ArchSims.Core.Tests/NeanderTests.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core.Tests/NeanderTests.fs)).
 
 ## 2. Programmer's Model
 
@@ -28,7 +28,7 @@ Two bytes:
 - `OpCode` — the instruction byte just fetched,
 - `OperandAddress` — the operand byte (`0` if the instruction takes no operand).
 
-The IR is programmer-visible in the core types ([Neander.fs:22-25](../fs/ArchSims.Core/Neander.fs#L22-L25)) and is the single best widget to show "what will execute next".
+The IR is programmer-visible in the core types (`InstructionRegister` in [Neander.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Neander.fs)) and is the single best widget to show "what will execute next".
 
 ### 2.3 Flags
 
@@ -46,9 +46,9 @@ The IR is programmer-visible in the core types ([Neander.fs:22-25](../fs/ArchSim
 
 - Flat, byte-addressable, 256 bytes (addresses 0x00..0xFF).
 - No memory-mapped I/O and no stack.
-- `PC` is 8-bit; incrementing past 0xFF wraps to 0x00 ([NeanderTests.fs:60](../fs/ArchSims.Core.Tests/NeanderTests.fs#L60)).
+- `PC` is 8-bit; incrementing past 0xFF wraps to 0x00 ([NeanderTests.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core.Tests/NeanderTests.fs)).
 
-The memory type in [Memory.fs](../fs/ArchSims.Core/Memory.fs) also keeps `ReadCount` and `WriteCount`. The CLI doesn't print them, but a UI can use them for a "memory accesses this step" indicator.
+The memory type in [Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs) also keeps `ReadCount` and `WriteCount`. The CLI doesn't print them, but a UI can use them for a "memory accesses this step" indicator.
 
 ## 3. Instruction Set
 
@@ -82,21 +82,21 @@ This is the second-biggest teaching point after flags: moving from Neander to Ra
 
 ## 4. Execution Cycle
 
-`Step cpu` ([Neander.fs:134](../fs/ArchSims.Core/Neander.fs#L134)) performs `Fetch` then `Execute`. There are no interrupts, no cycle timings, no pipeline — one instruction per step.
+`Step cpu` ([Neander.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Neander.fs)) performs `Fetch` then `Execute`. There are no interrupts, no cycle timings, no pipeline — one instruction per step.
 
-**Fetch** ([Neander.fs:67](../fs/ArchSims.Core/Neander.fs#L67)):
+**Fetch**:
 
 1. Read byte at `PC`, store in `IR.OpCode`, increment `PC`.
 2. If the instruction takes an operand (`STA`, `LDA`, `ADD`, `OR`, `AND`, `JMP`, `JN`, `JZ`), read another byte, store in `IR.OperandAddress`, increment `PC`. Otherwise `IR.OperandAddress ← 0`.
 
-**Execute** ([Neander.fs:86](../fs/ArchSims.Core/Neander.fs#L86)):
+**Execute**:
 
 1. Match on the opcode.
 2. Perform the operation — read one more byte from `MEM[IR.OperandAddress]` for the ALU/load instructions, write `AC` for `STA`, or update `PC` for the jumps.
-3. For every instruction that writes `AC`, call `writeAccumulator` which also updates `N` and `Z` ([Neander.fs:90-93](../fs/ArchSims.Core/Neander.fs#L90-L93)).
+3. For every instruction that writes `AC`, call `writeAccumulator`, which also updates `N` and `Z`.
 4. Set `Halted` iff the instruction was `HLT`.
 
-Note: `Halted` is **cleared** by the next executed instruction ([Neander.fs:132](../fs/ArchSims.Core/Neander.fs#L132)). It indicates "the instruction just completed was `HLT`", not "the CPU is in a halted state forever". Running past an `HLT` drops the flag again. UI implication: treat `Halted` as a just-stopped signal; the debugger is what prevents further steps from happening ([Debugger.fs:35-36](../fs/ArchSims.Core/Debugger.fs#L35-L36)).
+Note: `Halted` is **cleared** by the next executed instruction (the last line of `Execute`). It indicates "the instruction just completed was `HLT`", not "the CPU is in a halted state forever". Running past an `HLT` drops the flag again. UI implication: treat `Halted` as a just-stopped signal; the debugger is what prevents further steps from happening (`DebuggerRun` in [Debugger.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Debugger.fs)).
 
 ## 5. Memory Access Cost per Instruction
 
@@ -110,7 +110,7 @@ Useful for a UI that shows memory-bus activity:
 | `LDA`, `ADD`, `OR`, `AND`    | 3              | 0               |
 | `STA`                        | 2              | 1               |
 
-These counts are visible in the test assertions ([NeanderTests.fs:99-137](../fs/ArchSims.Core.Tests/NeanderTests.fs#L99-L137)) and can feed a "bus traffic" indicator.
+These counts are visible in the test assertions ([NeanderTests.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core.Tests/NeanderTests.fs)) and can feed a "bus traffic" indicator.
 
 ## 6. Programming Notes
 
@@ -160,7 +160,7 @@ Address  Bytes        Source             Comment
 
 ## 8. Debugger API
 
-The same `Debugger` module powers all four simulators ([Debugger.fs](../fs/ArchSims.Core/Debugger.fs)). For Neander, the natural wiring is:
+The same `Debugger` module powers all four simulators ([Debugger.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Debugger.fs)). For Neander, the natural wiring is:
 
 ```fsharp
 CreateDebugger
@@ -179,7 +179,7 @@ A UI that wires to this gets step / run / breakpoints for free.
 3. **Register tiles.** Two tiles: `AC` and `PC`. Show each simultaneously in hex, decimal, and binary. The machine is small enough that showing all three bases costs nothing and helps with flag intuition (why does `ADD` flip `N` here?).
 4. **Flag lamps.** Exactly three: `N`, `Z`, `Halted`. Render as LEDs. At reset `Z` is on — make sure this is reflected.
 5. **IR decomposition widget.** Show the IR opcode byte as two hex nibbles with the high nibble labeled "instruction" (decodes to the mnemonic) and the low nibble "unused". This is a direct visual lead-in to Ramses, where the low nibble gains meaning.
-6. **Disassembly strip.** Walk memory from address 0, decode 1- or 2-byte instructions inline, and render as an address/bytes/mnemonic list. Mark the instruction that will be fetched next. Since there is only one addressing mode, the disassembly is trivial — `LDA 123` with no decoration needed. (An on-the-fly disassembler following the pattern of `DisassembleInstruction` in [Ramses.fs:221](../fs/ArchSims.Core/Ramses.fs#L221) can be written in a few dozen lines.)
+6. **Disassembly strip.** Walk memory from address 0, decode 1- or 2-byte instructions inline, and render as an address/bytes/mnemonic list. Mark the instruction that will be fetched next. Since there is only one addressing mode, the disassembly is trivial — `LDA 123` with no decoration needed. (An on-the-fly disassembler following the pattern of `DisassembleInstruction` in [Ramses.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ramses.fs) can be written in a few dozen lines.)
 7. **Data/code ambiguity.** Neander has no way to tell code from data. A useful UI affordance: let the user mark byte ranges as "data (hex)" or "code" and render them differently in the memory grid. The CPU does not care — this is purely a teaching aid.
 8. **"What if I changed this?" mode.** Because the machine is so small, clicking any memory cell to edit its byte and then stepping is a powerful exploration. The core exposes `cpu.Memory.Data` directly — a UI can mutate it freely between steps. In the web version, choose VALUE under the memory grid, click a cell and type.
 9. **Missing features are the lesson.** Consider tooltips on the gaps in the opcode table ("0x70 is used by Ahmes for SUB"). A UI that motivates the next simulator is a teaching tool; a UI that pretends the family doesn't exist is just a visualizer.

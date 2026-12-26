@@ -17,9 +17,9 @@ Family position:
 
 Because Ahmes preserves Neander's "one accumulator, one addressing mode" simplicity, a student's mental model carries over intact — the only new lesson is "more flags, more arithmetic, more branches."
 
-Source of truth: [fs/ArchSims.Core/Ahmes.fs](../fs/ArchSims.Core/Ahmes.fs), [fs/ArchSims.Core/Memory.fs](../fs/ArchSims.Core/Memory.fs).
+Source of truth: [fs/ArchSims.Core/Ahmes.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ahmes.fs), [fs/ArchSims.Core/Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs).
 
-Note: the codebase does not ship an assembler for Ahmes (only Ramses and Cesar have one — this is intentional, matching Neander). The CLI runner also does not dispatch Ahmes ([fs/ArchSims.CmdLine/Main.fs:78](../fs/ArchSims.CmdLine/Main.fs#L78) raises `Not implemented: Ahmes`). Programs are exercised through the `Ahmes` F# module directly and through the test suite ([fs/ArchSims.Core.Tests/AhmesTests.fs](../fs/ArchSims.Core.Tests/AhmesTests.fs)).
+Note: the codebase does not ship an assembler for Ahmes (only Ramses and Cesar have one — this is intentional, matching Neander). The CLI runner also does not dispatch Ahmes ([Main.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.CmdLine/Main.fs) raises `Not implemented: Ahmes`). Programs are exercised through the `Ahmes` F# module directly and through the test suite ([fs/ArchSims.Core.Tests/AhmesTests.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core.Tests/AhmesTests.fs)).
 
 ## 2. Programmer's Model
 
@@ -97,7 +97,7 @@ Opcodes given as conventional UFRGS Ahmes encoding — high nibble is the primar
 | `ROL`    | `0xE3`       | 1     | no       | N, Z, **C**   | Rotate left through carry: `tmp ← C; C ← AC[7]; AC ← AC << 1; AC[0] ← tmp` |
 | `HLT`    | `0xF0`       | 1     | no       | Halted        | Stops the CPU                  |
 
-Decoding, as in the original simulator ([Ahmes.fs](../fs/ArchSims.Core/Ahmes.fs), `DecodeInstruction`). The bits that an instruction does not use are ignored, so `0x2F` runs `LDA`:
+Decoding, as in the original simulator ([Ahmes.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ahmes.fs), `DecodeInstruction`). The bits that an instruction does not use are ignored, so `0x2F` runs `LDA`:
 
 - **Jump sub-opcodes.** The low bits of the conditional-jump opcodes select the flag and "is/not" flavor: `1001 FF __` for `N`/`V`, `1011 FF __` for `C`/`B`. In `0xA_`, `1010 01__` is `JNZ` and everything else is `JZ`.
 - **Shift/rotate sub-opcodes.** The two low bits of `0xE_` select `SHR`, `SHL`, `ROR`, `ROL`.
@@ -131,7 +131,7 @@ For `ADD` and `SUB`:
 - Truncate to 8 bits and write to `AC`.
 - Update `N`/`Z`.
 
-The `Halted` flag follows the Neander convention: set at end of `HLT` execution, cleared by the next instruction ([Neander.fs:132](../fs/ArchSims.Core/Neander.fs#L132) for the pattern Ahmes should mirror). The debugger sees `Halted=true` after the step and stops the run loop; a UI should render it as a "just stopped" state, not a permanent one.
+The `Halted` flag follows the Neander convention: set at end of `HLT` execution, cleared by the next instruction (the last line of `Execute`). The debugger sees `Halted=true` after the step and stops the run loop; a UI should render it as a "just stopped" state, not a permanent one.
 
 ## 5. Programming Notes
 
@@ -202,6 +202,6 @@ Ahmes looks almost exactly like Neander on screen — the UI should emphasize th
 5. **16-bit scratchpad widget.** Many Ahmes teaching exercises produce two-byte results. A small "joined cell" overlay in the memory grid — "these two bytes form a 16-bit value, here's its decimal/signed interpretation" — makes multi-byte arithmetic tractable without forcing mental hex arithmetic.
 6. **Shift/rotate animation.** The shift/rotate instructions beg for an 8-cell bit strip widget showing `AC`'s bits, with an arrow from the outgoing end into `C` and (for rotates) from `C` back into the opposite end. This single animation conveys the difference between `SHR`/`SHL`/`ROR`/`ROL` more clearly than any prose.
 7. **Conditional-jump predicate tooltip.** For every `Jxx`, show the predicate on hover (`JNC → if C=0, PC ← a`). Given that there are ten conditional-jump mnemonics, this drastically reduces look-up friction.
-8. **Disassembler.** Following the pattern of `DisassembleInstruction` in [Ramses.fs:221](../fs/ArchSims.Core/Ramses.fs#L221), an Ahmes disassembler should be straightforward. It needs to decode the four-way sub-opcode switch for conditional jumps and the four-way sub-opcode switch for shifts/rotates — the only non-trivial decoding in the ISA.
+8. **Disassembler.** Following the pattern of `DisassembleInstruction` in [Ramses.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ramses.fs), an Ahmes disassembler should be straightforward. It needs to decode the four-way sub-opcode switch for conditional jumps and the four-way sub-opcode switch for shifts/rotates — the only non-trivial decoding in the ISA.
 9. **Memory files.** The original saves `0x03 'A' 'H' 'M'`, then each of the 256 bytes of memory followed by a zero. It also loads the `NDR` files of Neander. The web version does the same.
 10. **Borrowing Neander UI.** Ahmes shares Neander's memory layout, cycle, and accumulator. A well-factored UI should reuse the memory grid, IR widget, register tiles, and debugger wiring from the Neander frontend, parameterizing only the flag row, the opcode decoder, and the disassembler. This also makes it easier to present "the same program running on Neander" side by side to show where Ahmes's new flags and instructions help.

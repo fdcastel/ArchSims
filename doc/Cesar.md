@@ -12,7 +12,7 @@ Highlights:
 - Flags `N`, `Z`, `V`, `C` plus a `Halted` bit.
 - Memory-mapped I/O: the top 38 bytes of memory (0xFFDA..0xFFFF) are accessed at **byte** granularity; the keyboard is mapped at 0xFFDA..0xFFDB, the display starts at 0xFFDC.
 
-Source of truth: [fs/ArchSims.Core/Cesar.fs](../fs/ArchSims.Core/Cesar.fs), [fs/ArchSims.Core/Memory.fs](../fs/ArchSims.Core/Memory.fs), [fs/ArchSims.Assemblers/CesarAssembler.fs](../fs/ArchSims.Assemblers/CesarAssembler.fs).
+Source of truth: [fs/ArchSims.Core/Cesar.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Cesar.fs), [fs/ArchSims.Core/Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs), [fs/ArchSims.Assemblers/CesarAssembler.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Assemblers/CesarAssembler.fs).
 
 ## 2. Programmer's Model
 
@@ -26,7 +26,7 @@ Source of truth: [fs/ArchSims.Core/Cesar.fs](../fs/ArchSims.Core/Cesar.fs), [fs/
 
 `R7` is the PC *literally* — it is read and written through the normal register mechanism, and every addressing-mode combination that acts on `R7` has a programmer-visible meaning (see §4.2).
 
-All registers are zero after reset. The 16-bit word is stored in memory **big-endian** (`MemoryReadWordBigEndian` / `MemoryWriteWordBigEndian` in [Memory.fs](../fs/ArchSims.Core/Memory.fs)).
+All registers are zero after reset. The 16-bit word is stored in memory **big-endian** (`MemoryReadWordBigEndian` / `MemoryWriteWordBigEndian` in [Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs)).
 
 ### 2.2 Flags
 
@@ -66,7 +66,7 @@ This is programmer-visible via the CLI and should be surfaced in any UI: it capt
 0xFFFF  └───────────────────────────┘
 ```
 
-Addresses < 0xFFDA: reads and writes are 16-bit word operations (the low address byte and the next byte together form one word; the stack and the operand words of an instruction are always words, and one at 0xFFFF continues at 0x0000). Addresses ≥ 0xFFDA: reads and writes degrade to 8-bit byte operations — Cesar zero-extends on read and truncates on write ([Cesar.fs:297-315](../fs/ArchSims.Core/Cesar.fs#L297-L315)).
+Addresses < 0xFFDA: reads and writes are 16-bit word operations (the low address byte and the next byte together form one word; the stack and the operand words of an instruction are always words, and one at 0xFFFF continues at 0x0000). Addresses ≥ 0xFFDA: reads and writes degrade to 8-bit byte operations — Cesar zero-extends on read and truncates on write (`readValueFromOperand` and `writeValueToOperand` in [Cesar.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Cesar.fs)).
 
 UI implication: the display area is 36 bytes of ASCII; drawing them as a fixed 36-character strip (or 6×6 / 4×9 grid) gives you a working "screen" that Cesar programs can print to with a single `MOV`.
 
@@ -127,13 +127,13 @@ Instructions are grouped by the high nibble of the first opcode byte. Within a g
     byte 1: R R m m m r r r   (rest of source register, target mode, target register)
     ```
 
-    `EncodeInstructionOneOperand` and `EncodeInstructionTwoOperand` in [Cesar.fs:148-166](../fs/ArchSims.Core/Cesar.fs#L148-L166) are the canonical encoders; use them rather than reconstructing the layout by hand.
+    `EncodeInstructionOneOperand` and `EncodeInstructionTwoOperand` in [Cesar.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Cesar.fs) are the canonical encoders; use them rather than reconstructing the layout by hand.
 
 ### 3.2 Branch semantics
 
-All 14 conditional branches (`BNE`..`BLS`) plus the unconditional `BR` use a **signed 8-bit displacement**, giving a range of −128..+127 bytes from the *next* instruction. The assembler enforces this range and raises `Linha N: Label inacessível a partir de um branch` when a forward/backward label is out of reach; `N` is the line of the branch ([CesarAssembler.fs:257](../fs/ArchSims.Assemblers/CesarAssembler.fs#L257)).
+All 14 conditional branches (`BNE`..`BLS`) plus the unconditional `BR` use a **signed 8-bit displacement**, giving a range of −128..+127 bytes from the *next* instruction. The assembler enforces this range and raises `Linha N: Label inacessível a partir de um branch` when a forward/backward label is out of reach; `N` is the line of the branch.
 
-Condition decoding (see [Cesar.fs:333-359](../fs/ArchSims.Core/Cesar.fs#L333-L359)):
+Condition decoding (`Execute` in [Cesar.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Cesar.fs)):
 
 | Mnemonic | Condition                   | Meaning (source-level)           |
 | -------- | --------------------------- | -------------------------------- |
@@ -186,9 +186,9 @@ The idiom is `JSR R7, :Sub` paired with `RTS R7` — the link register doubles a
 | `ADC`    | `dst ← dst + C`                           | standard add            |
 | `SBC`    | `dst ← dst − C`                           | `C=0` iff borrow (C was 1 and dst was 0), the opposite of `SUB`/`DEC`; `V` on signed overflow |
 
-**Difference from the original simulator.** The original by Weber and Dal Castel sets `V ← NOT (C XOR N)` in `ASR` and `ASL`: it tests the sign the wrong way round, in [Cesar16.pas](../legacy/Cesar16/Cesar16.pas) (`Asr` and `Asl`). There, `ASL` of 1 reports an overflow and `ASL` of 0x4000 does not, so `BLT` is taken after a positive result. ArchSims corrects this on purpose. Everything else in the table is as in the original, including `C` for `SBC`, which also matches the PDP-11. (Decided 2026-12-25 in [issue #1](https://github.com/fdcastel/ArchSims/issues/1).)
+**Difference from the original simulator.** The original by Weber and Dal Castel sets `V ← NOT (C XOR N)` in `ASR` and `ASL`: it tests the sign the wrong way round, in [Cesar16.pas](https://github.com/fdcastel/ArchSims/blob/master/legacy/Cesar16/Cesar16.pas) (`Asr` and `Asl`). There, `ASL` of 1 reports an overflow and `ASL` of 0x4000 does not, so `BLT` is taken after a positive result. ArchSims corrects this on purpose. Everything else in the table is as in the original, including `C` for `SBC`, which also matches the PDP-11. (Decided 2026-12-25 in [issue #1](https://github.com/fdcastel/ArchSims/issues/1).)
 
-The original simulator is the reference for Cesar ([legacy/](../legacy/), and the results recorded from it in [oracle/](../oracle/)). Where it looks wrong, the PDP-11 is the best guide, because Weber based Cesar on it. That is a strong hint, not a rule: `INC` and `DEC` leave `C` alone on the PDP-11, but update it on Cesar. (Recorded 2026-12-25; the comparison with the PDP-11/40 handbook is in [issue #1](https://github.com/fdcastel/ArchSims/issues/1#issuecomment-8062253211).)
+The original simulator is the reference for Cesar ([legacy/](https://github.com/fdcastel/ArchSims/tree/master/legacy/), and the results recorded from it in [oracle/](https://github.com/fdcastel/ArchSims/tree/master/oracle/)). Where it looks wrong, the PDP-11 is the best guide, because Weber based Cesar on it. That is a strong hint, not a rule: `INC` and `DEC` leave `C` alone on the PDP-11, but update it on Cesar. (Recorded 2026-12-25; the comparison with the PDP-11/40 handbook is in [issue #1](https://github.com/fdcastel/ArchSims/issues/1#issuecomment-8062253211).)
 
 Note: `CLR` and `TST` are carefully special-cased — `CLR` does not read the operand first, `TST` does not write the result back. UIs should reflect that: `CLR` reads 0 memory words for the operand, `TST` reads but doesn't mark the cell as "written".
 
@@ -213,7 +213,7 @@ Eight modes, uniformly available for both source and target operands. Encoded in
 
 ### 4.1 Three useful aliases
 
-From [Cesar.fs:77-79](../fs/ArchSims.Core/Cesar.fs#L77-L79):
+From [Cesar.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Cesar.fs):
 
 - `Indirect` = `RegisterIndirect` alone — "go through this register as a pointer".
 - `Immediate` = `RegPostInc` + `R7` — the next word in the instruction stream is the literal value.
@@ -224,15 +224,15 @@ These three are the reason Cesar doesn't need dedicated immediate/absolute encod
 ### 4.2 R7 interactions — read carefully
 
 - `R7` is incremented by `Fetch` before the operand is decoded. Post-increment on `R7` therefore reads the word *after* the opcode bytes and advances `R7` past it — this is immediate mode.
-- `RegPreDec` on `R7` moves the PC **backward**, which is almost never useful except for writing self-tests. The disassembler still prints `-(R7)` and the CPU executes it faithfully — the address ends up inside the instruction itself ([Cesar.fs tests, line 239-241](../fs/ArchSims.Core.Tests/CesarTests.fs#L239-L241)).
+- `RegPreDec` on `R7` moves the PC **backward**, which is almost never useful except for writing self-tests. The disassembler still prints `-(R7)` and the CPU executes it faithfully — the address ends up inside the instruction itself ([CesarTests.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core.Tests/CesarTests.fs), `AddressModes with R7 works as expected`).
 - `Indexed` on `R7` is a convenient way to build PC-relative data references without labels.
 - `RegPostIncIndirect` on `R7` = absolute addressing. The next word is the address.
 
-The test file [fs/ArchSims.Core.Tests/CesarTests.fs](../fs/ArchSims.Core.Tests/CesarTests.fs#L220-L283) enumerates every combination; consult it before writing a UI that tries to "pretty-print" `R7` modes.
+That test enumerates every combination; consult it before writing a UI that tries to "pretty-print" `R7` modes.
 
 ### 4.3 Assembly surface
 
-The parser ([CesarAssembler.fs:64-74](../fs/ArchSims.Assemblers/CesarAssembler.fs#L64-L74)) accepts:
+The parser (`pOperand` in [CesarAssembler.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Assemblers/CesarAssembler.fs)) accepts:
 
 | Surface syntax | Mode                                |
 | -------------- | ----------------------------------- |
@@ -252,7 +252,7 @@ The parser ([CesarAssembler.fs:64-74](../fs/ArchSims.Assemblers/CesarAssembler.f
 
 ### 5.1 Fetch
 
-`Fetch` ([Cesar.fs:171](../fs/ArchSims.Core/Cesar.fs#L171)):
+`Fetch`:
 
 1. Read byte at `R7`, store as first byte of the IR, increment `R7`.
 2. Classify the instruction from the high nibble.
@@ -265,7 +265,7 @@ Operand evaluation at fetch time is an important choice: side effects like `R7 �
 
 ### 5.2 Execute
 
-`Execute` dispatches on the high nibble and, within a sub-group, on the low nibble. See [Cesar.fs:280](../fs/ArchSims.Core/Cesar.fs#L280). Writes go to either a register (via `_r.[i]`) or memory (via `MemoryWriteWordBigEndian` / `MemoryWriteByte` depending on whether the address is below or at/above 0xFFDA).
+`Execute` dispatches on the high nibble and, within a sub-group, on the low nibble. Writes go to either a register (via `_r.[i]`) or memory (via `MemoryWriteWordBigEndian` / `MemoryWriteByte` depending on whether the address is below or at/above 0xFFDA).
 
 ### 5.3 ALU
 
@@ -287,7 +287,7 @@ All arithmetic goes through `aluAdd a b carryIn`:
 
 ## 6. Assembly Language
 
-Parser: [CesarAssembler.fs](../fs/ArchSims.Assemblers/CesarAssembler.fs). Same general shape as the Ramses assembler.
+Parser: [CesarAssembler.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Assemblers/CesarAssembler.fs). Same general shape as the Ramses assembler.
 
 ### 6.1 Directives
 
@@ -342,7 +342,7 @@ This program shifts a 1-bit through every register in turn by self-modifying the
 
 ## 7. Running a Program
 
-CLI: [fs/ArchSims.CmdLine/CesarCmdLine.fs](../fs/ArchSims.CmdLine/CesarCmdLine.fs). Same command shape as Ramses:
+CLI: [fs/ArchSims.CmdLine/CesarCmdLine.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.CmdLine/CesarCmdLine.fs). Same command shape as Ramses:
 
 ```
 ArchSims.CmdLine.exe BitShift.Cesar.txt -Cpu Cesar -Mode Interactive -Output Hexadecimal -Speed 500
