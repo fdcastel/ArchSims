@@ -6,9 +6,9 @@ Neander is the simplest member of the UFRGS family of didactic machines (Neander
 
 This simplicity is the point. Neander is meant to be the first computer a student ever sees the inside of — and the architecture rewards a UI that shows every register, every flag, and every byte of memory simultaneously on one screen.
 
-Source of truth: [fs/ArchSims.Core/Neander.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Neander.fs), [fs/ArchSims.Core/Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs).
+Source of truth: [fs/ArchSims.Core/Neander.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Neander.fs), [fs/ArchSims.Core/Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs). The web version runs their TypeScript port, [web/src/core/neander.ts](https://github.com/fdcastel/ArchSims/blob/master/web/src/core/neander.ts).
 
-Note: the current codebase does not ship an assembler for Neander (only Ramses and Cesar have one). The CLI runner also does not dispatch Neander ([Main.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.CmdLine/Main.fs) raises `Not implemented: Neander`). Programs are exercised through the `Neander` F# module directly and through the test suite ([fs/ArchSims.Core.Tests/NeanderTests.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core.Tests/NeanderTests.fs)).
+Neander has no assembler, on purpose: you write the machine code by hand, and meet an assembler only on Ramses and Cesar. In the web version you type the bytes into the memory grid (see §7). The command-line runner does not run Neander ([Main.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.CmdLine/Main.fs) answers `Not implemented: Neander`); the F# module is used through its tests ([NeanderTests.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core.Tests/NeanderTests.fs)).
 
 ## 2. Programmer's Model
 
@@ -48,7 +48,7 @@ The IR is programmer-visible in the core types (`InstructionRegister` in [Neande
 - No memory-mapped I/O and no stack.
 - `PC` is 8-bit; incrementing past 0xFF wraps to 0x00 ([NeanderTests.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core.Tests/NeanderTests.fs)).
 
-The memory type in [Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs) also keeps `ReadCount` and `WriteCount`. The CLI doesn't print them, but a UI can use them for a "memory accesses this step" indicator.
+The memory type in [Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs) also keeps `ReadCount` and `WriteCount`, the totals since the last reset. The web version shows them as READS and WRITES.
 
 ## 3. Instruction Set
 
@@ -96,7 +96,7 @@ This is the second-biggest teaching point after flags: moving from Neander to Ra
 3. For every instruction that writes `AC`, call `writeAccumulator`, which also updates `N` and `Z`.
 4. Set `Halted` iff the instruction was `HLT`.
 
-Note: `Halted` is **cleared** by the next executed instruction (the last line of `Execute`). It indicates "the instruction just completed was `HLT`", not "the CPU is in a halted state forever". Running past an `HLT` drops the flag again. UI implication: treat `Halted` as a just-stopped signal; the debugger is what prevents further steps from happening (`DebuggerRun` in [Debugger.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Debugger.fs)).
+Note: `Halted` is **cleared** by the next executed instruction (the last line of `Execute`). It indicates "the instruction just completed was `HLT`", not "the CPU is in a halted state forever". Running past an `HLT` drops the flag again. UI implication: treat `Halted` as a just-stopped signal; the debugger is what ends a run (`DebuggerRun` in [Debugger.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Debugger.fs)). The web version turns STEP and RUN off after `HLT`, until RESET.
 
 ## 5. Memory Access Cost per Instruction
 
@@ -122,7 +122,7 @@ These counts are visible in the test assertions ([NeanderTests.fs](https://githu
 
 ## 7. Small Example Programs
 
-Neander has no shipping assembler in this repo, so examples are presented as hand-assembled bytes.
+Neander has no assembler, so the examples are bytes to enter by hand. In the web version, press NEW under the program list and type them: `20`, Enter, `10`, Enter, and so on. Each Enter writes the byte and goes to the next address; to continue somewhere else, click that cell. The browser keeps your program between visits, and SHARE gives a link to it.
 
 ### 7.1 Add two numbers
 
@@ -174,15 +174,19 @@ A UI that wires to this gets step / run / breakpoints for free.
 
 ## 9. UI Design Suggestions
 
-1. **One-screen rule.** 256 bytes fit in a 16×16 hex grid. Render memory, registers, flags, and a small disassembly panel all on one screen; scrolling defeats the teaching purpose of Neander.
-2. **Memory grid with three overlays.** Color the cell at `PC` (next-to-execute), the cell at `IR.OperandAddress` (about to be read/written), and any cell written last step. Keep the scheme consistent across the whole simulator family.
-3. **Register tiles.** Two tiles: `AC` and `PC`. Show each simultaneously in hex, decimal, and binary. The machine is small enough that showing all three bases costs nothing and helps with flag intuition (why does `ADD` flip `N` here?).
-4. **Flag lamps.** Exactly three: `N`, `Z`, `Halted`. Render as LEDs. At reset `Z` is on — make sure this is reflected.
-5. **IR decomposition widget.** Show the IR opcode byte as two hex nibbles with the high nibble labeled "instruction" (decodes to the mnemonic) and the low nibble "unused". This is a direct visual lead-in to Ramses, where the low nibble gains meaning.
-6. **Disassembly strip.** Walk memory from address 0, decode 1- or 2-byte instructions inline, and render as an address/bytes/mnemonic list. Mark the instruction that will be fetched next. Since there is only one addressing mode, the disassembly is trivial — `LDA 123` with no decoration needed. (An on-the-fly disassembler following the pattern of `DisassembleInstruction` in [Ramses.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ramses.fs) can be written in a few dozen lines.)
-7. **Data/code ambiguity.** Neander has no way to tell code from data. A useful UI affordance: let the user mark byte ranges as "data (hex)" or "code" and render them differently in the memory grid. The CPU does not care — this is purely a teaching aid.
-8. **"What if I changed this?" mode.** Because the machine is so small, clicking any memory cell to edit its byte and then stepping is a powerful exploration. The core exposes `cpu.Memory.Data` directly — a UI can mutate it freely between steps. In the web version, choose VALUE under the memory grid, click a cell and type.
-9. **Missing features are the lesson.** Consider tooltips on the gaps in the opcode table ("0x70 is used by Ahmes for SUB"). A UI that motivates the next simulator is a teaching tool; a UI that pretends the family doesn't exist is just a visualizer.
-10. **Step-through animation.** Fetch is easy to split visually: (a) PC points to opcode, (b) opcode moves into IR, (c) PC advances, (d) operand byte moves into IR.OperandAddress, (e) PC advances again. Execute is one cycle: arrow from IR.OperandAddress to the memory cell, arrow back to AC (or the other way for STA). Slow-stepping this for beginners explains more than any text.
-11. **Breakpoints.** The `DebuggerSetBreakpoint` API takes an address; clicking an address in the memory grid to toggle a breakpoint is the cheapest, clearest binding.
-12. **Memory files.** The original saves `0x03 'N' 'D' 'R'`, then each of the 256 bytes of memory followed by a zero. The web version reads and writes these files.
+These ideas guided the web version. Each item ends with what the web version does.
+
+1. **One-screen rule.** 256 bytes fit in a 16×16 hex grid. Render memory, registers, flags, and a small disassembly panel all on one screen; scrolling defeats the teaching purpose of Neander. *Web: yes. A phone shows the registers, and the memory or the program list.*
+2. **Memory grid with three overlays.** Color the cell at `PC` (next-to-execute), the cell at `IR.OperandAddress` (about to be read/written), and any cell written last step. Keep the scheme consistent across the whole simulator family. *Web: the legend above the grid names the colors: PC, IR (the instruction that just ran), READ and WRITE (the cell that it read or wrote), BP (breakpoint) and DATA.*
+3. **Register tiles.** Two tiles: `AC` and `PC`. Show each simultaneously in hex, decimal, and binary. The machine is small enough that showing all three bases costs nothing and helps with flag intuition (why does `ADD` flip `N` here?). *Web: yes.*
+4. **Flag lamps.** Exactly three: `N`, `Z`, `Halted`. Render as LEDs. At reset `Z` is on — make sure this is reflected. *Web: yes. A ring marks a lamp that the last instruction changed.*
+5. **IR decomposition widget.** Show the IR opcode byte as two hex nibbles with the high nibble labeled "instruction" (decodes to the mnemonic) and the low nibble "unused". This is a direct visual lead-in to Ramses, where the low nibble gains meaning. *Web: yes, bit by bit.*
+6. **Disassembly strip.** Walk memory from address 0, decode 1- or 2-byte instructions inline, and render as an address/bytes/mnemonic list. Mark the instruction that will be fetched next. Since there is only one addressing mode, the disassembly is trivial — `LDA 123` with no decoration needed. *Web: yes, with the operand in decimal. The disassembler is `neanderDisassembleInstruction` in [neander.ts](https://github.com/fdcastel/ArchSims/blob/master/web/src/core/neander.ts); the F# core has none for Neander.*
+7. **Data/code ambiguity.** Neander has no way to tell code from data. A useful UI affordance: let the user mark byte ranges as "data (hex)" or "code" and render them differently in the memory grid. The CPU does not care — this is purely a teaching aid. *Web: choose DATA under the memory grid and click a byte. Shift+click marks all bytes up to there.*
+8. **"What if I changed this?" mode.** Because the machine is so small, clicking any memory cell to edit its byte and then stepping is a powerful exploration. The core exposes `cpu.Memory.Data` directly — a UI can mutate it freely between steps. *Web: choose VALUE under the memory grid, click a cell and type.*
+9. **Missing features are the lesson.** Consider tooltips on the gaps in the opcode table ("0x70 is used by Ahmes for SUB"). A UI that motivates the next simulator is a teaching tool; a UI that pretends the family doesn't exist is just a visualizer. *Web: a hint under the flags says it.*
+10. **Step-through animation.** Fetch is easy to split visually: (a) PC points to opcode, (b) opcode moves into IR, (c) PC advances, (d) operand byte moves into IR.OperandAddress, (e) PC advances again. Execute is one cycle: arrow from IR.OperandAddress to the memory cell, arrow back to AC (or the other way for STA). Slow-stepping this for beginners explains more than any text. *Web: no. STEP runs one whole instruction.*
+11. **Breakpoints.** The `DebuggerSetBreakpoint` API takes an address; clicking an address in the memory grid to toggle a breakpoint is the cheapest, clearest binding. *Web: yes, and a click on a line of the program list does the same.*
+12. **Memory files.** The original saves `0x03 'N' 'D' 'R'`, then each of the 256 bytes of memory followed by a zero. *Web: SAVE .MEM and LOAD .MEM in the SERVICE panel write and read these files.*
+
+The web version also has STEP BACK, which undoes the last instructions (up to 10,000), and sample programs in the SERVICE panel.
