@@ -88,16 +88,16 @@ type RamsesAssemblersTests() =
             AssembleProgram this.Cpu "LDR A :L1"
         Assert.That(System.Action test, 
             Throws.TypeOf<System.Exception>()
-                .With.Message.EqualTo("Linha 1: Label indefinido: L1"));
+                .With.Message.EqualTo("Line 1: undefined label: L1"));
 
     [<Test>]
     member this.``RamsesAssembler: errors tell the line``() =
         let errors = [
-            "NOP\n:L1\nNOP\n:L1",                             "Linha 4: Label duplicado: L1"
-            "NOP\nLDR A :L1\nJMP :L1",                         "Linha 2: Label indefinido: L1"
-            "@255 HLT\nHLT",                                   "Linha 2: O programa não cabe na memória"
-            "@255\nJMP 1",                                     "Linha 2: O programa não cabe na memória"
-            "JMP :L1\nJMP :L2\n:L1\nJMP :L3\nJMP :L2",         "Linha 2: Label indefinido: L2" // The first one.
+            "NOP\n:L1\nNOP\n:L1",                             "Line 4: duplicate label: L1"
+            "NOP\nLDR A :L1\nJMP :L1",                         "Line 2: undefined label: L1"
+            "@255 HLT\nHLT",                                   "Line 2: the program does not fit in memory"
+            "@255\nJMP 1",                                     "Line 2: the program does not fit in memory"
+            "JMP :L1\nJMP :L2\n:L1\nJMP :L3\nJMP :L2",         "Line 2: undefined label: L2" // The first one.
         ]
         for source, message in errors do
             Assert.That(System.Action(fun () -> AssembleProgram this.Cpu source),

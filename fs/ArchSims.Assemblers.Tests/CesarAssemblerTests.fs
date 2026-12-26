@@ -159,7 +159,7 @@ type CesarAssemblerTests() =
         this.AssertCesarState [R0 1234us; R1 1002us; ProgramCounter 6us]
         Assert.That(System.Action(fun () -> AssembleProgram this.Cpu "NOP\nMOV #:L1, R1"),
             Throws.TypeOf<System.Exception>()
-                .With.Message.EqualTo("Linha 2: Label indefinido: L1"))
+                .With.Message.EqualTo("Line 2: undefined label: L1"))
 
     [<Test>]
     member this.``CesarAssembler: AssembleProgram fails with undeclared label``() =
@@ -167,21 +167,21 @@ type CesarAssemblerTests() =
             AssembleProgram this.Cpu "JMP :L1"
         Assert.That(System.Action test, 
             Throws.TypeOf<System.Exception>()
-                .With.Message.EqualTo("Linha 1: Label indefinido: L1"));
+                .With.Message.EqualTo("Line 1: undefined label: L1"));
 
     [<Test>]
     member this.``CesarAssembler: errors tell the line``() =
         let errors = [
-            "NOP\n:L1\nNOP\n:L1",                             "Linha 4: Label duplicado: L1"
-            "NOP\nMOV R1, :L1\nBR :L1",                        "Linha 2: Label indefinido: L1"
-            "@65535 1\n2",                                     "Linha 2: O programa não cabe na memória"
-            "@65535\n256",                                     "Linha 2: O programa não cabe na memória"
-            "@65535\nBR 1",                                    "Linha 2: O programa não cabe na memória"
-            "BR :L1\nBR :L2\n:L1\nBR :L3\nBR :L2",             "Linha 2: Label indefinido: L2" // The first one.
-            "NOP\nBR :L1\n@1000\n:L1",                        "Linha 2: Label inacessível a partir de um branch: L1" // The branch, not the label.
-            ":L1\n@1000\nBR :L1",                             "Linha 3: Label inacessível a partir de um branch: L1"
-            "NOP\nSOB R1, 128",                               "Linha 2: Deslocamento do SOB fora do intervalo -128..127: 128"
-            "NOP\nJMP R1",                                    "Linha 2: JMP e JSR não aceitam um registrador como destino"
+            "NOP\n:L1\nNOP\n:L1",                             "Line 4: duplicate label: L1"
+            "NOP\nMOV R1, :L1\nBR :L1",                        "Line 2: undefined label: L1"
+            "@65535 1\n2",                                     "Line 2: the program does not fit in memory"
+            "@65535\n256",                                     "Line 2: the program does not fit in memory"
+            "@65535\nBR 1",                                    "Line 2: the program does not fit in memory"
+            "BR :L1\nBR :L2\n:L1\nBR :L3\nBR :L2",             "Line 2: undefined label: L2" // The first one.
+            "NOP\nBR :L1\n@1000\n:L1",                        "Line 2: label out of reach of the branch: L1" // The branch, not the label.
+            ":L1\n@1000\nBR :L1",                             "Line 3: label out of reach of the branch: L1"
+            "NOP\nSOB R1, 128",                               "Line 2: SOB offset out of range -128..127: 128"
+            "NOP\nJMP R1",                                    "Line 2: JMP and JSR cannot take a register as the target"
         ]
         for source, message in errors do
             Assert.That(System.Action(fun () -> AssembleProgram this.Cpu source),
@@ -198,14 +198,14 @@ type CesarAssemblerTests() =
             """
         Assert.That(System.Action test, 
             Throws.TypeOf<System.Exception>()
-                .With.Message.EqualTo("Linha 2: Label inacessível a partir de um branch: L1"));
+                .With.Message.EqualTo("Line 2: label out of reach of the branch: L1"));
 
     [<Test>]
     member this.``CesarAssembler: a jump to a register is an error``() =
         for source in ["JMP R1"; "JSR R1, R2"] do
             Assert.That(System.Action(fun () -> AssembleInstruction source |> ignore),
                 Throws.TypeOf<System.Exception>()
-                    .With.Message.EqualTo("JMP e JSR não aceitam um registrador como destino"), source)
+                    .With.Message.EqualTo("JMP and JSR cannot take a register as the target"), source)
 
     [<Test>]
     member this.``CesarAssembler: SOB reaches a label from 127 bytes back to 128 ahead``() =
@@ -225,7 +225,7 @@ type CesarAssemblerTests() =
         for source in [":L1 @126 SOB R1, :L1"; "SOB R1, :L1 @131 :L1"] do
             Assert.That(System.Action(fun () -> AssembleProgram this.Cpu source),
                 Throws.TypeOf<System.Exception>()
-                    .With.Message.EqualTo("Linha 1: Label inacessível a partir de um branch: L1"), source)
+                    .With.Message.EqualTo("Line 1: label out of reach of the branch: L1"), source)
 
     [<Test>]
     member this.``CesarAssembler: SOB with a number outside -128..127 is an error``() =

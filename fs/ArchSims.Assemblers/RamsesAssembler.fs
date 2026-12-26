@@ -127,7 +127,7 @@ module RamsesAssembler =
 
         let setLabelAddress label value =
             match labels.TryGetValue(label) with
-            | true, _ -> failwithf "Label duplicado: %s" label
+            | true, _ -> failwithf "duplicate label: %s" label
             | _ ->
                 labels.Add(label, value)
                 match deferredLabels.TryGetValue(label) with
@@ -140,7 +140,7 @@ module RamsesAssembler =
 
         let store (bytes: byte list) =
             if address + bytes.Length > cpu.Memory.Data.Length then
-                failwith "O programa não cabe na memória"
+                failwith "the program does not fit in memory"
             MemoryLoad cpu.Memory address bytes
             address <- address + bytes.Length
 
@@ -159,7 +159,7 @@ module RamsesAssembler =
 
                 | CommandType.Assemble i -> 
                     store (EncodeInstruction i getLabelAddress)
-            with Operators.Failure message -> failwithf "Linha %i: %s" line message
+            with Operators.Failure message -> failwithf "Line %i: %s" line message
 
         match run pProgram input with
         | Success(commands, _, _) -> List.map assembleCommand commands |> ignore
@@ -168,4 +168,4 @@ module RamsesAssembler =
         if deferredLabels.Count > 0 then
             let firstUse (l: List<DeferredAddress>) = let (_, _, line) = l.[0] in line
             let first = deferredLabels |> Seq.minBy (fun d -> firstUse d.Value)
-            failwithf "Linha %i: Label indefinido: %s" (firstUse first.Value) first.Key
+            failwithf "Line %i: undefined label: %s" (firstUse first.Value) first.Key
