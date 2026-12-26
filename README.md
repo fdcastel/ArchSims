@@ -8,7 +8,7 @@ Simulators for use in computer architecture classes.
 
 This project is a new implementation of the [hypothetical machines](https://pt.wikipedia.org/wiki/M%C3%A1quinas_hipot%C3%A9ticas_da_Universidade_Federal_do_Rio_Grande_do_Sul) used in computer architecture classes at the [Institute of Informatics](http://www.inf.ufrgs.br) of Universidade Federal do Rio Grande do Sul.
 
-The goal is to faithfully recreate the [instruction set architecture](https://en.wikipedia.org/wiki/Instruction_set_architecture) of each machine. Every implementation is backed by an extensive test suite and follows the original specifications provided by professors Raul Fernando Weber and Taisy Silva Weber. The tests also replay more than 12,000 cases recorded from the original simulators, whose source code is preserved in [legacy/](legacy/).
+The goal is to faithfully recreate the [instruction set architecture](https://en.wikipedia.org/wiki/Instruction_set_architecture) of each machine. Every implementation is backed by an extensive test suite and follows the original specifications provided by professors Raul Fernando Weber and Taisy Silva Weber. The tests also replay more than 13,000 cases recorded from the original simulators, whose source code is preserved in [legacy/](legacy/).
 
 The four machines form a progression of increasing complexity:
 
@@ -45,7 +45,7 @@ This repository contains two complete implementations: the original F# core plus
   - The browser keeps the student's program between visits, and SHARE copies a link to it
     - The link holds the whole program after the `#`, so it never reaches a server
   - STEP BACK undoes the last instructions, up to 10,000
-  - Bundled sample programs loadable from each panel's Service drawer ([web/src/samples/](web/src/samples))
+  - Sample programs for each machine, in the SERVICE panel ([web/src/samples/](web/src/samples))
   - Vitest parity suite mirroring the F# NUnit tests ([web/tests/](web/tests))
   - Static-site output (Astro) — no server, no backend
 
@@ -99,7 +99,7 @@ pnpm -C web perf            # assert the per-page transfer budget
 pnpm -C web og              # regenerate the Open Graph share cards
 ```
 
-The dev server auto-opens the landing page with machine cards; each card links to its front panel (`/neander`, `/ahmes`, `/ramses`, `/cesar`) and its manual (`/manuals/<name>`). Every panel exposes a Service drawer (right-edge button) with palette, base, annotations, sample-loader, and `.mem` image save/load controls.
+The landing page has a card for each machine; each card links to its front panel (`/neander`, `/ahmes`, `/ramses`, `/cesar`) and its manual (`/manuals/<name>`). The SERVICE button of a panel opens the service panel: palette, memory base, annotations, `.mem` save and load, and the samples.
 
 ### Deploying your own copy
 
