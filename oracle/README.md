@@ -39,3 +39,4 @@ In `*-assembler.txt` each line is `source > bytes`, or `ERROR`. Cesar sources st
 - **Illegal `JMP R1` and `JSR R1, R2`** do nothing in both; ArchSims shows the operand as `?`.
 - **Ramses jumps with `#`** run the same, but the original puts the `#` at a fixed column, and shows `JMP #122` as `JMP 12#2`.
 - **Ahmes `A8` to `AF`** are `JZ` in both; the original shows `JZ?`.
+- **Cesar `.mem` files**: the original saves 65535 of the 65536 bytes, and so loses the last position of the display. ArchSims saves all of them, and the web version loads both.
