@@ -12,7 +12,7 @@
 // while no script handles them.
 //
 // `not_found_handling` serves dist/404.html with a real HTTP 404 for unknown
-// paths. Without it they return the landing page with 200 — a real bug found. Guard: tests-e2e/routing.spec.ts.
+// paths. Without it they return the landing page with 200 — a real bug found. Guard: tests-e2e/pages.spec.ts.
 //
 // `html_handling` is left at its default, `auto-trailing-slash`: /neander 307s
 // to /neander/, which is why Layout.astro normalises canonical URLs to the

@@ -3,7 +3,7 @@ import svelte from '@astrojs/svelte';
 
 // Static output — the build drops straight onto any static host.
 // The @astrojs/cloudflare adapter is reserved for future SSR work; static builds
-// need no adapter at all (see Phase 6).
+// need no adapter at all.
 // Absolute site URL, needed for canonical links and Open Graph images (social
 // scrapers ignore relative image paths).
 //
