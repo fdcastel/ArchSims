@@ -37,6 +37,7 @@ In `*-assembler.txt` each line is `source > bytes`, or `ERROR`. Cesar sources st
 - **Cesar `ASR` and `ASL`**: the original computes the overflow flag from an inverted sign. ArchSims uses V = N xor C, as `ROR` and `ROL` do.
 - **Undefined opcodes** run the same, but ArchSims shows them as `NOP` or `?` where the original shows nothing.
 - **Illegal `JMP R1` and `JSR R1, R2`** do nothing in both; ArchSims shows the operand as `?`.
+- **Cesar branches with a number outside -128..255**, as `BR 256`, are an error in ArchSims. The original does not check them.
 - **Ramses jumps with `#`** run the same, but the original puts the `#` at a fixed column, and shows `JMP #122` as `JMP 12#2`.
 - **Ahmes `A8` to `AF`** are `JZ` in both; the original shows `JZ?`.
 - **Cesar `.mem` files**: the original saves 65535 of the 65536 bytes, and so loses the last position of the display. ArchSims saves all of them, and the web version loads both.

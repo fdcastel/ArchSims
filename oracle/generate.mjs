@@ -334,6 +334,8 @@ function cesarSources() {
   for (const i of 'CLR NOT INC DEC NEG TST ROR ROL ASR ASL ADC SBC'.split(' ')) for (const o of operands(random(8))) lines.push(at(0, `${i} ${o}`));
   for (const i of ['MOV', 'ADD', 'SUB', 'CMP', 'AND', 'OR'])
     for (const s of operands(1)) for (const t of operands(i === 'MOV' ? 6 : 2).slice(0, i === 'MOV' ? 15 : 8)) lines.push(at(0, `${i} ${s}, ${t}`));
+  // Numbers at the ends of the range of a word, and past them.
+  for (const o of ['#-32768', '#-32769', '#65536', '-32768', '-32769', '65536', '65535(R1)', '65536(R1)', '(65536(R1))', '#99999']) lines.push(at(0, `CLR ${o}`));
   return lines;
 }
 

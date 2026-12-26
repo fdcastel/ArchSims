@@ -144,7 +144,8 @@ class Scanner {
     return ident;
   }
 
-  matchSignedInt(): number | null {
+  /** By default, the range of a word: signed or unsigned, as in the original. */
+  matchSignedInt(what = 'value', minimum = -32768, maximum = 65535): number | null {
     const save = this.save();
     let sign = 1;
     if (this.peek() === '-') {
@@ -159,7 +160,11 @@ class Scanner {
       return null;
     }
     this.pos += number[0].length;
-    return sign * Number(number[0]);
+    const value = sign * Number(number[0]);
+    if (value < minimum || value > maximum) {
+      this.fail(`${what} out of range ${minimum}..${maximum}: ${value}`);
+    }
+    return value;
   }
 }
 
@@ -344,7 +349,12 @@ interface BranchOperand {
   label: string | null;
 }
 
-function parseBranchOperand(s: Scanner): BranchOperand {
+function parseBranchOperand(
+  s: Scanner,
+  what = 'branch offset',
+  minimum = -128,
+  maximum = 255,
+): BranchOperand {
   s.skipSpacesAndComments();
   if (s.peek() === ':') {
     const save = s.save();
@@ -355,7 +365,7 @@ function parseBranchOperand(s: Scanner): BranchOperand {
     }
     s.restore(save);
   }
-  const lit = s.matchSignedInt();
+  const lit = s.matchSignedInt(what, minimum, maximum);
   if (lit === null) {
     s.fail('expected a branch target');
   }
@@ -561,10 +571,7 @@ function assembleInstructionFromScanner(s: Scanner, ident: string): InstructionR
   if (upper === 'SOB') {
     const r = parseRegisterToken(s);
     expectComma(s);
-    const branch = parseBranchOperand(s);
-    if (branch.literal !== null && (branch.literal < -128 || branch.literal > 127)) {
-      s.fail(`SOB offset out of range -128..127: ${branch.literal}`);
-    }
+    const branch = parseBranchOperand(s, 'SOB offset', -128, 127);
     return encodeSob(CesarInstruction.Sob, r, branch);
   }
 
@@ -721,11 +728,11 @@ export function assembleProgram(input: string): AssembledProgram {
 
     if (c === '@') {
       s.advance();
-      const a = s.matchSignedInt();
+      const a = s.matchSignedInt('address', 0, 65535);
       if (a === null) {
         s.fail("expected an address after '@'");
       }
-      address = a & 0xffff;
+      address = a;
       continue;
     }
 

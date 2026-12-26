@@ -323,6 +323,8 @@ Parsing is case-insensitive for mnemonics and register names; labels and comment
 
 Numbers are decimal, or have a prefix: `0x1F` (hexadecimal), `0o17` (octal), `0b101` (binary). Negative numbers are accepted in operands and data constants (but not in `@N`): `MOV #-1, R0` loads `0xFFFF`, and the constant `-1` is the word `0xFFFF`. In a branch, a number is the displacement byte itself, not an address: `BNE -4` and `BNE 252` are the same.
 
+A number that does not fit is an error, for example `Line 2: value out of range -32768..65535: 65536`. The limits are −32768..65535 for a word, 0..65535 in `@N`, −128..255 in a branch and −128..127 in `SOB`. **Difference from the original simulator:** it does not check the number of a branch. (Decided 2026-12-26.)
+
 ### 6.3 Example — `BitShift.Cesar.txt`
 
 ```

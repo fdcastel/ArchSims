@@ -233,3 +233,38 @@ type CesarAssemblerTests() =
         AssembleInstruction "SOB R1, -128" |>== [byte Instruction.Sob ||| byte Register.R1; 128uy]
         for source in ["SOB R1, 128"; "SOB R1, -129"] do
             Assert.That(System.Action(fun () -> AssembleInstruction source |> ignore), Throws.TypeOf<System.Exception>(), source)
+
+    [<Test>]
+    member this.``CesarAssembler: a number that does not fit is an error``() =
+        let errors = [
+            "MOV #65536, R1",    "value out of range -32768..65535: 65536"
+            "MOV #-32769, R1",   "value out of range -32768..65535: -32769"
+            "MOV R1, 65536",     "value out of range -32768..65535: 65536"
+            "CLR 0x10000(R1)",   "value out of range -32768..65535: 65536"
+            "CLR (65536(R1))",   "value out of range -32768..65535: 65536"
+            "JMP 65536",         "value out of range -32768..65535: 65536"
+            "65536",             "value out of range -32768..65535: 65536"
+            "-32769",            "value out of range -32768..65535: -32769"
+            "3000000000",        "value out of range -32768..65535: 3000000000"
+            "@65536",            "address out of range 0..65535: 65536"
+            "@-1",               "address out of range 0..65535: -1"
+            "BR 256",            "branch offset out of range -128..255: 256"
+            "BNE -129",          "branch offset out of range -128..255: -129"
+            "SOB R1, 40000",     "SOB offset out of range -128..127: 40000"
+        ]
+        for source, message in errors do
+            Assert.That(System.Action(fun () -> AssembleProgram this.Cpu ("NOP\n" + source)),
+                Throws.TypeOf<System.Exception>().With.Message.EqualTo("Line 2: " + message), source)
+
+    [<Test>]
+    member this.``CesarAssembler: the largest and the smallest numbers fit``() =
+        let programs = [
+            "65535 -32768",      [0xFFuy; 0xFFuy; 0x80uy; 0x00uy]
+            "MOV #65535, R1",    [0x93uy; 0xC1uy; 0xFFuy; 0xFFuy]
+            "BR 255 BR -128",    [0x30uy; 0xFFuy; 0x30uy; 0x80uy]
+        ]
+        for source, bytes in programs do
+            AssembleProgram this.Cpu source
+            List.ofArray this.Cpu.Memory.Data.[0 .. bytes.Length - 1] |>== bytes
+        AssembleProgram this.Cpu "@65535 7"
+        this.Cpu.Memory.Data.[65535] |>== 7uy

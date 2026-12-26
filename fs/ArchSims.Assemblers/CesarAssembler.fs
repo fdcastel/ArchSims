@@ -9,18 +9,17 @@ open Ufrgs.Inf.ArchSims.Core.Cesar
 
 module CesarAssembler =
 
-    type sByte = int16          // uint8 expanded to accept negative values
-    type sWord = int32          // uint16 expanded to accept negative values
+    type Number = int64         // Wide enough to report a number that does not fit in memory
 
     type BranchOperand = 
-    | BranchLiteral of sByte
+    | BranchLiteral of Number
     | BranchLabel of string
 
     type Operand = 
     | RegisterMode of Register * AddressMode
-    | RegisterModeIndex of Register * AddressMode * sWord
-    | Direct of sWord
-    | Immediate of sWord
+    | RegisterModeIndex of Register * AddressMode * Number
+    | Direct of Number
+    | Immediate of Number
     | ReferenceLabel of string * AddressMode
 
     type InstructionType =
@@ -35,9 +34,9 @@ module CesarAssembler =
     | TwoOperands of Instruction * Operand * Operand
 
     type CommandType =
-    | At of uint16
+    | At of Number
     | Label of string
-    | Constant of sWord
+    | Constant of Number
     | Assemble of InstructionType
       
     let pRegister = stringCIReturn "R0" Register.R0 <|>
@@ -59,20 +58,20 @@ module CesarAssembler =
     let pLabel = skipString ":" >>. many1Satisfy2 isLetter (fun c -> isLetter c || isDigit c)
 
     let pBranchOperand = attempt (pLabel |>> (fun l -> BranchLabel l)) <|>
-                                 (pint16 |>> (fun a -> BranchLiteral a))
+                                 (pint64 |>> (fun a -> BranchLiteral a))
 
     let pOperand = attempt (pLabel                                                                            |>> (fun l     -> ReferenceLabel (l, AddressMode.RegPostIncIndirect))) <|>    // :Label
                    attempt (skipString "#" >>. pLabel                                                         |>> (fun l     -> ReferenceLabel (l, AddressMode.RegPostInc))) <|>            // #:Label
                    attempt (skipString "((" >>. pRegister .>> skipString ")+)"                                |>> (fun r     -> RegisterMode (r, AddressMode.RegPostIncIndirect))) <|>      // ((R7)+)
                    attempt (skipString "(-(" >>. pRegister .>> skipString "))"                                |>> (fun r     -> RegisterMode (r, AddressMode.RegPreDecIndirect))) <|>       // (-(R7))
-                   attempt (skipString "(" >>. pint32 .>>. (skipString "(" >>. pRegister .>> skipString "))") |>> (fun (i,r) -> RegisterModeIndex (r, AddressMode.IndexedIndirect, i))) <|> // (2(R7))
+                   attempt (skipString "(" >>. pint64 .>>. (skipString "(" >>. pRegister .>> skipString "))") |>> (fun (i,r) -> RegisterModeIndex (r, AddressMode.IndexedIndirect, i))) <|> // (2(R7))
                    attempt (skipString "(" >>. pRegister .>> skipString ")+"                                  |>> (fun r     -> RegisterMode (r, AddressMode.RegPostInc))) <|>              // (R7)+
                    attempt (skipString "-(" >>. pRegister .>> skipString ")"                                  |>> (fun r     -> RegisterMode (r, AddressMode.RegPreDec))) <|>               // -(R7)
-                   attempt (pint32 .>>. (skipString "(" >>. pRegister .>> skipString ")")                     |>> (fun (i,r) -> RegisterModeIndex (r, AddressMode.Indexed, i))) <|>         // 2(R7)
+                   attempt (pint64 .>>. (skipString "(" >>. pRegister .>> skipString ")")                     |>> (fun (i,r) -> RegisterModeIndex (r, AddressMode.Indexed, i))) <|>         // 2(R7)
                    attempt (skipString "(" >>. pRegister .>> skipString ")"                                   |>> (fun r     -> RegisterMode (r, AddressMode.RegisterIndirect))) <|>        // (R7)
                    attempt (pRegister                                                                         |>> (fun r     -> RegisterMode (r, AddressMode.Register))) <|>                // R7
-                   attempt (skipString "#" >>. pint32                                                         |>> (fun c     -> Immediate c)) <|>                                           // #100
-                           (pint32                                                                            |>> (fun a     -> Direct a))                                                  // 100
+                   attempt (skipString "#" >>. pint64                                                         |>> (fun c     -> Immediate c)) <|>                                           // #100
+                           (pint64                                                                            |>> (fun a     -> Direct a))                                                  // 100
 
     let pInstructionSimple = stringCIReturn "NOP" Instruction.Nop <|>
                              stringCIReturn "HLT" Instruction.Hlt
@@ -144,9 +143,9 @@ module CesarAssembler =
 
     let pSep_ = skipString "," .>> spaces
 
-    let pAt_ = pstring "@" >>. puint16 .>> pSpacing
+    let pAt_ = pstring "@" >>. pint64 .>> pSpacing
     let pLabel_ = pLabel .>> pSpacing
-    let pConstant_ = pint32 .>> pSpacing
+    let pConstant_ = pint64 .>> pSpacing
     let pInstruction_ = attempt (pipe4 pInstructionTwoOperands_ pOperand_ pSep_ pOperand_              (fun i s _ t -> TwoOperands (i, s, t))) <|>
                         attempt (pipe2 pInstructionOneOperand_ pOperand_                               (fun i o     -> OneOperand (i, o))) <|>
                         attempt (pipe2 pInstructionRegisterOnly_ pRegister_                            (fun i r     -> RegisterOnly (i, r))) <|>
@@ -164,20 +163,28 @@ module CesarAssembler =
 
     let pProgram = pSpacing >>. many1 (getPosition .>>. pCommand |>> (fun (p, c) -> p.Line, c)) .>> eof
 
+    let checkRange what minimum maximum (value: Number) =
+        if value < minimum || value > maximum then
+            failwithf "%s out of range %i..%i: %i" what minimum maximum value
+        value
+
+    // As the original: a word is signed or unsigned.
+    let toWord value = uint16 (checkRange "value" -32768L 65535L value)
+
     let EncodeInstruction instructionType getReferenceFunc =
 
         let decodeBranchOperand branchOperand isSob =
             match branchOperand with
-            | BranchLiteral b when isSob && (b < -128s || b > 127s) -> failwithf "SOB offset out of range -128..127: %i" b
-            | BranchLiteral b -> byte b
+            | BranchLiteral b when isSob -> byte (checkRange "SOB offset" -128L 127L b)
+            | BranchLiteral b -> byte (checkRange "branch offset" -128L 255L b)
             | BranchLabel l -> byte (getReferenceFunc l 1uy isSob)
 
         let decodeOperand operand labelOffset =
             match operand with
             | RegisterMode (r, m) -> r, m, None
-            | RegisterModeIndex (r, m, ind) -> r, m, Some (uint16 ind)
-            | Direct a -> Register.R7, AddressMode.RegPostIncIndirect, Some (uint16 a)
-            | Immediate c -> Register.R7, AddressMode.RegPostInc, Some (uint16 c)
+            | RegisterModeIndex (r, m, ind) -> r, m, Some (toWord ind)
+            | Direct a -> Register.R7, AddressMode.RegPostIncIndirect, Some (toWord a)
+            | Immediate c -> Register.R7, AddressMode.RegPostInc, Some (toWord c)
             | ReferenceLabel (l, m) -> Register.R7, m, Some (getReferenceFunc l labelOffset false)
 
         match instructionType with
@@ -305,13 +312,14 @@ module CesarAssembler =
             try
                 match command with
                 | CommandType.At a ->
-                    address <- int a
+                    address <- int (checkRange "address" 0L 65535L a)
 
                 | CommandType.Label l ->
                     setLabelAddress l (uint16 address)
 
                 | CommandType.Constant c -> 
-                    store (if c >= 0 && c <= 0xFF then [byte c] else [byte (c >>> 8); byte c])
+                    let word = toWord c
+                    store (if c >= 0L && c <= 0xFFL then [byte c] else [byte (word >>> 8); byte word])
 
                 | CommandType.Assemble i -> 
                     store (EncodeInstruction i getLabelAddress)

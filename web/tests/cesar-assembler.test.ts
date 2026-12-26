@@ -371,6 +371,42 @@ describe('cesar assembler parity', () => {
     }
   });
 
+  it('a number that does not fit is an error', () => {
+    const errors: Array<[source: string, message: string]> = [
+      ['MOV #65536, R1', 'value out of range -32768..65535: 65536'],
+      ['MOV #-32769, R1', 'value out of range -32768..65535: -32769'],
+      ['MOV R1, 65536', 'value out of range -32768..65535: 65536'],
+      ['CLR 0x10000(R1)', 'value out of range -32768..65535: 65536'],
+      ['CLR (65536(R1))', 'value out of range -32768..65535: 65536'],
+      ['JMP 65536', 'value out of range -32768..65535: 65536'],
+      ['65536', 'value out of range -32768..65535: 65536'],
+      ['-32769', 'value out of range -32768..65535: -32769'],
+      ['3000000000', 'value out of range -32768..65535: 3000000000'],
+      ['@65536', 'address out of range 0..65535: 65536'],
+      ['@-1', 'address out of range 0..65535: -1'],
+      ['BR 256', 'branch offset out of range -128..255: 256'],
+      ['BNE -129', 'branch offset out of range -128..255: -129'],
+      ['SOB R1, 40000', 'SOB offset out of range -128..127: 40000'],
+    ];
+    for (const [source, problem] of errors) {
+      expect(() => assembleProgram(`NOP\n${source}`), source).toThrow(
+        new AssemblerError(2, problem),
+      );
+    }
+  });
+
+  it('the largest and the smallest numbers fit', () => {
+    const programs: Array<[source: string, bytes: number[]]> = [
+      ['65535 -32768', [0xff, 0xff, 0x80, 0x00]],
+      ['MOV #65535, R1', [0x93, 0xc1, 0xff, 0xff]],
+      ['BR 255 BR -128', [0x30, 0xff, 0x30, 0x80]],
+    ];
+    for (const [source, bytes] of programs) {
+      expect([...assembleProgram(source).bytes.slice(0, bytes.length)], source).toEqual(bytes);
+    }
+    expect(assembleProgram('@65535 7').bytes[65535]).toBe(7);
+  });
+
   it('AssembleProgram fails with duplicate label', () => {
     expect(() => assembleProgram(':L1\n:L1')).toThrow('Line 2: duplicate label: L1');
   });
