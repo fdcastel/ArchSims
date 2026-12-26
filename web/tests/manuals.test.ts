@@ -1,7 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { assembleProgram as assembleCesar } from '@/assemblers/cesar';
+import { assembleProgram as assembleRamses } from '@/assemblers/ramses';
 import { ahmesDisassembleInstruction, ahmesStep, createAhmesCpu } from '@/core/ahmes';
+import { CesarKeyboardMemoryAddress, cesarStep, createCesarCpu } from '@/core/cesar';
 import { createNeanderCpu, neanderDisassembleInstruction, neanderStep } from '@/core/neander';
+import { createRamsesCpu, ramsesStep } from '@/core/ramses';
 
 // The manuals in doc/ are also pages of the site, at /manuals/<name>. A link
 // that is relative to doc/ works on GitHub, but leads nowhere on the site.
@@ -164,5 +168,66 @@ describe('the examples of the Ahmes manual', () => {
     [0xff, 0xff],
   ])('6.2 divides the byte %i by two and keeps the sign', (value, half) => {
     expect(run('6.2', { 0x80: value }).memory.data[0x80]).toBe(half);
+  });
+});
+
+// Ramses and Cesar have an assembler: their manuals give the examples as source.
+function sourceExample(manual: string, section: string, fence = '```\n'): string {
+  const text = readFileSync(new URL(`doc/${manual}.md`, root), 'utf8');
+  const start = text.indexOf(`### ${section} `);
+  expect(start).toBeGreaterThan(-1);
+  const from = text.indexOf(fence, start) + fence.length;
+  return text.slice(from, text.indexOf('```', from));
+}
+
+const sample = (name: string): string => readFileSync(new URL(`Samples/${name}`, root), 'utf8');
+const words = (source: string): string[] => source.split(/\s+/).filter(Boolean);
+
+describe('the example of the Ramses manual', () => {
+  const source = sourceExample('Ramses', '6.4');
+
+  it('is the program in Samples/', () => {
+    expect(words(source)).toEqual(words(sample('BitShift.Ramses.txt')));
+  });
+
+  it('shifts the bit out of the three registers and stops', () => {
+    const cpu = createRamsesCpu();
+    cpu.memory.data.set(assembleRamses(source).bytes);
+    let steps = 0;
+    for (; !cpu.registers.flags.halted; steps++) {
+      expect(steps).toBeLessThan(1000);
+      ramsesStep(cpu);
+    }
+    expect(steps).toBe(73);
+    expect(cpu.registers).toMatchObject({ ra: 0, rb: 0, rx: 0, programCounter: 22 });
+  });
+});
+
+describe('the examples of the Cesar manual', () => {
+  it('6.3 is the program in Samples/', () => {
+    expect(words(sourceExample('Cesar', '6.3'))).toEqual(words(sample('BitShift.Cesar.txt')));
+  });
+
+  it('6.3 ends as the manual says: a NOP at 32773, then the HLT at 32774', () => {
+    const cpu = createCesarCpu();
+    cpu.memory.data.set(assembleCesar(sourceExample('Cesar', '6.3')).bytes);
+    const path: number[] = [];
+    for (let steps = 0; !cpu.registers.flags.halted; steps++) {
+      expect(steps).toBeLessThan(1000);
+      path.push(cpu.registers.r[7]!);
+      cesarStep(cpu);
+    }
+    expect(path.slice(-3)).toEqual([8, 32773, 32774]);
+    expect([...cpu.registers.r]).toEqual([0, 0, 0, 0, 0, 0, 0, 32775]);
+  });
+
+  it('2.4 reads a key and gets ready for the next one', () => {
+    const cpu = createCesarCpu();
+    cpu.memory.data.set(assembleCesar(sourceExample('Cesar', '2.4', '```asm\n')).bytes);
+    cpu.memory.data[CesarKeyboardMemoryAddress] = 0x80;
+    cpu.memory.data[CesarKeyboardMemoryAddress + 1] = 0x41;
+    for (let i = 0; i < 5; i++) cesarStep(cpu);
+    expect(cpu.registers.r[1]).toBe(0x41);
+    expect(cpu.memory.data[CesarKeyboardMemoryAddress]).toBe(0);
   });
 });
