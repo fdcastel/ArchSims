@@ -14,7 +14,7 @@ async function toHash(prefix: string, bytes: Uint8Array<ArrayBuffer>): Promise<s
 
 async function fromHash(prefix: string, hash: string): Promise<Uint8Array | null> {
   if (!hash.startsWith(prefix)) return null;
-  const packed = fromBase64Url(hash.slice(prefix.length));
+  const packed = fromBase64Url(hash.slice(prefix.length).split('&')[0]!); // settings may follow
   return pipe(packed, new DecompressionStream('deflate-raw'));
 }
 

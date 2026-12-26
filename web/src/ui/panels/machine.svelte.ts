@@ -4,6 +4,7 @@ import type { AssembledProgram } from '../../assemblers/ramses';
 import { createDebugger, debuggerStep } from '../../core/debugger';
 import { memoryResetCounters, memoryWriteByte, type Memory } from '../../core/memory';
 import { SAMPLES_BY_MACHINE, defaultSampleFor, type Sample } from '../../samples';
+import { DEFAULT_SPEED, speedFromHash, speedToHash } from '../../stores/speed';
 import { createTweaksStore, type Machine as MachineName } from '../../stores/tweaks';
 import { createByteProgram } from './byte-program.svelte';
 import { createEditor } from './editor.svelte';
@@ -53,7 +54,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
 
   let version = $state(0);
   let running = $state(false);
-  let speed = $state(10); // instructions per second; 0 means as fast as possible
+  let speed = $state(DEFAULT_SPEED); // one of SPEEDS
   let program = $state.raw<Sample | null>(null); // null: memory did not come from a sample
   const breakpoints = new SvelteSet<number>();
   // Addresses marked as data. The CPU does not care; the panels show them differently.
@@ -214,6 +215,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     data.clear();
     for (const address of sample?.data ?? []) data.add(address);
     reset();
+    if (sample?.id === 'shared') setSpeed(speedFromHash(location.hash));
   }
 
   const loadSample = (sample: Sample): void => load(sample.bytes, sample);
@@ -260,6 +262,9 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
 
   /** What keeps and shares the student's own program: every machine has one of the two. */
   const own = (editor ?? byteProgram)!;
+
+  /** A link that opens the program in memory, at the speed chosen now. */
+  const link = async (): Promise<string> => (await own.link()) + speedToHash(speed);
 
   /** Writes a byte the way a device would, such as the Cesar keyboard. */
   function poke(address: number, value: number): void {
@@ -327,6 +332,7 @@ export function createMachine<C extends Cpu>(spec: MachineSpec<C>) {
     editor,
     byteProgram,
     own,
+    link,
     get view() {
       return view;
     },

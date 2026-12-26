@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { packImage, unpackImage } from '../src/stores/image';
 import { imageFromHash, imageToHash, programFromHash, programToHash } from '../src/stores/link';
+import { speedFromHash, speedToHash } from '../src/stores/speed';
 import { SAMPLES_BY_MACHINE } from '../src/samples';
 
 describe('a program in a link', () => {
@@ -30,6 +31,34 @@ describe('a program in a link', () => {
     const hash = await programToHash(sources[0]!);
     for (const damaged of [hash.slice(0, -10), '#p=', '#p=%%%', '#p=AAAA']) {
       await expect(programFromHash(damaged), damaged).rejects.toThrow();
+    }
+  });
+});
+
+describe('the speed in a link', () => {
+  it('comes after the program, which stays readable', async () => {
+    const program = await programToHash('HLT');
+    for (const [speed, text] of [
+      [1, '&speed=1'],
+      [100, '&speed=100'],
+      [0, '&speed=max'],
+    ] as const) {
+      expect(speedToHash(speed)).toBe(text);
+      expect(speedFromHash(program + text)).toBe(speed);
+      expect(await programFromHash(program + text)).toBe('HLT');
+    }
+    const image = await imageToHash(new Uint8Array(256));
+    expect(await imageFromHash(`${image}&speed=max`)).toEqual(new Uint8Array(256));
+  });
+
+  it('is not there for the speed of a new page', async () => {
+    expect(speedToHash(10)).toBe('');
+    expect(speedFromHash(await programToHash('HLT'))).toBe(10);
+  });
+
+  it('is ignored when there is no such speed', () => {
+    for (const speed of ['', '0', '7', '-1', '1e2', 'MAXIMUM']) {
+      expect(speedFromHash(`#p=x&speed=${speed}`), speed).toBe(10);
     }
   });
 });

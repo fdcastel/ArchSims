@@ -2,20 +2,15 @@
   import Etch from '../primitives/Etch.svelte';
   import PanelButton from '../primitives/PanelButton.svelte';
   import Segmented from '../primitives/Segmented.svelte';
+  import { SPEEDS } from '../../stores/speed';
   import type { Machine } from './machine.svelte';
 
   let { machine }: { machine: Machine } = $props();
   const view = $derived(machine.view);
 
-  const SPEEDS = [
-    { label: '1 Hz', hz: 1 },
-    { label: '10 Hz', hz: 10 },
-    { label: '100 Hz', hz: 100 },
-    { label: 'MAX', hz: 0 },
-  ];
-
-  const speed = $derived(SPEEDS.findIndex((s) => s.hz === machine.speed));
-  const nextSpeed = (): void => machine.setSpeed(SPEEDS[(speed + 1) % SPEEDS.length]!.hz);
+  const labelOf = (speed: number): string => (speed === 0 ? 'MAX' : `${speed} Hz`);
+  const nextSpeed = (): void =>
+    machine.setSpeed(SPEEDS[(SPEEDS.indexOf(machine.speed) + 1) % SPEEDS.length]!);
 
   const counters = $derived([
     { label: 'STEPS', value: view.steps },
@@ -51,7 +46,7 @@
       />
     {/if}
     <div class="ctrl-next-speed">
-      <PanelButton label={SPEEDS[speed]!.label} sub="SPEED" onClick={nextSpeed} />
+      <PanelButton label={labelOf(machine.speed)} sub="SPEED" onClick={nextSpeed} />
     </div>
     <PanelButton label="RESET" sub="PC ← 00" variant="amber" onClick={machine.reset} />
   </div>
@@ -59,13 +54,13 @@
   <div class="ctrl-speed">
     <Etch inline={true}>SPEED</Etch>
     <div class="ctrl-speed-row">
-      {#each SPEEDS as s (s.hz)}
+      {#each SPEEDS as speed (speed)}
         <button
           type="button"
-          class={['speed-btn', { 'speed-on': machine.speed === s.hz }]}
-          onclick={() => machine.setSpeed(s.hz)}
+          class={['speed-btn', { 'speed-on': machine.speed === speed }]}
+          onclick={() => machine.setSpeed(speed)}
         >
-          {s.label}
+          {labelOf(speed)}
         </button>
       {/each}
     </div>

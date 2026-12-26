@@ -192,7 +192,7 @@
             >
               NEW
             </button>
-            <Share link={byteProgram.link} />
+            <Share link={machine.link} />
           </div>
         {/if}
       </Disassembly>

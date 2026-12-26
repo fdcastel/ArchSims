@@ -42,7 +42,7 @@ This repository contains two complete implementations: the original F# core plus
   - Skeuomorphic Svelte front panels for each machine ([web/src/ui/](web/src/ui))
   - A program editor on Ramses and Cesar, which assembles in the browser
   - Neander and Ahmes are programmed by hand, byte by byte in the memory grid
-  - The browser keeps the student's program between visits, and SHARE copies a link to it
+  - The browser keeps the student's program between visits, and SHARE copies a link to it, which opens at the same speed
     - The link holds the whole program after the `#`, so it never reaches a server
   - STEP BACK undoes the last instructions, up to 10,000
   - Sample programs for each machine, in the SERVICE panel ([web/src/samples/](web/src/samples))

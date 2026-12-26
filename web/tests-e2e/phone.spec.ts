@@ -296,9 +296,11 @@ test.describe('SHARE', () => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.addInitScript(() => Object.assign(navigator, { canShare: undefined }));
     await openMachine(page, 'ramses');
+    await speed(page).tap();
     await button(page, /^SHARE$/).tap();
     await expect(page.locator('.src .link-status')).toHaveText('Link copied');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('/ramses');
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    expect(link).toMatch(/\/ramses\/?#p=.*&speed=100$/);
   });
 });
 

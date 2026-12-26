@@ -122,7 +122,7 @@ These counts are visible in the test assertions ([NeanderTests.fs](https://githu
 
 ## 7. Small Example Programs
 
-Neander has no assembler, so the examples are bytes to enter by hand. In the web version, press NEW under the DISASSEMBLY list and type them: `20`, Enter, `10`, Enter, and so on. Each Enter writes the byte and goes to the next address; to continue somewhere else, click that cell. The browser keeps your program between visits, and SHARE gives a link to it.
+Neander has no assembler, so the examples are bytes to enter by hand. In the web version, press NEW under the DISASSEMBLY list and type them: `20`, Enter, `10`, Enter, and so on. Each Enter writes the byte and goes to the next address; to continue somewhere else, click that cell. The browser keeps your program between visits, and SHARE gives a link to it, at the speed you chose.
 
 ### 7.1 Add two numbers
 

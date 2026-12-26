@@ -252,4 +252,4 @@ A few recommendations that follow directly from the architecture. Each item ends
 9. **No stack means no call tree.** `JSR` self-modifies memory. Visualizing it as an arrow that writes a return byte *into the called routine* (rather than "pushes") is honest and instructive. *Web: yes, a red arrow named RETURN.*
 10. **Speed control.** The CLI exposes `Speed` as instructions-per-second; keep that for parity and expose 1, 10, 100, 1000 presets plus a "as fast as possible" toggle. *Web: 1 Hz, 10 Hz, 100 Hz and MAX.*
 
-The web version also has STEP BACK, which undoes the last instructions (up to 10,000), SHARE, which gives a link to your program, and sample programs in the SERVICE panel.
+The web version also has STEP BACK, which undoes the last instructions (up to 10,000), SHARE, which gives a link to your program at the speed you chose, and sample programs in the SERVICE panel.

@@ -280,6 +280,28 @@ test.describe('links', () => {
     });
   }
 
+  test('a link opens at the speed that it was shared with', async ({ page, browser }) => {
+    const speed = (on: Page) => on.locator('.speed-on');
+    await openMachine(page, 'cesar');
+    await expect(speed(page)).toHaveText('10 Hz');
+    expect(await copiedLink(page), 'the speed of a new page').not.toContain('speed');
+    await button(page, /^MAX$/).click();
+    const link = await copiedLink(page);
+    expect(link).toMatch(/&speed=max$/);
+
+    const other = await browser.newPage();
+    await other.goto(link);
+    await expect(title(other)).toHaveText('SOURCE · SHARED PROGRAM');
+    await expect(speed(other)).toHaveText('MAX');
+    await expect(run(other), 'nothing runs by itself').toBeVisible();
+    await other.goto(link.replace('max', '100')); // the page does not load again
+    await expect(speed(other)).toHaveText('100 Hz');
+    await other.goto(link.replace('max', 'warp'));
+    await expect(speed(other)).toHaveText('10 Hz');
+    await expect(message(other)).toHaveCount(0);
+    await other.close();
+  });
+
   test('a link leaves "My program" alone until the student edits', async ({ page }) => {
     await openMachine(page, 'ramses');
     const link = await copiedLink(page); // the sample

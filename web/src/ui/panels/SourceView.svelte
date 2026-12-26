@@ -128,7 +128,7 @@
           NEW
         </button>
         {#if source}
-          <Share link={editor.link} />
+          <Share link={machine.link} />
         {/if}
       </div>
     {/if}

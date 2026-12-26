@@ -175,7 +175,11 @@ test('a program from a .mem file can be changed and shared', async ({ page }) =>
   await loadMemFile(page, 'NDR', { 0: 0x20, 1: 0x10, 2: 0xf0, 0x10: 0x07 });
   await expect(cell(page, 0x10)).toHaveText('07');
   await edit(page, 0x10, '09');
-  await page.goto(await copiedLink(page));
+  await button(page, /^100 Hz$/).click();
+  const link = await copiedLink(page);
+  await button(page, /^1 Hz$/).click();
+  await page.goto(link);
+  await expect(page.locator('.speed-on')).toHaveText('100 Hz');
   await expect(title(page)).toHaveText('MEMORY · SHARED PROGRAM');
   await runToHalt(page);
   await expect(register(page, 'AC')).toHaveText('09');

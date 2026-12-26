@@ -398,4 +398,4 @@ Each item ends with what the web version does.
 14. **Breakpoints.** `DebuggerSetBreakpoint address` works on the fetched `R7` value, so UI "click a disassembly line to break" maps cleanly. Keep the same API as Ramses for visual and code consistency. *Web: yes: click a line of the DISASSEMBLY list or of the SOURCE panel.*
 15. **Speed.** Because Cesar can run larger programs, a logarithmic speed slider (1, 10, 100, 1000, 10000 ops/s, unlimited) works better than linear. At "unlimited" the CLI's 1000-step ceiling becomes a bottleneck — consider tuning `DebuggerRun` or exposing the step limit. *Web: 1 Hz, 10 Hz, 100 Hz and MAX. RUN has no limit of steps.*
 
-The web version also has STEP BACK, which undoes the last instructions (up to 10,000), SHARE, which gives a link to your program, and sample programs in the SERVICE panel.
+The web version also has STEP BACK, which undoes the last instructions (up to 10,000), SHARE, which gives a link to your program at the speed you chose, and sample programs in the SERVICE panel.
