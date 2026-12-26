@@ -173,23 +173,20 @@ Non-trivial. The point is that it is *possible* on Ahmes and was not possible on
 ```
 Address  Bytes        Source                  Comment
 -------  -----------  ---------------------   -------------------------------
-  0      0x20 0x10    LDA 0x10                AC ← value
-  2      0x90 0x0A    JN  0x0A                if negative, go to negative path
+  0      0x20 0x80    LDA 0x80                AC ← value
+  2      0x90 0x08    JN  0x08                if negative, go to negative path
   4      0xE0         SHR                     non-negative: shift once
-  5      0x10 0x10    STA 0x10
+  5      0x10 0x80    STA 0x80
   7      0xF0         HLT
-  ...
- 10      0xE0         SHR                     negative: shift...
- 11      0x50 0x11    AND 0x11                ... (workaround to re-set bit 7
- 13      0x40 0x12    OR  0x12                     using OR 0x80 after SHR)
- 15      0x10 0x10    STA 0x10
- 17      0xF0         HLT
- 0x10    0xF0                                 example value = −16 (signed)
- 0x11    0x7F                                 mask
- 0x12    0x80                                 sign bit
+  8      0xE0         SHR                     negative: shift (bit 7 becomes 0)...
+  9      0x40 0x81    OR  0x81                ... and set bit 7 again
+ 11      0x10 0x80    STA 0x80
+ 13      0xF0         HLT
+ 0x80    0xF0                                 example value = −16 (signed)
+ 0x81    0x80                                 sign bit
 ```
 
-Showing the student why the next machine (Cesar, with `ASR`) bothers having a dedicated arithmetic shift.
+The program ends with `0xF8` (−8) at `0x80`. It shows the student why a later machine (Cesar, with `ASR`) bothers having a dedicated arithmetic shift.
 
 ## 7. UI Design Suggestions
 
