@@ -70,6 +70,16 @@ Addresses < 0xFFDA: reads and writes are 16-bit word operations (the low address
 
 UI implication: the display area is 36 bytes of ASCII; drawing them as a fixed 36-character strip (or 6×6 / 4×9 grid) gives you a working "screen" that Cesar programs can print to with a single `MOV`.
 
+The web version shows the 95 printable characters of ASCII: the space (32) and the codes 33 to 126. These are the digits, the uppercase and the lowercase letters, and:
+
+```
+! " # $ % & ' ( ) * + , - . / : ; < = > ? @ [ \ ] ^ _ ` { | } ~
+```
+
+Any other value appears as a dot (`·`): the control codes (0 to 31, and 127), and everything from 128 up, so there are no accented letters. Control codes do nothing else: writing 10 does not start a new line. Each position is an address, and the program chooses where each character goes.
+
+The ASCII box of the KEYBOARD panel sends any of these characters. For a key without a character, such as Enter (`0D`), use the HEX box.
+
 The two keyboard bytes work as in the original simulator:
 
 - `0xFFDA` (65498) is the status. Bit 7 is set when a key is waiting.

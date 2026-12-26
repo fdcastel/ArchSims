@@ -25,6 +25,26 @@ test('Hello writes on the display', async ({ page }) => {
   expect(characters.join('')).toBe('HELLO, CESAR!'.padEnd(36, '·'));
 });
 
+test('the display shows printable ASCII, and a dot for any other value', async ({ page }) => {
+  await openMachine(page, 'cesar');
+  await openDrawer(page);
+  const shown: string[] = [];
+  for (let from = 0; from < 256; from += 36) {
+    const values = Array.from({ length: Math.min(36, 256 - from) }, (_, i) => from + i);
+    await loadMemFile(page, 'C16', Object.fromEntries(values.map((v, i) => [0xffdc + i, v])));
+    await button(page, /^FFxx$/).dispatchEvent('click'); // it is under the drawer
+    const last = values.at(-1)!;
+    const lastCell = cell(page, 0xffdc + values.length - 1);
+    await expect(lastCell).toHaveText(last.toString(16).toUpperCase().padStart(2, '0'));
+    const characters = await page.locator('.disp-ch').allTextContents();
+    shown.push(...characters.slice(0, values.length));
+  }
+  const expected = Array.from({ length: 256 }, (_, v) =>
+    v >= 32 && v <= 126 ? String.fromCharCode(v) : '·',
+  );
+  expect(shown).toEqual(expected);
+});
+
 test('the Keyboard sample shows what is typed, up to a full stop', async ({ page }) => {
   await openMachine(page, 'cesar');
   await loadSample(page, 'cesar-keyboard');
