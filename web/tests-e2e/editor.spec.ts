@@ -268,7 +268,7 @@ test.describe('links', () => {
       await text(page).fill(programs[machine].source);
       await assemble(page).click();
       const link = await copiedLink(page);
-      expect(link).toMatch(new RegExp(`/${machine}/?#p=`));
+      expect(link).toMatch(new RegExp(`/${machine}/?#p=[\\w-]+$`)); // the speed of a new page
 
       const other = await browser.newPage();
       await other.goto(link);
@@ -284,7 +284,6 @@ test.describe('links', () => {
     const speed = (on: Page) => on.locator('.speed-on');
     await openMachine(page, 'cesar');
     await expect(speed(page)).toHaveText('10 Hz');
-    expect(await copiedLink(page), 'the speed of a new page').not.toContain('speed');
     await button(page, /^MAX$/).click();
     const link = await copiedLink(page);
     expect(link).toMatch(/&speed=max$/);
