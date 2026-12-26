@@ -28,6 +28,20 @@ for (const path of ['/', ...pages]) {
   });
 }
 
+test('the header of the first page holds what is in it', async ({ page }) => {
+  await page.goto('/');
+  for (const width of [360, 412, 641, 768, 1440]) {
+    await resize(page, width, 900);
+    const outside = await page.evaluate(() => {
+      const header = document.querySelector('.masthead')!;
+      const { left, right } = header.getBoundingClientRect();
+      const boxes = [...header.querySelectorAll('*')].flatMap((e) => [...e.getClientRects()]);
+      return boxes.filter((box) => box.left < left || box.right > right).length;
+    });
+    expect(outside, `at ${width}px`).toBe(0);
+  }
+});
+
 /** What is cut or covered on a machine page at its current width. */
 async function problems(page: Page): Promise<string[]> {
   return page.evaluate(() => {

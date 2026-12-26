@@ -168,6 +168,7 @@ const machines: MachineCard[] = [
     gap: 18px;
   }
   .logo-mark {
+    flex-shrink: 0;
     width: 44px;
     height: 44px;
     position: relative;
@@ -205,6 +206,12 @@ const machines: MachineCard[] = [
     padding: 5px 10px;
     border: 1px dashed var(--silk-dim);
     border-radius: 4px;
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .masthead-right {
+      display: none;
+    }
   }
 
   .chain {
