@@ -1,0 +1,5 @@
+# Versions without known vulnerabilities, until svgo asks for them itself
+# (2026-12-25). Astro brings svgo. Check: `pnpm audit` after removing these lines.
+overrides:
+  css-select@6: ^7.0.0
+  css-what@7: ^8.1.0
