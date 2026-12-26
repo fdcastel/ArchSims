@@ -83,27 +83,13 @@ const machines: MachineCard[] = [
         </div>
         <div>
           <h1>ARCHSIMS</h1>
-          <p class="subtitle">FOUR WEBER DIDACTIC CPUs · FRONT PANELS · IN THE BROWSER</p>
+          <p class="subtitle">FOUR WEBER DIDACTIC CPUs</p>
         </div>
       </div>
       <div class="masthead-right">
         <span class="plate">MEMBRANE SERIES</span>
       </div>
     </header>
-
-    <section class="chain" aria-label="Machine progression">
-      <div class="chain-label">PROGRESSION</div>
-      <div class="chain-row">
-        {machines.map((m, i) => (
-          <span class="chain-piece">
-            <a class="chain-link" href={`/${m.slug}`}>
-              {m.name}
-            </a>
-            {i < machines.length - 1 && <span class="chain-sep">&rarr;</span>}
-          </span>
-        ))}
-      </div>
-    </section>
 
     <main>
       <ol class="cards">
@@ -212,43 +198,6 @@ const machines: MachineCard[] = [
     .masthead-right {
       display: none;
     }
-  }
-
-  .chain {
-    display: flex;
-    align-items: baseline;
-    gap: 16px;
-    padding: 10px 18px;
-    margin-bottom: 18px;
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
-  }
-  .chain-label {
-    font-size: 10px;
-    letter-spacing: 0.3em;
-    color: var(--silk-etch);
-    font-weight: 700;
-  }
-  .chain-row {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    font-size: 12px;
-    letter-spacing: 0.3em;
-  }
-  .chain-link {
-    color: var(--silk);
-    text-decoration: none;
-    padding: 2px 6px;
-    border-radius: 3px;
-    transition: background 140ms ease;
-  }
-  .chain-link:hover {
-    background: var(--phosphor-glow);
-    color: var(--accent);
-  }
-  .chain-sep {
-    color: var(--silk-dim);
-    margin: 0 4px;
   }
 
   .cards {
