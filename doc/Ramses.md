@@ -11,7 +11,7 @@ Ramses is an 8-bit didactic computer, the third in the family of hypothetical ma
 
 Everything in Ramses is still 8-bit: the word size, each register, the Program Counter, and memory addresses. This keeps programs small and makes register/memory state easy to show on a single screen — a useful constraint for UI design.
 
-Source of truth for this document: [fs/ArchSims.Core/Ramses.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ramses.fs), [fs/ArchSims.Core/Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs), [fs/ArchSims.Assemblers/RamsesAssembler.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Assemblers/RamsesAssembler.fs).
+Source of truth for this document: [fs/ArchSims.Core/Ramses.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Ramses.fs), [fs/ArchSims.Core/Memory.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Memory.fs), [fs/ArchSims.Assemblers/RamsesAssembler.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Assemblers/RamsesAssembler.fs). The web version runs their TypeScript ports, [web/src/core/ramses.ts](https://github.com/fdcastel/ArchSims/blob/master/web/src/core/ramses.ts) and [web/src/assemblers/ramses.ts](https://github.com/fdcastel/ArchSims/blob/master/web/src/assemblers/ramses.ts).
 
 ## 2. Programmer's Model
 
@@ -146,7 +146,7 @@ There are no invalid opcodes: each of the 16 values of the high nibble is an ins
 
 ## 6. Assembly Language
 
-Parser: FParsec-based, defined in [RamsesAssembler.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Assemblers/RamsesAssembler.fs).
+Parser: FParsec-based, defined in [RamsesAssembler.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Assemblers/RamsesAssembler.fs). The editor of the web version uses the TypeScript port, which gives the same bytes.
 
 ### 6.1 Lexical rules
 
@@ -239,15 +239,17 @@ Save mode writes a `.mem` file of the original simulator: `0x03 'R' 'M' 'S'`, th
 
 ## 8. UI Design Suggestions
 
-A few recommendations that follow directly from the architecture:
+A few recommendations that follow directly from the architecture. Each item ends with what the web version does.
 
-1. **Fit on one screen.** 256 bytes fit comfortably in a 16×16 hex grid. Highlight the current `PC`, last read, last written (three distinct colors).
-2. **Register panel.** Show `RA`, `RB`, `RX`, `PC` as four small tiles. Render each value in three bases simultaneously (hex, decimal, binary) — the architecture is small enough that showing all three costs nothing.
-3. **Flag lamps.** Three flags plus `Halted`. Model them as LEDs. Remember `Z` starts lit.
-4. **Instruction register view.** The IR holds both the opcode byte and the effective address. Decode it visually: split the opcode byte into `IIII / RR / MM` fields, color each bit-group, and show the mnemonic + effective operand underneath. This single widget explains the encoding to a student in a way a table cannot.
-5. **Disassembly column.** `DisassembleInstructions` (in `Ramses.fs`) already walks a byte list and returns `(text, size)` pairs. Use it to render an "assembly view" alongside the hex grid and mark which bytes belong to the instruction currently in the IR.
-6. **Step vs Run.** The debugger API (`DebuggerStep`, `DebuggerRun`, `DebuggerSetBreakpoint`, `DebuggerClearBreakpoint`) matches a typical UI triad of Step / Run / Break. The `RunningForever` sentinel after N steps gives you a natural "slow mode" progress indicator.
-7. **Addressing-mode explainer.** When the user hovers an instruction with `,I`, `#`, or `,X`, draw an arrow from the instruction's operand byte to the effective memory cell. This is the single hardest concept in the Neander → Ramses step and a visual arrow teaches it in seconds.
-8. **Assemble-on-the-fly.** `AssembleInstruction` accepts a single line and returns the bytes. A UI could expose this as "type a mnemonic, see its bytes appear" — a great exploration tool for the encoding table.
-9. **No stack means no call tree.** `JSR` self-modifies memory. Visualizing it as an arrow that writes a return byte *into the called routine* (rather than "pushes") is honest and instructive.
-10. **Speed control.** The CLI exposes `Speed` as instructions-per-second; keep that for parity and expose 1, 10, 100, 1000 presets plus a "as fast as possible" toggle.
+1. **Fit on one screen.** 256 bytes fit comfortably in a 16×16 hex grid. Highlight the current `PC`, last read, last written (three distinct colors). *Web: yes. The F# core only counts the accesses, so the TypeScript core also keeps the address of the last read and of the last write.*
+2. **Register panel.** Show `RA`, `RB`, `RX`, `PC` as four small tiles. Render each value in three bases simultaneously (hex, decimal, binary) — the architecture is small enough that showing all three costs nothing. *Web: yes.*
+3. **Flag lamps.** Three flags plus `Halted`. Model them as LEDs. Remember `Z` starts lit. *Web: yes. A ring marks a lamp that the last instruction changed.*
+4. **Instruction register view.** The IR holds both the opcode byte and the effective address. Decode it visually: split the opcode byte into `IIII / RR / MM` fields, color each bit-group, and show the mnemonic + effective operand underneath. This single widget explains the encoding to a student in a way a table cannot. *Web: yes, with the operand byte and the effective address under the bits.*
+5. **Disassembly column.** `DisassembleInstructions` (in `Ramses.fs`) already walks a byte list and returns `(text, size)` pairs. Use it to render an "assembly view" alongside the hex grid and mark which bytes belong to the instruction currently in the IR. *Web: yes: the program list, and the IR colour in the memory grid.*
+6. **Step vs Run.** The debugger API (`DebuggerStep`, `DebuggerRun`, `DebuggerSetBreakpoint`, `DebuggerClearBreakpoint`) matches a typical UI triad of Step / Run / Break. The `RunningForever` sentinel after N steps gives you a natural "slow mode" progress indicator. *Web: STEP, RUN and BREAK; a click on a line of the program list sets a breakpoint. RUN has no limit of steps.*
+7. **Addressing-mode explainer.** When the user hovers an instruction with `,I`, `#`, or `,X`, draw an arrow from the instruction's operand byte to the effective memory cell. This is the single hardest concept in the Neander → Ramses step and a visual arrow teaches it in seconds. *Web: no hover. After each step, an arrow in the memory grid goes from the operand byte of the instruction that ran to the effective address, with the name of the mode. Annotations must be on.*
+8. **Assemble-on-the-fly.** `AssembleInstruction` accepts a single line and returns the bytes. A UI could expose this as "type a mnemonic, see its bytes appear" — a great exploration tool for the encoding table. *Web: not line by line. The SOURCE panel has an editor: press EDIT, change the program, press ASSEMBLE (Ctrl+Enter). An error gives the line.*
+9. **No stack means no call tree.** `JSR` self-modifies memory. Visualizing it as an arrow that writes a return byte *into the called routine* (rather than "pushes") is honest and instructive. *Web: yes, a red arrow named RETURN.*
+10. **Speed control.** The CLI exposes `Speed` as instructions-per-second; keep that for parity and expose 1, 10, 100, 1000 presets plus a "as fast as possible" toggle. *Web: 1 Hz, 10 Hz, 100 Hz and MAX.*
+
+The web version also has STEP BACK, which undoes the last instructions (up to 10,000), SHARE, which gives a link to your program, and sample programs in the SERVICE panel.
