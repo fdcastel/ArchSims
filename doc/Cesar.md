@@ -113,7 +113,7 @@ Instructions are grouped by the high nibble of the first opcode byte. Within a g
 - **Flag ops** (`CCC`, `SCC`): one byte; the low four bits are a flag mask.
 - **Branches**: two bytes. Byte 0 = opcode, byte 1 = 8-bit signed displacement relative to the address *after* the branch.
 - **`SOB`**: two bytes. Low three bits of byte 0 select the register; byte 1 = 8-bit signed displacement, which is **subtracted**: a positive one branches backward. From the next instruction, `SOB` reaches 127 bytes back and 128 ahead, and the assembler refuses a label or a number beyond that.
-- **One-operand** (`JMP`, `CLR` group): two bytes plus 0..2 extra bytes of immediate/absolute data, depending on the target's addressing mode. Layout:
+- **One-operand** (`JMP`, `JSR`, `CLR` group): two bytes plus 0..2 extra bytes of immediate/absolute data, depending on the target's addressing mode. `JSR` also has the link register in the low three bits of byte 0. Layout:
 
     ```
     byte 0: i i i i i i i i   (opcode)
@@ -131,7 +131,7 @@ Instructions are grouped by the high nibble of the first opcode byte. Within a g
 
 ### 3.2 Branch semantics
 
-All 14 conditional branches (`BNE`..`BLS`) plus the unconditional `BR` use a **signed 8-bit displacement**, giving a range of −128..+127 bytes from the *next* instruction. The assembler enforces this range and raises `Linha N: Label inacessível a partir de um branch` when a forward/backward label is out of reach; `N` is the line of the branch.
+All 14 conditional branches (`BNE`..`BLS`) plus the unconditional `BR` use a **signed 8-bit displacement**, giving a range of −128..+127 bytes from the *next* instruction. The assembler enforces this range for labels: `Line N: label out of reach of the branch: Loop`, where `N` is the line of the branch.
 
 Condition decoding (`Execute` in [Cesar.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.Core/Cesar.fs)):
 
@@ -228,7 +228,7 @@ These three are the reason Cesar doesn't need dedicated immediate/absolute encod
 - `Indexed` on `R7` is a convenient way to build PC-relative data references without labels.
 - `RegPostIncIndirect` on `R7` = absolute addressing. The next word is the address.
 
-That test enumerates every combination; consult it before writing a UI that tries to "pretty-print" `R7` modes.
+The test named above enumerates every combination; consult it before writing a UI that tries to "pretty-print" `R7` modes.
 
 ### 4.3 Assembly surface
 
@@ -247,6 +247,9 @@ The parser (`pOperand` in [CesarAssembler.fs](https://github.com/fdcastel/ArchSi
 | `#N`           | Immediate (compiled as `(R7)+`)     |
 | `N`            | Direct/absolute (compiled as `((R7)+)`) |
 | `:Label`       | Direct/absolute via label           |
+| `#:Label`      | Immediate: the address of the label |
+
+The disassembler shows the compiled form: `MOV #10, R0` reads back as `MOV (R7)+, R0`.
 
 ## 5. Execution Cycle
 
@@ -318,7 +321,7 @@ AND src, dst | OR  src, dst
 
 Parsing is case-insensitive for mnemonics and register names; labels and comments follow the same rules as Ramses. As an operand, `:Label` is the word at the label and `#:Label` is its address: `MOV #:List, R1` makes `R1` point to the list.
 
-Negative numbers are accepted in operands and data constants (but not in `@N`), but constants outside 0..255 are emitted as full words. Example: `-1` as a one-operand target in a `MOV` becomes the 16-bit word `0xFFFF`.
+Numbers are decimal, or have a prefix: `0x1F` (hexadecimal), `0o17` (octal), `0b101` (binary). Negative numbers are accepted in operands and data constants (but not in `@N`): `MOV #-1, R0` loads `0xFFFF`, and the constant `-1` is the word `0xFFFF`. In a branch, a number is the displacement byte itself, not an address: `BNE -4` and `BNE 252` are the same.
 
 ### 6.3 Example — `BitShift.Cesar.txt`
 
@@ -338,17 +341,17 @@ Negative numbers are accepted in operands and data constants (but not in `@N`), 
     HLT              ; End of program
 ```
 
-This program shifts a 1-bit through every register in turn by self-modifying the `ROR` instruction's operand byte. The last shift lands in `R7`, which jumps to address 32774 where the `HLT` lives. Illustrates three Cesar-specific ideas at once: byte-level self-modifying code, `R7` as an ordinary register, and using `BR`'s signed displacement negatively (`-4`) as a shorthand for a backward jump.
+This program shifts a 1-bit through every register in turn by self-modifying the `ROR` instruction's operand byte. The last shift lands in `R7`: the PC goes to 32773, where an empty byte runs as `NOP`, and then to the `HLT` at 32774. Illustrates three Cesar-specific ideas at once: byte-level self-modifying code, `R7` as an ordinary register, and using `BR`'s signed displacement negatively (`-4`) as a shorthand for a backward jump.
 
 ## 7. Running a Program
 
 CLI: [fs/ArchSims.CmdLine/CesarCmdLine.fs](https://github.com/fdcastel/ArchSims/blob/master/fs/ArchSims.CmdLine/CesarCmdLine.fs). Same command shape as Ramses:
 
 ```
-ArchSims.CmdLine.exe BitShift.Cesar.txt -Cpu Cesar -Mode Interactive -Output Hexadecimal -Speed 500
+dotnet run --project fs/ArchSims.CmdLine -- Samples/BitShift.Cesar.txt -Cpu Cesar -Mode Interactive -Output Hexadecimal -Speed 500
 ```
 
-Decimal output line:
+Decimal output line, after the first instruction:
 
 ```
 R0:32768 R1:    0 R2:    0 R3:    0 R4:    0 R5:    0 R6:    0 PC:    4 IR: [MOV (R7)+, R0               ] N---
@@ -372,8 +375,8 @@ Save mode writes a `.mem` file of the original simulator: `0x03 'C' '1' '6'`, th
 7. **Two-operand arrows.** For `MOV src, dst` and friends, draw a ghost arrow from source operand's resolved location to target. `CMP` is a useful special case: arrow stops at the ALU and nothing flows to the target — makes "CMP doesn't write" obvious.
 8. **Stack visualization.** Trigger only when `R6` is first written (or non-zero). Render the stack as an upward-growing column of words starting at `R6`. Distinct arrows for `JSR` (decrement + push) vs `RTS` (pop + increment) are clearer than a generic animation.
 9. **`SOB` loop counter.** A short visualization — decrement the target register on each `SOB` execution, show how many iterations remain. Cesar programs use this constantly. The web version shows it on the tile of the register, while the next instruction is inside the loop.
-10. **Branch range hints.** When the user types an assembly line like `BNE :Label`, the assembler may fail with `Label inacessível a partir de um branch`. A UI could preview the computed displacement in real time and color the mnemonic red when the target is out of the −128..+127 window.
-11. **Self-modifying code.** Both sample programs rely on self-modifying bytes. A "last write" overlay on the program area is invaluable when the UI is stepped slowly — the user watches a new `ROR` operand byte get written and then re-executed.
+10. **Branch range hints.** When the user types an assembly line like `BNE :Label`, the assembler may fail with `label out of reach of the branch`. A UI could preview the computed displacement in real time and color the mnemonic red when the target is out of the −128..+127 window.
+11. **Self-modifying code.** `BitShift.Cesar` relies on self-modifying bytes. A "last write" overlay on the program area is invaluable when the UI is stepped slowly — the user watches a new `ROR` operand byte get written and then re-executed.
 12. **Memory access granularity indicator.** Word vs byte access is invisible in the code but important above 0xFFD9. Marking the transition line in the memory view (e.g., a different background color for 0xFFDA..0xFFFF) prevents confusion when a `MOV` writes a single byte instead of the expected word.
 13. **Step-through fidelity.** Fetch has side effects (register increments, PC advance, operand pre-evaluation). If the UI offers a "sub-step" view, the natural stages are: (a) read opcode byte(s), (b) decode source operand, (c) decode target operand, (d) execute, (e) update flags. Each maps directly to lines in `Fetch`/`Execute`.
 14. **Breakpoints.** `DebuggerSetBreakpoint address` works on the fetched `R7` value, so UI "click a disassembly line to break" maps cleanly. Keep the same API as Ramses for visual and code consistency.
